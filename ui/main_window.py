@@ -1,14 +1,53 @@
-from PySide6.QtWidgets import QMainWindow
+import logging
+from pathlib import Path
 
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
+
+from domain.models import EDF_SUFFIXES
+from infrastructure.bdf_reader import BdfReader
 from resources.main_window import Ui_MainWindow
+
+logger = logging.getLogger(__name__)
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
+        self._last_dir: Path = Path.home()
+        self._path_to_file = None
+
         self._pdf_report = ...
-        self._edf_reader = ...
+        self._file_reader = BdfReader()
         self._dashboard = ...
         self._display = ...
-        self._import_service = ...
+
+        self.pushButtonOpen.clicked.connect(self.on_open_clicked)
+
+
+    def on_open_clicked(self):
+        """ открытие окна выбора файла """
+        path_str, _ = QFileDialog.getOpenFileName(
+            self, "Выберите EDF файл", "",
+            "EDF файлы (*.edf *.bdf);;Все файлы (*)",
+            options=QFileDialog.Option.DontResolveSymlinks
+        )
+        if not path_str:
+            return None
+
+        path_to_file = Path(path_str)
+        if path_to_file.suffix.lower() not in EDF_SUFFIXES:
+            QMessageBox.warning(
+                self,
+                "Неверный файл",
+                f"Ожидается EDF/BDF, выбран: {path_to_file.name}",
+            )
+            return None
+
+        self._path_to_file = path_to_file
+        self._last_dir = path_to_file.parent
+        self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
+
+        self._file_reader.load(self._path_to_file)
+
+        return None

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>798</width>
-    <height>595</height>
+    <height>571</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,7 +21,7 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="QPushButton" name="pushButtonHistory">
+       <widget class="QPushButton" name="pushButtonOpen">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -41,12 +41,15 @@
          </size>
         </property>
         <property name="text">
-         <string>История</string>
+         <string>Открыть</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QPushButton" name="pushButtonDisplay">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -92,7 +95,7 @@
        <number>3</number>
       </property>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayoutGeneralInfo">
+       <layout class="QHBoxLayout" name="horizontalLayoutInfo">
         <item>
          <spacer name="horizontalSpacer">
           <property name="orientation">
@@ -216,15 +219,6 @@
     <property name="title">
      <string>Файл</string>
     </property>
-    <widget class="QMenu" name="menu_2">
-     <property name="title">
-      <string>Преобразовать .SMS</string>
-     </property>
-     <addaction name="action_export_BDF"/>
-     <addaction name="action_export_EDF"/>
-    </widget>
-    <addaction name="menu_2"/>
-    <addaction name="actionLoad"/>
     <addaction name="separator"/>
     <addaction name="actionExit"/>
    </widget>

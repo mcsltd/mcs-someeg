@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowviPMSe.ui'
+## Form generated from reading UI file 'main_windowTlVVJV.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -25,7 +25,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(798, 595)
+        MainWindow.resize(798, 571)
         self.actionLoad = QAction(MainWindow)
         self.actionLoad.setObjectName(u"actionLoad")
         self.actionExit = QAction(MainWindow)
@@ -41,20 +41,21 @@ class Ui_MainWindow(object):
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setSpacing(0)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.pushButtonHistory = QPushButton(self.centralwidget)
-        self.pushButtonHistory.setObjectName(u"pushButtonHistory")
+        self.pushButtonOpen = QPushButton(self.centralwidget)
+        self.pushButtonOpen.setObjectName(u"pushButtonOpen")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.pushButtonHistory.sizePolicy().hasHeightForWidth())
-        self.pushButtonHistory.setSizePolicy(sizePolicy)
-        self.pushButtonHistory.setMinimumSize(QSize(60, 60))
-        self.pushButtonHistory.setMaximumSize(QSize(16777215, 16777215))
+        sizePolicy.setHeightForWidth(self.pushButtonOpen.sizePolicy().hasHeightForWidth())
+        self.pushButtonOpen.setSizePolicy(sizePolicy)
+        self.pushButtonOpen.setMinimumSize(QSize(60, 60))
+        self.pushButtonOpen.setMaximumSize(QSize(16777215, 16777215))
 
-        self.verticalLayout.addWidget(self.pushButtonHistory)
+        self.verticalLayout.addWidget(self.pushButtonOpen)
 
         self.pushButtonDisplay = QPushButton(self.centralwidget)
         self.pushButtonDisplay.setObjectName(u"pushButtonDisplay")
+        self.pushButtonDisplay.setEnabled(False)
         sizePolicy.setHeightForWidth(self.pushButtonDisplay.sizePolicy().hasHeightForWidth())
         self.pushButtonDisplay.setSizePolicy(sizePolicy)
         self.pushButtonDisplay.setMinimumSize(QSize(60, 60))
@@ -78,14 +79,14 @@ class Ui_MainWindow(object):
         self.verticalLayoutMain = QVBoxLayout()
         self.verticalLayoutMain.setSpacing(3)
         self.verticalLayoutMain.setObjectName(u"verticalLayoutMain")
-        self.horizontalLayoutGeneralInfo = QHBoxLayout()
-        self.horizontalLayoutGeneralInfo.setObjectName(u"horizontalLayoutGeneralInfo")
+        self.horizontalLayoutInfo = QHBoxLayout()
+        self.horizontalLayoutInfo.setObjectName(u"horizontalLayoutInfo")
         self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.horizontalLayoutGeneralInfo.addItem(self.horizontalSpacer)
+        self.horizontalLayoutInfo.addItem(self.horizontalSpacer)
 
 
-        self.verticalLayoutMain.addLayout(self.horizontalLayoutGeneralInfo)
+        self.verticalLayoutMain.addLayout(self.horizontalLayoutInfo)
 
         self.verticalLayoutMetrics = QVBoxLayout()
         self.verticalLayoutMetrics.setObjectName(u"verticalLayoutMetrics")
@@ -135,8 +136,6 @@ class Ui_MainWindow(object):
         self.menubar.setGeometry(QRect(0, 0, 798, 33))
         self.menu = QMenu(self.menubar)
         self.menu.setObjectName(u"menu")
-        self.menu_2 = QMenu(self.menu)
-        self.menu_2.setObjectName(u"menu_2")
         self.menuAbout = QMenu(self.menubar)
         self.menuAbout.setObjectName(u"menuAbout")
         MainWindow.setMenuBar(self.menubar)
@@ -146,12 +145,8 @@ class Ui_MainWindow(object):
 
         self.menubar.addAction(self.menu.menuAction())
         self.menubar.addAction(self.menuAbout.menuAction())
-        self.menu.addAction(self.menu_2.menuAction())
-        self.menu.addAction(self.actionLoad)
         self.menu.addSeparator()
         self.menu.addAction(self.actionExit)
-        self.menu_2.addAction(self.action_export_BDF)
-        self.menu_2.addAction(self.action_export_EDF)
 
         self.retranslateUi(MainWindow)
 
@@ -164,13 +159,12 @@ class Ui_MainWindow(object):
         self.actionExit.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0445\u043e\u0434", None))
         self.action_export_BDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .BDF", None))
         self.action_export_EDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .EDF", None))
-        self.pushButtonHistory.setText(QCoreApplication.translate("MainWindow", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f", None))
+        self.pushButtonOpen.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u0440\u044b\u0442\u044c", None))
         self.pushButtonDisplay.setText(QCoreApplication.translate("MainWindow", u"\u0421\u0438\u0433\u043d\u0430\u043b\u044b", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"Ctrl+O - \u043d\u0430\u0439\u0442\u0438 \u0438 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0437\u0430\u043f\u0438\u0441\u044c", None))
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"Ctrl+E - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 EDF", None))
         self.label_3.setText(QCoreApplication.translate("MainWindow", u"Ctrl+B - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 BDF", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
-        self.menu_2.setTitle(QCoreApplication.translate("MainWindow", u"\u041f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c .SMS", None))
         self.menuAbout.setTitle(QCoreApplication.translate("MainWindow", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435", None))
     # retranslateUi
 
