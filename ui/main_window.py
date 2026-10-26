@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
 from domain.models import EDF_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
 from resources.main_window import Ui_MainWindow
+from ui.info_frame import FrmPatient, FrmGeneral
 
 logger = logging.getLogger(__name__)
 
@@ -49,4 +50,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
         patient, record_info = self._file_reader.load(self._path_to_file)
-        print(f"{patient=} {record_info=}")
+
+        frm_general = FrmGeneral(patient, record_info)
+        self.horizontalLayoutInfo.insertWidget(0, frm_general)
+        frm_patient = FrmPatient(patient)
+        self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+
+    pass
