@@ -48,6 +48,5 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._last_dir = path_to_file.parent
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
-        self._file_reader.load(self._path_to_file)
-
-        return None
+        patient, record_info = self._file_reader.load(self._path_to_file)
+        print(f"{patient=} {record_info=}")
