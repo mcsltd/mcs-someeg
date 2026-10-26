@@ -1,6 +1,8 @@
 import datetime
 from dataclasses import dataclass
 
+import numpy as np
+
 EDF_SUFFIXES = {".edf", ".bdf"}
 
 
@@ -18,3 +20,11 @@ class RecordInfo:
     start_time: datetime.datetime | None
     end_time: datetime.datetime | None
     duration: datetime.timedelta | None
+
+
+@dataclass
+class Record:
+    type: str # eeg, ecg, eog, chin, unknown
+    channel_name: str
+    fs: int | float
+    signal: np.ndarray

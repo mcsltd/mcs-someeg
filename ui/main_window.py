@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
 from domain.models import EDF_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
 from resources.main_window import Ui_MainWindow
+from services.sleep_classifier import SleepClassifier
 from ui.info_frame import FrmPatient, FrmGeneral
 
 logger = logging.getLogger(__name__)
@@ -19,9 +20,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._path_to_file = None
 
         self._pdf_report = ...
-        self._file_reader = BdfReader()
+        self._file_reader = BdfReader() # чтение BDF файла
         self._dashboard = ...
         self._display = ...
+        self._sleep_classifier = SleepClassifier()
 
         self.pushButtonOpen.clicked.connect(self.on_open_clicked)
 
@@ -49,11 +51,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._last_dir = path_to_file.parent
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
-        patient, record_info = self._file_reader.load(self._path_to_file)
+        patient, record_info, records = self._file_reader.load(self._path_to_file)
 
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
+
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+
+        hypno = self._sleep_classifier.classify(records=records)
 
     pass

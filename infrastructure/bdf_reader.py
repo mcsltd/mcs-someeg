@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pyedflib import EdfReader
 
-from domain.models import RecordInfo, Patient
+from domain.models import RecordInfo, Patient, Record
 
 _MONTHS = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
@@ -130,14 +130,16 @@ class BdfReader:
     def __init__(self):
         pass
 
-    def load(self, path: Path | str) -> tuple[Patient | None, RecordInfo | None]:
+    def load(self, path: Path | str) -> tuple[Patient | None, RecordInfo | None, list[Record] | None]:
+        """ получение данных из EDF/BDF файла """
         with self._open(path) as reader:
             try:
                 patient = self.read_patient(reader)
                 record_info = self.read_record_info(reader)
+                records = self.read_signals(reader)
             except Exception as exc:
                 raise FileLoadError(f"Cannot read EDF header {path}: {exc}") from exc
-        return patient, record_info
+        return patient, record_info, records
 
     def _open(self, path: Path | str) -> EdfReader:
         path = Path(path)
@@ -170,6 +172,17 @@ class BdfReader:
             end_time=end,
             duration=duration,
         )
+
+    def read_signals(self, reader: EdfReader) -> list[Record] | None:
+        records = []
+        for idx_ch in range(reader.signals_in_file):
+            fs = reader.getSampleFrequency(chn=idx_ch)
+            sig = reader.readSignal(chn=idx_ch)
+            label = reader.getLabel(idx_ch)
+            records.append(Record(type="unknown", channel_name=label, fs=fs, signal=sig))
+        if len(records) == 0:
+            return None
+        return records
 
     @staticmethod
     def _read_duration(reader: EdfReader) -> datetime.timedelta | None:
