@@ -7,6 +7,7 @@ from domain.models import EDF_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
+from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
 
 logger = logging.getLogger(__name__)
@@ -21,7 +22,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._pdf_report = ...
         self._file_reader = BdfReader() # чтение BDF файла
-        self._dashboard = ...
+        self._dashboard = SleepStageWidget()
         self._display = ...
         self._sleep_classifier = SleepClassifier()
 
@@ -59,6 +60,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
 
+        self._clear()
+
         hypno = self._sleep_classifier.classify(records=records)
+        self._dashboard.load(sleep_data=hypno)
+        self.verticalLayoutMetrics.addWidget(self._dashboard)
+        return None
+
+    def _clear(self):
+        """ очистка графика """
+        self.label.setVisible(False)
+        self.label_2.setVisible(False)
+        self.label_3.setVisible(False)
+        self.verticalLayoutMetrics.removeItem(self.verticalSpacer_2)
+        self.verticalLayoutMetrics.removeItem(self.verticalSpacer)
 
     pass
