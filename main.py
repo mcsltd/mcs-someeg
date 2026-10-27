@@ -1,12 +1,20 @@
+import logging
+
 from PySide6.QtWidgets import QApplication
 
+from config import AppData
 from ui.main_window import MainWindow
+
+logger = logging.getLogger(__name__)
 
 
 def run():
+    logging.basicConfig(level=logging.DEBUG, format="%(asctime)-15s %(name)-8s %(levelname)s: %(message)s",)
+
+    app_data = AppData()
     app = QApplication([])
 
-    main_window = MainWindow()
+    main_window = MainWindow(app_data)
     main_window.showMaximized()
 
     app.exec()

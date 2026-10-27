@@ -1,15 +1,27 @@
+import shutil
 import subprocess
 from pathlib import Path
 
-PATH_TO_CONVERTER = r"C:\Program Files\MCS\NeoRec"
+from config import AppData
+
+PATH_TO_CONVERTER = Path(r"C:\Program Files\MCS\NeoRec\ConverterStandalone.exe")
 
 class SmsToBdfConverter:
-    """ Конвертатор бинарных SMS файлов в EDF """
-    def __init__(self):
-        self._path_to_converter = PATH_TO_CONVERTER
+    """ Конвертер бинарных SMS файлов в EDF """
+    def __init__(self, app_data: AppData):
+        self._path_to_converter: Path = PATH_TO_CONVERTER
+        self._app_data: AppData = app_data
 
     def convert(self, path_to_sms: Path):
-        """ конвертация sms файла в bdf файл """
-        subprocess.Popen([str(self._path_to_converter), "-s", "-f", "bdf", str(path_to_sms)], shell=True)
+        """ перенос и конвертация sms файла в bdf файл """
+        # скопировать sms файл в records
+        copy_path = self._app_data.path_to_records / path_to_sms.name
+        if not copy_path.exists():
+            path_to_sms = Path(shutil.copy2(path_to_sms, self._app_data.path_to_records))
+        else:
+            path_to_sms = self._app_data.path_to_records / path_to_sms.name
+
+        subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)
         fname = path_to_sms.with_suffix(".bdf")
+
         return fname
