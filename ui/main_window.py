@@ -3,8 +3,9 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
 
-from domain.models import EDF_SUFFIXES
+from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
+from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
@@ -22,12 +23,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._pdf_report = ...
         self._file_reader = BdfReader() # чтение BDF файла
+        self._converter = SmsToBdfConverter()
         self._dashboard = SleepStageWidget()
         self._display = ...
         self._sleep_classifier = SleepClassifier()
 
+        self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.pushButtonOpen.clicked.connect(self.on_open_clicked)
-
+        self.actionExit.triggered.connect(self.close)
 
     def on_open_clicked(self):
         """ открытие окна выбора файла """
@@ -66,6 +69,26 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dashboard.load(sleep_data=hypno)
         self.verticalLayoutMetrics.addWidget(self._dashboard)
         return None
+
+    def on_upload_clicked(self):
+        """ обработка нажатия клавиши загрузки и предобработки сигнала из sms файла """
+        path_str, _ = QFileDialog.getOpenFileName(
+            self, "Выберите EDF файл", "",
+            "SMS файлы (*.sms);;Все файлы (*)",
+            options=QFileDialog.Option.DontResolveSymlinks
+        )
+        if not path_str:
+            return None
+
+        path_to_file = Path(path_str)
+        if path_to_file.suffix.lower() not in SMS_SUFFIXES:
+            QMessageBox.warning(self,"Неверный файл",f"Ожидается SMS, выбран: {path_to_file.name}",)
+            return None
+        self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
+
+        path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
+        patient, record_info, records = self._file_reader.load(path_to_bdf)
+        print(f"{path_to_file}, {record_info}")
 
     def _clear(self):
         """ очистка графика """

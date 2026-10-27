@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>798</width>
-    <height>571</height>
+    <width>792</width>
+    <height>558</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -20,6 +20,26 @@
       <property name="spacing">
        <number>0</number>
       </property>
+      <item>
+       <widget class="QPushButton" name="pushButtonUploadSms">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>60</width>
+          <height>60</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Загрузить
+SMS</string>
+        </property>
+       </widget>
+      </item>
       <item>
        <widget class="QPushButton" name="pushButtonOpen">
         <property name="sizePolicy">
@@ -41,7 +61,8 @@
          </size>
         </property>
         <property name="text">
-         <string>Открыть</string>
+         <string>Открыть
+EDF</string>
         </property>
        </widget>
       </item>
@@ -211,7 +232,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>798</width>
+     <width>792</width>
      <height>33</height>
     </rect>
    </property>
