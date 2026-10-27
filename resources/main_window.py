@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowIIHsCV.ui'
+## Form generated from reading UI file 'main_windowFCwgoo.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -38,14 +38,25 @@ class Ui_MainWindow(object):
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
         self.gridLayout.setObjectName(u"gridLayout")
+        self.horizontalLayoutMain = QHBoxLayout()
+        self.horizontalLayoutMain.setSpacing(0)
+        self.horizontalLayoutMain.setObjectName(u"horizontalLayoutMain")
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setSpacing(0)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.pushButtonUploadSms = QPushButton(self.centralwidget)
-        self.pushButtonUploadSms.setObjectName(u"pushButtonUploadSms")
+        self.pushButtonHistory = QPushButton(self.centralwidget)
+        self.pushButtonHistory.setObjectName(u"pushButtonHistory")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.pushButtonHistory.sizePolicy().hasHeightForWidth())
+        self.pushButtonHistory.setSizePolicy(sizePolicy)
+        self.pushButtonHistory.setMinimumSize(QSize(60, 60))
+
+        self.verticalLayout.addWidget(self.pushButtonHistory)
+
+        self.pushButtonUploadSms = QPushButton(self.centralwidget)
+        self.pushButtonUploadSms.setObjectName(u"pushButtonUploadSms")
         sizePolicy.setHeightForWidth(self.pushButtonUploadSms.sizePolicy().hasHeightForWidth())
         self.pushButtonUploadSms.setSizePolicy(sizePolicy)
         self.pushButtonUploadSms.setMinimumSize(QSize(60, 60))
@@ -75,14 +86,14 @@ class Ui_MainWindow(object):
         self.verticalLayout.addItem(self.verticalSpacer_3)
 
 
-        self.gridLayout.addLayout(self.verticalLayout, 0, 0, 1, 1)
+        self.horizontalLayoutMain.addLayout(self.verticalLayout)
 
         self.line = QFrame(self.centralwidget)
         self.line.setObjectName(u"line")
         self.line.setFrameShape(QFrame.Shape.VLine)
         self.line.setFrameShadow(QFrame.Shadow.Sunken)
 
-        self.gridLayout.addWidget(self.line, 0, 1, 1, 1)
+        self.horizontalLayoutMain.addWidget(self.line)
 
         self.verticalLayoutMain = QVBoxLayout()
         self.verticalLayoutMain.setSpacing(3)
@@ -136,7 +147,10 @@ class Ui_MainWindow(object):
         self.verticalLayoutMain.addItem(self.verticalSpacer)
 
 
-        self.gridLayout.addLayout(self.verticalLayoutMain, 0, 2, 1, 1)
+        self.horizontalLayoutMain.addLayout(self.verticalLayoutMain)
+
+
+        self.gridLayout.addLayout(self.horizontalLayoutMain, 0, 0, 1, 1)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
@@ -167,6 +181,8 @@ class Ui_MainWindow(object):
         self.actionExit.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0445\u043e\u0434", None))
         self.action_export_BDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .BDF", None))
         self.action_export_EDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .EDF", None))
+        self.pushButtonHistory.setText(QCoreApplication.translate("MainWindow", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f\n"
+"\u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.pushButtonUploadSms.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c\n"
 "SMS", None))
         self.pushButtonOpen.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u0440\u044b\u0442\u044c\n"

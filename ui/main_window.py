@@ -3,6 +3,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
 
+from config import AppData
 from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
 from infrastructure.sms_converter import SmsToBdfConverter
@@ -10,26 +11,33 @@ from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
+from ui.widget_records import FrmRecords
 
 logger = logging.getLogger(__name__)
 
 class MainWindow(QMainWindow, Ui_MainWindow):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
+
+        self._app_data = app_data
 
         self._last_dir: Path = Path.home()
         self._path_to_file = None
 
         self._pdf_report = ...
         self._file_reader = BdfReader() # чтение BDF файла
-        self._converter = SmsToBdfConverter()
+        self._converter = SmsToBdfConverter(app_data)
         self._dashboard = SleepStageWidget()
         self._display = ...
         self._sleep_classifier = SleepClassifier()
 
+        # ui
+        self._frm_records = None
+
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.pushButtonOpen.clicked.connect(self.on_open_clicked)
+        self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
 
     def on_open_clicked(self):
@@ -89,6 +97,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         print(f"{path_to_file}, {record_info}")
+
+
+    def on_history_clicked(self):
+        if self._frm_records is not None:
+            self.horizontalLayoutMain.removeWidget(self._frm_records)
+            self._frm_records.deleteLater()
+            self._frm_records = None
+            return
+
+        self._frm_records = FrmRecords(self._app_data)
+        self._frm_records.get_records()
+        self.horizontalLayoutMain.insertWidget(2, self._frm_records)
 
     def _clear(self):
         """ очистка графика """
