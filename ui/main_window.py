@@ -98,17 +98,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         print(f"{path_to_file}, {record_info}")
 
-
     def on_history_clicked(self):
         if self._frm_records is not None:
             self.horizontalLayoutMain.removeWidget(self._frm_records)
+            self._frm_records.signal_record_selected.disconnect(self.on_record_selected)
             self._frm_records.deleteLater()
             self._frm_records = None
             return
 
         self._frm_records = FrmRecords(self._app_data)
         self._frm_records.get_records()
+        self._frm_records.signal_record_selected.connect(self.on_record_selected)
         self.horizontalLayoutMain.insertWidget(2, self._frm_records)
+
+    def on_record_selected(self, record_name):
+        """ метод для обработки выбранной записи """
+        print(f"{record_name=}")
+        self.statusbar.showMessage(f"Выбран файл: {record_name}")
+
 
     def _clear(self):
         """ очистка графика """
@@ -117,5 +124,4 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.label_3.setVisible(False)
         self.verticalLayoutMetrics.removeItem(self.verticalSpacer_2)
         self.verticalLayoutMetrics.removeItem(self.verticalSpacer)
-
     pass

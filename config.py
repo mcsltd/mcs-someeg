@@ -11,7 +11,6 @@ class AppData:
         # logger.debug(f"{self.__class__}: директория с данными SomEEG: {self._app_dir}")
         print(f"{self.__class__}: директория с данными SomEEG: {self.app_dir}")
 
-
         self.path_to_records = self.app_dir / "records"
         self.path_to_records.mkdir(exist_ok=True)
         # logger.debug(f"{self.__class__}: директория с записями: {self._path_to_records}")
