@@ -1,5 +1,5 @@
 import datetime
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -9,11 +9,12 @@ SMS_SUFFIXES = {".sms"}
 @dataclass
 class Patient:
     """ Структура данных с параметрами пациента """
-    code: str | None
     name: str | None
     gender: str | None
-    age: int | None
-    bmi: int | None
+    birthday: str | None
+    bmi: int | None = field(default=None)
+    age: int | None = field(default=None)
+    code: str | None = field(default=None)
 
 
 @dataclass
