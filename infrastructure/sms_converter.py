@@ -21,7 +21,8 @@ class SmsToBdfConverter:
         else:
             path_to_sms = self._app_data.path_to_records / path_to_sms.name
 
-        subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)
-        fname = path_to_sms.with_suffix(".bdf")
+        process = subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)
+        process.communicate()
 
+        fname = path_to_sms.with_suffix(".bdf")
         return fname

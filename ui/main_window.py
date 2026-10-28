@@ -12,6 +12,8 @@ from services.sleep_classifier import SleepClassifier
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
 from ui.widget_records import FrmRecords
+from utils.export import export_to_bdf
+from utils.preprocessing import preprocessing
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +23,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.setupUi(self)
 
         self._app_data = app_data
+        self._last_selected_bdf = None
+
 
         self._last_dir: Path = Path.home()
         self._path_to_file = None
@@ -79,9 +83,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         return None
 
     def on_upload_clicked(self):
-        """ обработка нажатия клавиши загрузки и предобработки сигнала из sms файла """
+        """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
         path_str, _ = QFileDialog.getOpenFileName(
-            self, "Выберите EDF файл", "",
+            self, "Выберите SMS файл", "",
             "SMS файлы (*.sms);;Все файлы (*)",
             options=QFileDialog.Option.DontResolveSymlinks
         )
@@ -94,9 +98,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return None
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
-        path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
+        path_to_unprocessed_bdf = self._converter.convert(path_to_sms=path_to_file)
+        print(f"{path_to_unprocessed_bdf=}")
+        processed_raw = preprocessing(path_to_unprocessed_bdf)
+        path_to_bdf = export_to_bdf(processed_raw, bdf_filename=path_to_unprocessed_bdf)
+        print(f"{path_to_bdf=}")
         patient, record_info, records = self._file_reader.load(path_to_bdf)
-        print(f"{path_to_file}, {record_info}")
 
     def on_history_clicked(self):
         if self._frm_records is not None:
@@ -111,10 +118,28 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_records.signal_record_selected.connect(self.on_record_selected)
         self.horizontalLayoutMain.insertWidget(2, self._frm_records)
 
-    def on_record_selected(self, record_name):
+    def on_record_selected(self, record_name: str):
         """ метод для обработки выбранной записи """
-        print(f"{record_name=}")
         self.statusbar.showMessage(f"Выбран файл: {record_name}")
+        if self._last_selected_bdf == record_name:
+            return
+        else:
+            self._last_selected_bdf = record_name
+
+        path_to_bdf = self._app_data.path_to_records / record_name
+        patient, record_info, records = self._file_reader.load(path_to_bdf)
+
+        frm_general = FrmGeneral(patient, record_info)
+        self.horizontalLayoutInfo.insertWidget(0, frm_general)
+
+        frm_patient = FrmPatient(patient)
+        self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+
+        self._clear()
+
+        hypno = self._sleep_classifier.classify(records=records)
+        self._dashboard.load(sleep_data=hypno)
+        self.verticalLayoutMetrics.addWidget(self._dashboard)
 
 
     def _clear(self):
