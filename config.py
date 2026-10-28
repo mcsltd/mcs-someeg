@@ -16,3 +16,6 @@ class AppData:
         # logger.debug(f"{self.__class__}: директория с записями: {self._path_to_records}")
         print(f"{self.__class__}: директория с записями: {self.path_to_records}")
 
+        self.db_name = self.app_dir / "test.db"
+
+app_data = AppData()
