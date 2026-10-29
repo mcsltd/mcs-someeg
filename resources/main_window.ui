@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>797</width>
-    <height>571</height>
+    <width>791</width>
+    <height>558</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -132,9 +132,6 @@ SMS</string>
          </layout>
         </item>
         <item>
-         <layout class="QVBoxLayout" name="verticalLayoutMetrics"/>
-        </item>
-        <item>
          <spacer name="verticalSpacer_2">
           <property name="enabled">
            <bool>false</bool>
@@ -233,7 +230,7 @@ SMS</string>
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>797</width>
+     <width>791</width>
      <height>33</height>
     </rect>
    </property>

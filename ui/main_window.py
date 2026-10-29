@@ -12,6 +12,7 @@ from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.info_frame import FrmPatient, FrmGeneral
+from ui.plot_widget import Display
 from ui.widget_records import FrmRecords
 
 logger = logging.getLogger(__name__)
@@ -32,24 +33,40 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._converter = SmsToBdfConverter(app_data)
         self._dashboard = DashboardSleepMetrics()
         self._sleep_classifier = SleepClassifier()
+        self._display = Display()
 
         # ui
         self._frm_records = None
+
+        self._splitter_main = QSplitter(Qt.Orientation.Vertical)
+
         self._splitter_records = QSplitter(Qt.Orientation.Vertical)
         self._splitter_dashboard = QSplitter(Qt.Orientation.Horizontal)
         self._splitter_display = QSplitter(Qt.Orientation.Horizontal)
 
+        self._splitter_main.addWidget(self._splitter_dashboard)
+        self._splitter_main.addWidget(self._splitter_display)
+
         self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
-        self.verticalLayoutMain.insertWidget(1, self._splitter_dashboard)
-        self.verticalLayoutMain.insertWidget(2, self._splitter_display)
+        self.verticalLayoutMain.insertWidget(1, self._splitter_main)
 
+        self._splitter_display.addWidget(self._display)
         self._splitter_display.hide()
-        self.pushButtonDisplay.setCheckable(True)
-        self.pushButtonDisplay.toggled.connect(self._splitter_display.setVisible)
 
-        self.pushButtonDisplay.clicked.connect(self.on_display_clicked)
+        self._splitter_main.setChildrenCollapsible(False)
+        self._splitter_main.setStretchFactor(0, 2)
+        self._splitter_main.setStretchFactor(1, 1)
+        self._splitter_main.setSizes([500, 300])
+
+        self.pushButtonDisplay.setCheckable(True)
+        self.pushButtonDisplay.setChecked(False)
+        self.pushButtonHistory.setCheckable(True)
+        self.pushButtonHistory.setChecked(False)
+
+        self.pushButtonDisplay.toggled.connect(self._splitter_display.setVisible)
+        self.pushButtonHistory.toggled.connect(self.on_history_clicked)
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
-        self.pushButtonHistory.clicked.connect(self.on_history_clicked)
+        # self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
 
     def on_upload_clicked(self):
@@ -119,12 +136,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.verticalLayoutMain.removeItem(self.verticalSpacer_2)
         self.verticalLayoutMain.removeItem(self.verticalSpacer)
 
-    def on_display_clicked(self):
-        """ обработка нажатия на кнопку pushButtonDisplay ("Сигналы")"""
-        if self._splitter_display.isHidden():
-            self._splitter_display.setVisible(True)
-        else:
-            self._splitter_display.setVisible(False)
+    # def on_display_clicked(self):
+    #     """ обработка нажатия на кнопку pushButtonDisplay ("Сигналы")"""
+    #     if self._splitter_display.isHidden():
+    #         self._splitter_display.setVisible(True)
+    #     else:
+    #         self._splitter_display.setVisible(False)
 
 
     # def on_open_clicked(self):
