@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QApplication
 
 from config import AppData
 from infrastructure.db import conn
-from infrastructure.query import init_db, test_insert_patient
+from infrastructure.query import init_db
 from ui.main_window import MainWindow
 
 logger = logging.getLogger(__name__)

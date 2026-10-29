@@ -1,7 +1,8 @@
 import logging
 from pathlib import Path
 
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter
 
 from config import AppData
 from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
@@ -10,7 +11,6 @@ from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
-from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
 from ui.widget_records import FrmRecords
 
@@ -35,7 +35,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # ui
         self._frm_records = None
+        self._splitter_records = QSplitter(Qt.Orientation.Vertical)
+        self._splitter_dashboard = QSplitter(Qt.Orientation.Horizontal)
+        self._splitter_display = QSplitter(Qt.Orientation.Horizontal)
 
+        self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
+        self.verticalLayoutMain.insertWidget(1, self._splitter_dashboard)
+        self.verticalLayoutMain.insertWidget(2, self._splitter_display)
+
+        self._splitter_display.hide()
+        self.pushButtonDisplay.setCheckable(True)
+        self.pushButtonDisplay.toggled.connect(self._splitter_display.setVisible)
+
+        self.pushButtonDisplay.clicked.connect(self.on_display_clicked)
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
@@ -71,7 +83,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_records = FrmRecords(self._app_data)
         self._frm_records.get_records()
         self._frm_records.signal_record_selected.connect(self.on_record_selected)
-        self.horizontalLayoutMain.insertWidget(2, self._frm_records)
+
+        self._splitter_records.addWidget(self._frm_records)
+        self._splitter_records.setSizes([100, 200])
+        # self.horizontalLayoutMain.insertWidget(2, self._frm_records)
 
     def on_record_selected(self, record_name: str):
         """ метод для обработки выбранной записи """
@@ -88,12 +103,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
-
         self._clear()
 
         hypno = self._sleep_classifier.classify(records=records)
         self._dashboard.load(sleepdata=hypno)
-        self.verticalLayoutMetrics.addWidget(self._dashboard, 1)
+        self._splitter_dashboard.addWidget(self._dashboard)
+        self.pushButtonDisplay.setEnabled(True)
 
     def _clear(self):
         """ очистка графика """
@@ -103,6 +118,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.verticalLayoutMain.removeItem(self.verticalSpacer_2)
         self.verticalLayoutMain.removeItem(self.verticalSpacer)
+
+    def on_display_clicked(self):
+        """ обработка нажатия на кнопку pushButtonDisplay ("Сигналы")"""
+        if self._splitter_display.isHidden():
+            self._splitter_display.setVisible(True)
+        else:
+            self._splitter_display.setVisible(False)
+
 
     # def on_open_clicked(self):
     #     """ открытие окна выбора файла """

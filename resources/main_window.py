@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowDlCBVE.ui'
+## Form generated from reading UI file 'main_windowpjygSO.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -39,10 +39,10 @@ class Ui_MainWindow(object):
         self.gridLayout = QGridLayout(self.centralwidget)
         self.gridLayout.setObjectName(u"gridLayout")
         self.horizontalLayoutMain = QHBoxLayout()
-        self.horizontalLayoutMain.setSpacing(0)
+        self.horizontalLayoutMain.setSpacing(3)
         self.horizontalLayoutMain.setObjectName(u"horizontalLayoutMain")
         self.verticalLayout = QVBoxLayout()
-        self.verticalLayout.setSpacing(0)
+        self.verticalLayout.setSpacing(6)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.pushButtonHistory = QPushButton(self.centralwidget)
         self.pushButtonHistory.setObjectName(u"pushButtonHistory")
@@ -87,7 +87,7 @@ class Ui_MainWindow(object):
         self.horizontalLayoutMain.addWidget(self.line)
 
         self.verticalLayoutMain = QVBoxLayout()
-        self.verticalLayoutMain.setSpacing(3)
+        self.verticalLayoutMain.setSpacing(6)
         self.verticalLayoutMain.setObjectName(u"verticalLayoutMain")
         self.horizontalLayoutInfo = QHBoxLayout()
         self.horizontalLayoutInfo.setObjectName(u"horizontalLayoutInfo")
@@ -97,11 +97,6 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayoutMain.addLayout(self.horizontalLayoutInfo)
-
-        self.verticalLayoutMetrics = QVBoxLayout()
-        self.verticalLayoutMetrics.setObjectName(u"verticalLayoutMetrics")
-
-        self.verticalLayoutMain.addLayout(self.verticalLayoutMetrics)
 
         self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
