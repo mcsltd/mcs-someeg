@@ -13,8 +13,6 @@ from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
 from ui.widget_records import FrmRecords
-from utils.export import export_to_bdf
-from utils.preprocessing import preprocessing
 
 logger = logging.getLogger(__name__)
 
@@ -33,54 +31,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._file_reader = BdfReader() # чтение BDF файла
         self._converter = SmsToBdfConverter(app_data)
         self._dashboard = DashboardSleepMetrics()
-        # self._display = DashboardSleepMetrics()
         self._sleep_classifier = SleepClassifier()
 
         # ui
         self._frm_records = None
 
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
-        self.pushButtonOpen.clicked.connect(self.on_open_clicked)
+        # self.pushButtonOpen.clicked.connect(self.on_open_clicked)
         self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
-
-    def on_open_clicked(self):
-        """ открытие окна выбора файла """
-        path_str, _ = QFileDialog.getOpenFileName(
-            self, "Выберите EDF файл", "",
-            "EDF файлы (*.edf *.bdf);;Все файлы (*)",
-            options=QFileDialog.Option.DontResolveSymlinks
-        )
-        if not path_str:
-            return None
-
-        path_to_file = Path(path_str)
-        if path_to_file.suffix.lower() not in EDF_SUFFIXES:
-            QMessageBox.warning(
-                self,
-                "Неверный файл",
-                f"Ожидается EDF/BDF, выбран: {path_to_file.name}",
-            )
-            return None
-
-        self._path_to_file = path_to_file
-        self._last_dir = path_to_file.parent
-        self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
-
-        patient, record_info, records = self._file_reader.load(self._path_to_file)
-
-        frm_general = FrmGeneral(patient, record_info)
-        self.horizontalLayoutInfo.insertWidget(0, frm_general)
-
-        frm_patient = FrmPatient(patient)
-        self.horizontalLayoutInfo.insertWidget(1, frm_patient)
-
-        self._clear()
-
-        hypno = self._sleep_classifier.classify(records=records)
-        self._dashboard.load(sleep_data=hypno)
-        self.verticalLayoutMetrics.addWidget(self._dashboard)
-        return None
 
     def on_upload_clicked(self):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
@@ -133,11 +92,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
 
         self._clear()
-        hypno = self._sleep_classifier.classify(records=records)
-        self.verticalLayoutMain.addWidget(self._dashboard)
-        # self._dashboard.load(sleep_data=hypno)
-        self.verticalLayoutMetrics.addWidget(self._dashboard)
 
+        hypno = self._sleep_classifier.classify(records=records)
+        self._dashboard.load(sleepdata=hypno)
+        self.verticalLayoutMetrics.addWidget(self._dashboard)
 
     def _clear(self):
         """ очистка графика """
@@ -146,4 +104,41 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.label_3.setVisible(False)
         self.verticalLayoutMetrics.removeItem(self.verticalSpacer_2)
         self.verticalLayoutMetrics.removeItem(self.verticalSpacer)
-    pass
+
+    # def on_open_clicked(self):
+    #     """ открытие окна выбора файла """
+    #     path_str, _ = QFileDialog.getOpenFileName(
+    #         self, "Выберите EDF файл", "",
+    #         "EDF файлы (*.edf *.bdf);;Все файлы (*)",
+    #         options=QFileDialog.Option.DontResolveSymlinks
+    #     )
+    #     if not path_str:
+    #         return None
+    #
+    #     path_to_file = Path(path_str)
+    #     if path_to_file.suffix.lower() not in EDF_SUFFIXES:
+    #         QMessageBox.warning(
+    #             self,
+    #             "Неверный файл",
+    #             f"Ожидается EDF/BDF, выбран: {path_to_file.name}",
+    #         )
+    #         return None
+    #
+    #     self._path_to_file = path_to_file
+    #     self._last_dir = path_to_file.parent
+    #     self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
+    #
+    #     patient, record_info, records = self._file_reader.load(self._path_to_file)
+    #
+    #     frm_general = FrmGeneral(patient, record_info)
+    #     self.horizontalLayoutInfo.insertWidget(0, frm_general)
+    #
+    #     frm_patient = FrmPatient(patient)
+    #     self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+    #
+    #     self._clear()
+    #
+    #     hypno = self._sleep_classifier.classify(records=records)
+    #     self._dashboard.load(sleep_data=hypno)
+    #     self.verticalLayoutMetrics.addWidget(self._dashboard)
+    #     return None

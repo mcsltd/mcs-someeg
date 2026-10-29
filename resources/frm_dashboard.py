@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardlhOYHD.ui'
+## Form generated from reading UI file 'frm_dashboarduThTfR.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -27,8 +27,8 @@ class Ui_FrmDashboard(object):
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.gridLayout = QGridLayout()
-        self.gridLayout.setObjectName(u"gridLayout")
+        self.gridLayoutGraph = QGridLayout()
+        self.gridLayoutGraph.setObjectName(u"gridLayoutGraph")
         self.horizontalSlider = QSlider(FrmDashboard)
         self.horizontalSlider.setObjectName(u"horizontalSlider")
         self.horizontalSlider.setStyleSheet(u"QSlider::groove:horizontal {\n"
@@ -57,7 +57,7 @@ class Ui_FrmDashboard(object):
         self.horizontalSlider.setInvertedAppearance(True)
         self.horizontalSlider.setTickPosition(QSlider.TickPosition.NoTicks)
 
-        self.gridLayout.addWidget(self.horizontalSlider, 1, 1, 1, 1)
+        self.gridLayoutGraph.addWidget(self.horizontalSlider, 1, 1, 1, 1)
 
         self.labelApneas = QLabel(FrmDashboard)
         self.labelApneas.setObjectName(u"labelApneas")
@@ -66,24 +66,24 @@ class Ui_FrmDashboard(object):
         self.labelApneas.setFont(font)
         self.labelApneas.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayout.addWidget(self.labelApneas, 3, 0, 1, 1)
+        self.gridLayoutGraph.addWidget(self.labelApneas, 3, 0, 1, 1)
 
         self.labelSleepTypes = QLabel(FrmDashboard)
         self.labelSleepTypes.setObjectName(u"labelSleepTypes")
         self.labelSleepTypes.setFont(font)
         self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayout.addWidget(self.labelSleepTypes, 2, 0, 1, 1)
+        self.gridLayoutGraph.addWidget(self.labelSleepTypes, 2, 0, 1, 1)
 
         self.labelPulse = QLabel(FrmDashboard)
         self.labelPulse.setObjectName(u"labelPulse")
         self.labelPulse.setFont(font)
         self.labelPulse.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayout.addWidget(self.labelPulse, 4, 0, 1, 1)
+        self.gridLayoutGraph.addWidget(self.labelPulse, 4, 0, 1, 1)
 
 
-        self.verticalLayout.addLayout(self.gridLayout)
+        self.verticalLayout.addLayout(self.gridLayoutGraph)
 
 
         self.verticalLayout_2.addLayout(self.verticalLayout)
