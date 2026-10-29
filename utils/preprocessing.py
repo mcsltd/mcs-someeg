@@ -31,12 +31,12 @@ ch_renamed = {
 
 def preprocessing(path_to_bdf: Path) -> RawBDF | None:
     """ предобработка файла с полисомнографией """
-
     if path_to_bdf.suffix == ".bdf":
         raw = mne.io.read_raw_bdf(path_to_bdf, preload=True)
     else:
         return None
 
+    # переименование каналов и применение фильтрации
     raw.rename_channels(ch_renamed)
     raw.notch_filter(
         freqs=50, method="fir", filter_length="auto", phase="zero", fir_window="hamming", fir_design="firwin",

@@ -11,7 +11,7 @@ class Patient:
     """ Структура данных с параметрами пациента """
     name: str | None
     gender: str | None
-    birthday: str | None
+    birthday: str | None = field(default=None)
     bmi: int | None = field(default=None)
     age: int | None = field(default=None)
     code: str | None = field(default=None)

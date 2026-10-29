@@ -23,7 +23,8 @@ class FrmRecords(QFrame, Ui_FrmListRecords):
         """ получение записей лежащих в корневой папке """
         bdf_files = [f.name for f in self._app_data.path_to_records.glob('*.bdf')]
         for f in bdf_files:
-            self.listWidgetRecords.addItem(f)
+            if "unprocess" not in f:
+                self.listWidgetRecords.addItem(f)
 
     def on_record_selected(self, idx):
         """ метод выбора записи из истории """

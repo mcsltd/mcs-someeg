@@ -39,7 +39,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # ui
         self._frm_records = None
 
-
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.pushButtonOpen.clicked.connect(self.on_open_clicked)
         self.pushButtonHistory.clicked.connect(self.on_history_clicked)
@@ -99,12 +98,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return None
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
-        path_to_unprocessed_bdf = self._converter.convert(path_to_sms=path_to_file)
-        print(f"{path_to_unprocessed_bdf=}")
-        processed_raw = preprocessing(path_to_unprocessed_bdf)
-        path_to_bdf = export_to_bdf(processed_raw, bdf_filename=path_to_unprocessed_bdf)
-        print(f"{path_to_bdf=}")
+        path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
         patient, record_info, records = self._file_reader.load(path_to_bdf)
+        return None
 
     def on_history_clicked(self):
         if self._frm_records is not None:

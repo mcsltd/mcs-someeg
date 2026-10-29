@@ -3,6 +3,8 @@ import subprocess
 from pathlib import Path
 
 from config import AppData
+from utils.export import export_to_bdf
+from utils.preprocessing import preprocessing
 
 PATH_TO_CONVERTER = Path(r"C:\Program Files\MCS\NeoRec\ConverterStandalone.exe")
 
@@ -21,8 +23,15 @@ class SmsToBdfConverter:
         else:
             path_to_sms = self._app_data.path_to_records / path_to_sms.name
 
+        # преобразование sms в bdf
         process = subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)
         process.communicate()
+        unprocessed_bdf = path_to_sms.with_suffix(".bdf")
+        unprocessed_bdf = unprocessed_bdf.rename(unprocessed_bdf.with_name(f"unprocess_{unprocessed_bdf.name}"))
 
-        fname = path_to_sms.with_suffix(".bdf")
-        return fname
+        # обработка конвертированного bdf файла
+        processed_raw = preprocessing(unprocessed_bdf)
+
+        # создание нового обработанного bdf
+        processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
+        return processed_bdf

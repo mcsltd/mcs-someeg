@@ -4,16 +4,22 @@ from pathlib import Path
 from pyedflib import EdfWriter, FILETYPE_BDF, FILETYPE_BDFPLUS
 from mne.io.edf.edf import RawBDF
 
+from utils.bdf_tools import get_general_bdf_params
 
-def export_to_bdf(raw: RawBDF, bdf_filename: Path)-> Path | None:
+
+def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
     """ функция экспорта отфильтрованного сигнала в BDF файл """
+
+    general_bdf_params = get_general_bdf_params(old_bdf_filename)
+
     data: np.ndarray = raw.get_data()
     raw_filt = raw.copy()
     sf = raw_filt.info["sfreq"]
     chan = raw_filt.ch_names
 
-    path_to_write = bdf_filename.parent / f"processed_{bdf_filename.name}"
+    path_to_write = old_bdf_filename.parent / f"process_{old_bdf_filename.name.replace('unprocess', '')}"
     writer = EdfWriter(str(path_to_write), n_channels=len(chan), file_type=FILETYPE_BDFPLUS)
+    writer.setHeader(general_bdf_params)
 
     signals_headers = []
     for idx_ch in range(len(chan)):
