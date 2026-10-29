@@ -77,7 +77,8 @@
           </font>
          </property>
          <property name="text">
-          <string>Стадии сна</string>
+          <string>Стадии
+сна</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignmentFlag::AlignCenter</set>

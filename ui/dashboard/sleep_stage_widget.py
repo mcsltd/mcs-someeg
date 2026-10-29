@@ -3,8 +3,7 @@ from typing import Dict, List, Tuple, Optional
 
 from PySide6.QtCore import Qt, QPointF
 from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette
-from PySide6.QtWidgets import QWidget
-
+from PySide6.QtWidgets import QWidget, QSizePolicy
 
 # Порядок стадий сна снизу вверх: 'N3', 'N2', 'N1', 'REM', 'WAKE'
 SLEEP_STAGES = ['N3', 'N2', 'N1', 'REM', 'WAKE']
@@ -63,9 +62,9 @@ class SleepStageWidget(QWidget):
 
         self._segments: List[Tuple[float, float, str]] = []
         self._total_seconds: float = 0.0
-
         self._rebuild()
         self.setMinimumSize(600, 300)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
 
     def load(self,

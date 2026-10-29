@@ -37,7 +37,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_records = None
 
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
-        # self.pushButtonOpen.clicked.connect(self.on_open_clicked)
         self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
 
@@ -87,7 +86,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
-
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
 
@@ -95,15 +93,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         hypno = self._sleep_classifier.classify(records=records)
         self._dashboard.load(sleepdata=hypno)
-        self.verticalLayoutMetrics.addWidget(self._dashboard)
+        self.verticalLayoutMetrics.addWidget(self._dashboard, 1)
 
     def _clear(self):
         """ очистка графика """
         self.label.setVisible(False)
         self.label_2.setVisible(False)
         self.label_3.setVisible(False)
-        self.verticalLayoutMetrics.removeItem(self.verticalSpacer_2)
-        self.verticalLayoutMetrics.removeItem(self.verticalSpacer)
+
+        self.verticalLayoutMain.removeItem(self.verticalSpacer_2)
+        self.verticalLayoutMain.removeItem(self.verticalSpacer)
 
     # def on_open_clicked(self):
     #     """ открытие окна выбора файла """

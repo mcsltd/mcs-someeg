@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboarduThTfR.ui'
+## Form generated from reading UI file 'frm_dashboardtcvZan.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -97,7 +97,8 @@ class Ui_FrmDashboard(object):
     def retranslateUi(self, FrmDashboard):
         FrmDashboard.setWindowTitle(QCoreApplication.translate("FrmDashboard", u"Frame", None))
         self.labelApneas.setText(QCoreApplication.translate("FrmDashboard", u"\u0410\u043f\u043d\u043e\u044d", None))
-        self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438 \u0441\u043d\u0430", None))
+        self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438\n"
+"\u0441\u043d\u0430", None))
         self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"\u041f\u0443\u043b\u044c\u0441", None))
     # retranslateUi
 
