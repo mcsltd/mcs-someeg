@@ -63,7 +63,7 @@ class SleepStageWidget(QWidget):
         self._segments: List[Tuple[float, float, str]] = []
         self._total_seconds: float = 0.0
         self._rebuild()
-        self.setMinimumSize(600, 300)
+        self.setMinimumSize(600, 150)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
 

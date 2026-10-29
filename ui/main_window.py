@@ -115,12 +115,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         path_to_bdf = self._app_data.path_to_records / record_name
         patient, record_info, records = self._file_reader.load(path_to_bdf)
+        self._display.load(edf_data=records)
 
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
         self._clear()
+
 
         hypno = self._sleep_classifier.classify(records=records)
         self._dashboard.load(sleepdata=hypno)
@@ -142,8 +144,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     #         self._splitter_display.setVisible(True)
     #     else:
     #         self._splitter_display.setVisible(False)
-
-
     # def on_open_clicked(self):
     #     """ открытие окна выбора файла """
     #     path_str, _ = QFileDialog.getOpenFileName(
