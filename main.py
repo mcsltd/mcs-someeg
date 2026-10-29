@@ -14,7 +14,7 @@ def run():
     logging.basicConfig(level=logging.DEBUG, format="%(asctime)-15s %(name)-8s %(levelname)s: %(message)s",)
 
     init_db(conn=conn)
-    test_insert_patient(conn=conn)
+    # test_insert_patient(conn=conn)
 
     app_data = AppData()
     app = QApplication([])

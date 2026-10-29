@@ -9,6 +9,7 @@ from infrastructure.bdf_reader import BdfReader
 from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
+from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.info_frame import FrmPatient, FrmGeneral
 from ui.widget_records import FrmRecords
@@ -25,19 +26,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._app_data = app_data
         self._last_selected_bdf = None
 
-
         self._last_dir: Path = Path.home()
         self._path_to_file = None
 
         self._pdf_report = ...
         self._file_reader = BdfReader() # чтение BDF файла
         self._converter = SmsToBdfConverter(app_data)
-        self._dashboard = SleepStageWidget()
-        self._display = ...
+        self._dashboard = DashboardSleepMetrics()
+        # self._display = DashboardSleepMetrics()
         self._sleep_classifier = SleepClassifier()
 
         # ui
         self._frm_records = None
+
 
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.pushButtonOpen.clicked.connect(self.on_open_clicked)
@@ -136,9 +137,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
 
         self._clear()
-
         hypno = self._sleep_classifier.classify(records=records)
-        self._dashboard.load(sleep_data=hypno)
+        self.verticalLayoutMain.addWidget(self._dashboard)
+        # self._dashboard.load(sleep_data=hypno)
         self.verticalLayoutMetrics.addWidget(self._dashboard)
 
 
