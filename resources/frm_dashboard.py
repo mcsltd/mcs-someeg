@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardKRfIWU.ui'
+## Form generated from reading UI file 'frm_dashboarddXbhCS.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -96,14 +96,14 @@ class Ui_FrmDashboard(object):
         font1.setPointSize(10)
         font1.setBold(True)
         self.labelPMax.setFont(font1)
-        self.labelPMax.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.labelPMax.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
 
         self.verticalLayoutMaxMinPulse.addWidget(self.labelPMax)
 
         self.labelPMin = QLabel(FrmDashboard)
         self.labelPMin.setObjectName(u"labelPMin")
         self.labelPMin.setFont(font1)
-        self.labelPMin.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
+        self.labelPMin.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.verticalLayoutMaxMinPulse.addWidget(self.labelPMin)
 
@@ -132,14 +132,14 @@ class Ui_FrmDashboard(object):
         font2 = QFont()
         font2.setBold(True)
         self.labelRmax.setFont(font2)
-        self.labelRmax.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.labelRmax.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
 
         self.verticalLayout_3.addWidget(self.labelRmax)
 
         self.labelRmin = QLabel(FrmDashboard)
         self.labelRmin.setObjectName(u"labelRmin")
         self.labelRmin.setFont(font2)
-        self.labelRmin.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
+        self.labelRmin.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.verticalLayout_3.addWidget(self.labelRmin)
 
