@@ -8,3 +8,4 @@ def get_general_bdf_params(path_to_bdf: Path) -> dict[str, str | datetime]:
     with EdfReader(str(path_to_bdf), annotations_mode=1) as f:
         general_header = f.getHeader()
         return general_header
+

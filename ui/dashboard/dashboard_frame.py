@@ -1,3 +1,4 @@
+import numpy as np
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
 from domain.models import RecordInfo
@@ -20,7 +21,12 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._apnea_widget = None
         self._hr_widget = None
 
-    def load(self, sleepdata: dict, record_info: RecordInfo):
+    def load(
+            self, sleepdata: dict,
+            record_info: RecordInfo,
+            respiratory: np.ndarray | None,
+            pulse: np.ndarray | None
+    ):
         """ выгрузка данных в дашборд """
         row, column = 2, 1
 
@@ -28,8 +34,19 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._sleep_stage_widget.load(sleep_data=sleepdata)
         self.gridLayoutGraph.addWidget(self._sleep_stage_widget, row, column)
 
-        self.labelPulse.hide()
-        self.labelApneas.hide()
+        if pulse is not None:
+            self._setup_pulse(pulse)
+        else:
+            self.labelPulse.hide()
+            self.labelPMax.hide()
+            self.labelPMin.hide()
+
+        if respiratory is not None:
+            self._setup_respiratory(respiratory)
+        else:
+            self.labelResp.hide()
+            self.labelRmin.hide()
+            self.labelRmax.hide()
 
         self._setup_slider(record_info)
 
@@ -41,3 +58,18 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.setRange(0, ft - st)
         self.horizontalSlider.setSingleStep(10)
         self.horizontalSlider.setValue(10)
+
+    def _setup_pulse(self, pulse: np.ndarray):
+        """ настройка виджет отображения пульса """
+        hr_max = int(np.max(pulse))
+        hr_min = int(np.min(pulse))
+        self.labelPMin.setText(str(hr_min))
+        self.labelPMax.setText(str(hr_max))
+
+
+    def _setup_respiratory(self, respiratory: np.ndarray):
+        """ настройка виджет отображения дыхания """
+        rr_max = int(np.max(respiratory))
+        rr_min = int(np.min(respiratory))
+        self.labelRmax.setText(str(rr_max))
+        self.labelRmin.setText(str(rr_min))

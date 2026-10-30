@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardtcvZan.ui'
+## Form generated from reading UI file 'frm_dashboardWsDZyV.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -15,14 +15,15 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QLabel,
-    QSizePolicy, QSlider, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+    QLabel, QSizePolicy, QSlider, QVBoxLayout,
+    QWidget)
 
 class Ui_FrmDashboard(object):
     def setupUi(self, FrmDashboard):
         if not FrmDashboard.objectName():
             FrmDashboard.setObjectName(u"FrmDashboard")
-        FrmDashboard.resize(766, 359)
+        FrmDashboard.resize(772, 372)
         self.verticalLayout_2 = QVBoxLayout(FrmDashboard)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
@@ -59,28 +60,94 @@ class Ui_FrmDashboard(object):
 
         self.gridLayoutGraph.addWidget(self.horizontalSlider, 1, 1, 1, 1)
 
-        self.labelApneas = QLabel(FrmDashboard)
-        self.labelApneas.setObjectName(u"labelApneas")
-        font = QFont()
-        font.setPointSize(12)
-        self.labelApneas.setFont(font)
-        self.labelApneas.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.gridLayoutGraph.addWidget(self.labelApneas, 3, 0, 1, 1)
-
         self.labelSleepTypes = QLabel(FrmDashboard)
         self.labelSleepTypes.setObjectName(u"labelSleepTypes")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.labelSleepTypes.sizePolicy().hasHeightForWidth())
+        self.labelSleepTypes.setSizePolicy(sizePolicy)
+        self.labelSleepTypes.setMinimumSize(QSize(70, 0))
+        self.labelSleepTypes.setMaximumSize(QSize(100, 16777215))
+        font = QFont()
+        font.setPointSize(12)
         self.labelSleepTypes.setFont(font)
         self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.gridLayoutGraph.addWidget(self.labelSleepTypes, 2, 0, 1, 1)
 
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.labelPulse = QLabel(FrmDashboard)
         self.labelPulse.setObjectName(u"labelPulse")
+        sizePolicy.setHeightForWidth(self.labelPulse.sizePolicy().hasHeightForWidth())
+        self.labelPulse.setSizePolicy(sizePolicy)
+        self.labelPulse.setMinimumSize(QSize(70, 0))
+        self.labelPulse.setMaximumSize(QSize(100, 16777215))
         self.labelPulse.setFont(font)
-        self.labelPulse.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayoutGraph.addWidget(self.labelPulse, 4, 0, 1, 1)
+        self.horizontalLayout.addWidget(self.labelPulse)
+
+        self.verticalLayoutMaxMinPulse = QVBoxLayout()
+        self.verticalLayoutMaxMinPulse.setObjectName(u"verticalLayoutMaxMinPulse")
+        self.labelPMax = QLabel(FrmDashboard)
+        self.labelPMax.setObjectName(u"labelPMax")
+        font1 = QFont()
+        font1.setPointSize(10)
+        font1.setBold(True)
+        self.labelPMax.setFont(font1)
+        self.labelPMax.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.verticalLayoutMaxMinPulse.addWidget(self.labelPMax)
+
+        self.labelPMin = QLabel(FrmDashboard)
+        self.labelPMin.setObjectName(u"labelPMin")
+        self.labelPMin.setFont(font1)
+        self.labelPMin.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
+
+        self.verticalLayoutMaxMinPulse.addWidget(self.labelPMin)
+
+
+        self.horizontalLayout.addLayout(self.verticalLayoutMaxMinPulse)
+
+
+        self.gridLayoutGraph.addLayout(self.horizontalLayout, 4, 0, 1, 1)
+
+        self.horizontalLayout_2 = QHBoxLayout()
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.labelResp = QLabel(FrmDashboard)
+        self.labelResp.setObjectName(u"labelResp")
+        sizePolicy.setHeightForWidth(self.labelResp.sizePolicy().hasHeightForWidth())
+        self.labelResp.setSizePolicy(sizePolicy)
+        self.labelResp.setMinimumSize(QSize(70, 0))
+        self.labelResp.setMaximumSize(QSize(100, 16777215))
+        self.labelResp.setFont(font)
+
+        self.horizontalLayout_2.addWidget(self.labelResp)
+
+        self.verticalLayout_3 = QVBoxLayout()
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.labelRmax = QLabel(FrmDashboard)
+        self.labelRmax.setObjectName(u"labelRmax")
+        font2 = QFont()
+        font2.setBold(True)
+        self.labelRmax.setFont(font2)
+        self.labelRmax.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.verticalLayout_3.addWidget(self.labelRmax)
+
+        self.labelRmin = QLabel(FrmDashboard)
+        self.labelRmin.setObjectName(u"labelRmin")
+        self.labelRmin.setFont(font2)
+        self.labelRmin.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft)
+
+        self.verticalLayout_3.addWidget(self.labelRmin)
+
+
+        self.horizontalLayout_2.addLayout(self.verticalLayout_3)
+
+
+        self.gridLayoutGraph.addLayout(self.horizontalLayout_2, 3, 0, 1, 1)
 
 
         self.verticalLayout.addLayout(self.gridLayoutGraph)
@@ -96,9 +163,13 @@ class Ui_FrmDashboard(object):
 
     def retranslateUi(self, FrmDashboard):
         FrmDashboard.setWindowTitle(QCoreApplication.translate("FrmDashboard", u"Frame", None))
-        self.labelApneas.setText(QCoreApplication.translate("FrmDashboard", u"\u0410\u043f\u043d\u043e\u044d", None))
         self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438\n"
 "\u0441\u043d\u0430", None))
         self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"\u041f\u0443\u043b\u044c\u0441", None))
+        self.labelPMax.setText(QCoreApplication.translate("FrmDashboard", u"...", None))
+        self.labelPMin.setText(QCoreApplication.translate("FrmDashboard", u"...", None))
+        self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"\u0414\u044b\u0445\u0430\u043d\u0438\u0435", None))
+        self.labelRmax.setText(QCoreApplication.translate("FrmDashboard", u"...", None))
+        self.labelRmin.setText(QCoreApplication.translate("FrmDashboard", u"...", None))
     # retranslateUi
 

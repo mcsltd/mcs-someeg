@@ -5,7 +5,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter
 
 from config import AppData
+from domain.hrv import heart_rate
 from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
+from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReader
 from infrastructure.pdf_report import PdfExporter
 from infrastructure.sms_converter import SmsToBdfConverter
@@ -119,6 +121,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         self._display.load(records=records)
 
+        tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
+        ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
+
+        # get respiratory rate
+        resp = respiratory_rate(tr_sens_rec)
+        pulse = heart_rate(ecg_m_rec)
+
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
 
@@ -135,8 +144,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutInfo.insertWidget(2, frm_metrics)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
-        self._dashboard.load(sleepdata=hypno, record_info=record_info)
+        self._dashboard.load(sleepdata=hypno, record_info=record_info, pulse=pulse, respiratory=resp)
         self._splitter_dashboard.addWidget(self._dashboard)
+
         self.pushButtonDisplay.setEnabled(True)
 
         frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
