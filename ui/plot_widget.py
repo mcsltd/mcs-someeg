@@ -1,9 +1,14 @@
+import logging
+
+import numpy as np
 from PySide6.QtGui import QFont
-from pyqtgraph import PlotWidget, mkPen, LegendItem
+from pyqtgraph import PlotWidget, mkPen, LegendItem, intColor
 
 from domain.models import Record
 
 LABEL_SECONDS = "Время, с"
+
+logger = logging.getLogger(__name__)
 
 class Display(PlotWidget):
     
@@ -14,7 +19,8 @@ class Display(PlotWidget):
 
         self._traces = []
         self.labels = []
-        self._window_sec: float = 10
+        self._window_sec: float | int = 10
+        self._current_time: float | int = 10
 
         self._legend_sig = None
         self.showGrid(x=True, y=False)
@@ -35,14 +41,29 @@ class Display(PlotWidget):
         view_box.setAutoVisible(y=False)
         view_box.setMouseEnabled(x=True, y=False)
 
-    def load(self, edf_data: list[Record]):
-        self._legend_sig = LegendItem(colCount=len(edf_data), labelTextColor="white", labelTextSize="9pt")
+    def load(self, records: list[Record]):
+        """ Метод установки сигналов """
+
+        self._legend_sig = LegendItem(colCount=len(records), labelTextColor="white", labelTextSize="9pt")
         self._legend_sig.setParentItem(self.getPlotItem())
         self._legend_sig.anchor(offset=(50, 0), itemPos=(0, 0), parentPos=(0, 0))
 
-        for rec in edf_data:
-            plot = self.plot(name=rec.channel_name,)
+        for idx_row, rec in enumerate(records):
+            x = np.linspace(0, len(rec.signal) / rec.fs, len(rec.signal))
+            plot = self.plot(
+                x, rec.signal,
+                name=rec.channel_name,
+                pen=mkPen(intColor(idx_row, hues=max(len(records), 1)), width=1)
+            )
+            plot.setDownsampling(auto=True, method="peak")
+            plot.setClipToView(True)
+
             self._traces.append(plot)
             self._legend_sig.addItem(item=plot, name=rec.channel_name)
-        pass
+
+        x_min, x_max = (self._current_time - self._window_sec / 2, self._current_time + self._window_sec / 2)
+        logger.debug(f"{x_min=} {x_max=}")
+        self.setXRange(x_min, x_max, padding=0)
+        # self.setYRange()
+
 
