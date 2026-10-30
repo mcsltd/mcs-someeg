@@ -5,6 +5,7 @@ from domain.models import RecordInfo
 from resources.frm_dashboard import Ui_FrmDashboard
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.plot_widget import Display
+from ui.simple_plot_widget import SignalPlotWidget
 
 
 class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
@@ -14,7 +15,6 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.setupUi(self)
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
 
         self._sleep_stage_widget = None
@@ -59,17 +59,25 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.setSingleStep(10)
         self.horizontalSlider.setValue(10)
 
-    def _setup_pulse(self, pulse: np.ndarray):
-        """ настройка виджет отображения пульса """
-        hr_max = int(np.max(pulse))
-        hr_min = int(np.min(pulse))
-        self.labelPMin.setText(str(hr_min))
-        self.labelPMax.setText(str(hr_max))
-
-
     def _setup_respiratory(self, respiratory: np.ndarray):
         """ настройка виджет отображения дыхания """
         rr_max = int(np.max(respiratory))
         rr_min = int(np.min(respiratory))
         self.labelRmax.setText(str(rr_max))
         self.labelRmin.setText(str(rr_min))
+        plot_resp = SignalPlotWidget()
+        plot_resp.set_data(respiratory, color="blue")
+        row, column = 3, 1
+        self.gridLayoutGraph.addWidget(plot_resp, row, column)
+
+    def _setup_pulse(self, pulse: np.ndarray):
+        """ настройка виджет отображения пульса """
+        hr_max = int(np.max(pulse))
+        hr_min = int(np.min(pulse))
+        self.labelPMin.setText(str(hr_min))
+        self.labelPMax.setText(str(hr_max))
+        plot_pulse = SignalPlotWidget()
+        plot_pulse.set_data(pulse, color="red")
+        row, column = 4,1
+        self.gridLayoutGraph.addWidget(plot_pulse, row, column)
+

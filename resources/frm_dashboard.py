@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardWsDZyV.ui'
+## Form generated from reading UI file 'frm_dashboardKRfIWU.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -72,7 +72,7 @@ class Ui_FrmDashboard(object):
         font = QFont()
         font.setPointSize(12)
         self.labelSleepTypes.setFont(font)
-        self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayoutGraph.addWidget(self.labelSleepTypes, 2, 0, 1, 1)
 
