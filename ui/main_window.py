@@ -32,9 +32,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._pdf_report = ...
         self._file_reader = BdfReader() # чтение BDF файла
         self._converter = SmsToBdfConverter(app_data)
-        self._dashboard = DashboardSleepMetrics()
-        self._sleep_classifier = SleepClassifier()
         self._display = Display()
+        self._dashboard = DashboardSleepMetrics(signal_display=self._display)
+        self._sleep_classifier = SleepClassifier()
 
         # ui
         self._frm_records = None
@@ -116,10 +116,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         path_to_bdf = self._app_data.path_to_records / record_name
         patient, record_info, records = self._file_reader.load(path_to_bdf)
-        # try:
         self._display.load(records=records)
-        # except Exception as err:
-        #     logger.error(f"Ошибка загрузки данных: {err}")
 
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
@@ -128,7 +125,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._clear()
 
         hypno = self._sleep_classifier.classify(records=records)
-        self._dashboard.load(sleepdata=hypno)
+        self._dashboard.load(sleepdata=hypno, record_info=record_info)
         self._splitter_dashboard.addWidget(self._dashboard)
         self.pushButtonDisplay.setEnabled(True)
 

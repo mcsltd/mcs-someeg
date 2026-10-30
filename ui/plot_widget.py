@@ -43,6 +43,20 @@ class Display(PlotWidget):
         view_box.setAutoVisible(y=False)
         view_box.setMouseEnabled(x=True, y=False)
 
+    @property
+    def current_time(self):
+        return self._current_time
+    @current_time.setter
+    def current_time(self, value):
+        logger.debug(f"Установлено время: {value} сек")
+        self._current_time = value
+
+    def on_current_time_changed(self, value):
+        self._current_time = value
+        x_min, x_max = (self._current_time - self._window_sec / 2, self._current_time + self._window_sec / 2)
+        logger.debug(f"{x_min=} {x_max=}")
+        self.setXRange(x_min, x_max, padding=0)
+
     def load(self, records: list[Record]):
         """ Метод установки сигналов """
 
