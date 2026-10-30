@@ -2,12 +2,15 @@ import logging
 
 import numpy as np
 from PySide6.QtGui import QFont
-from pyqtgraph import PlotWidget, mkPen, LegendItem, intColor
+from pyqtgraph import PlotWidget, mkPen, intColor
 
 from domain.models import Record
 
 LABEL_SECONDS = "Время, с"
-FALLBACK_ROW_HEIGHT = 100.0
+ROW_HEIGHT = 1.0
+ROW_GAIN = 0.6
+Y_MARGIN = 0.2
+CLIP_PERCENTILES = (1, 99)
 
 logger = logging.getLogger(__name__)
 
@@ -16,15 +19,11 @@ class Display(PlotWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setBackground((64, 64, 64))
-        self.setDisabled(True)
 
         self._traces = []
-        self._labels = []
-        self._row_height: float | int = 1
         self._window_sec: float | int = 10
         self._current_time: float | int = 10
 
-        self._legend_sig = None
         self.showGrid(x=True, y=False)
 
         pen = mkPen("w")
@@ -53,43 +52,71 @@ class Display(PlotWidget):
 
     def on_current_time_changed(self, value):
         self._current_time = value
-        x_min, x_max = (self._current_time - self._window_sec / 2, self._current_time + self._window_sec / 2)
+        self._apply_x_range()
+
+    def _apply_x_range(self):
+        """ Установка видимого окна по оси X вокруг текущего времени. """
+        x_min = self._current_time - self._window_sec / 2
+        x_max = self._current_time + self._window_sec / 2
         logger.debug(f"{x_min=} {x_max=}")
         self.setXRange(x_min, x_max, padding=0)
 
     def load(self, records: list[Record]):
         """ Метод установки сигналов """
 
-        self._legend_sig = LegendItem(colCount=len(records), labelTextColor="white", labelTextSize="9pt")
-        self._legend_sig.setParentItem(self.getPlotItem())
-        self._legend_sig.anchor(offset=(50, 0), itemPos=(0, 0), parentPos=(0, 0))
+        self._clear()
 
-        self._row_height = self._resolve_row_height(records)
+        if not records:
+            logger.warning("Список сигналов пуст, отображение невозможно")
+            return
+
+        row_count = len(records)
 
         for idx_row, rec in enumerate(records):
-            offset_y = np.float32(idx_row * self._row_height)
-            x = np.linspace(0, len(rec.signal) / rec.fs, len(rec.signal))
+            y = self._normalize_signal(rec.signal) + idx_row * ROW_HEIGHT
+            x = np.arange(rec.signal.size) / rec.fs
             plot = self.plot(
-                x, rec.signal + offset_y,
+                x, y,
                 name=rec.channel_name,
-                pen=mkPen(intColor(idx_row, hues=max(len(records), 1)), width=1)
+                pen=mkPen(intColor(idx_row, hues=max(row_count, 1)), width=1)
             )
             plot.setDownsampling(auto=True, method="peak")
             plot.setClipToView(True)
 
             self._traces.append(plot)
-            self._legend_sig.addItem(item=plot, name=rec.channel_name)
 
-        x_min, x_max = (self._current_time - self._window_sec / 2, self._current_time + self._window_sec / 2)
-        logger.debug(f"{x_min=} {x_max=}")
-        self.setXRange(x_min, x_max, padding=0)
-        # self.setYRange()
+        self.getAxis("left").setTicks([
+            [(idx_row * ROW_HEIGHT, rec.channel_name) for idx_row, rec in enumerate(records)]
+        ])
 
-    def _resolve_row_height(self, records: list[Record]):
-        """ определение максимальной высоты """
-        row_height = 0
-        for rec in records:
-            d_phys = np.max(rec.signal) - np.min(rec.signal)
-            if d_phys > row_height:
-                row_height = d_phys * 10
-        return row_height
+        y_min = -ROW_GAIN - Y_MARGIN
+        y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN
+        self.getViewBox().enableAutoRange(y=False)
+        self.getViewBox().setYRange(y_min, y_max, padding=0)
+
+        self._apply_x_range()
+
+    def _clear(self):
+        """ Очистка предыдущих кривых и подписей. """
+        self.getPlotItem().clearPlots()
+        self.getAxis("left").setTicks(None)
+        self._traces.clear()
+
+    @staticmethod
+    def _normalize_signal(signal: np.ndarray) -> np.ndarray:
+        """ Центрирование и нормировка сигнала под высоту строки """
+        sig = np.asarray(signal, dtype=np.float64)
+        finite = np.isfinite(sig)
+        if not finite.any():
+            return np.zeros_like(sig)
+
+        clean = sig[finite]
+        center = np.median(clean)
+        low, high = np.percentile(clean, CLIP_PERCENTILES)
+        scale = high - low
+        if scale <= 0:
+            scale = np.std(clean)
+        if scale <= 0:
+            scale = 1.0
+
+        return (sig - center) / scale * ROW_GAIN
