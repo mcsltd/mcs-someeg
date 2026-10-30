@@ -21,6 +21,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
+        logger.debug("Инициализация главного окна")
 
         self._app_data = app_data
         self._last_selected_bdf = None

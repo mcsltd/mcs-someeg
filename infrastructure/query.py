@@ -1,6 +1,9 @@
+import logging
 from sqlite3 import Connection
 
 from domain.models import Patient
+
+logger = logging.getLogger(__name__)
 
 
 def create_table_patient(connection: Connection):
@@ -54,4 +57,4 @@ def test_insert_patient(conn: Connection):
         name="Andrey", gender="1", age=26, birthday="17 aug 2000", bmi=40
     )
     # insert_patient(conn, patient=p)
-    print("Patient=", get_all_patients(connection=conn))
+    logger.debug("Patient=%s", get_all_patients(connection=conn))
