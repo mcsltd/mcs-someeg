@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_infoiezQZu.ui'
+## Form generated from reading UI file 'frm_general_infogOGiBd.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -38,6 +38,7 @@ class Ui_FrmGeneralInfo(object):
         self.horizontalLayout_2 = QHBoxLayout(FrmGeneralInfo)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.verticalLayout = QVBoxLayout()
+        self.verticalLayout.setSpacing(0)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.labelPatient = QLabel(FrmGeneralInfo)
         self.labelPatient.setObjectName(u"labelPatient")
@@ -95,6 +96,7 @@ class Ui_FrmGeneralInfo(object):
         self.verticalLayout.addLayout(self.formLayout)
 
         self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.pushButtonReport = QPushButton(FrmGeneralInfo)
         self.pushButtonReport.setObjectName(u"pushButtonReport")

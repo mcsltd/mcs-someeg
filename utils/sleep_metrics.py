@@ -32,3 +32,24 @@ def to_hhmmss(seconds: float | int) -> str:
     minutes = (total_seconds % 3600) // 60
     secs = total_seconds % 60
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+
+def get_general_sleep_metrics(stages: dict) -> list:
+    tst = get_total_sleep_time(stages)
+    eff = get_sleep_efficiency(stages_dict=stages)
+    metrics = [
+        ("Total Sleep Time (TST)", to_hhmmss(tst)),
+        ("Sleep Efficiency, %", str(eff))
+    ]
+    return metrics
+
+def get_stage_metrics(stages: dict) -> list:
+    metrics = [
+        (
+            stage_name,
+            to_hhmmss(
+                get_stage_total_time(stages, stage_name)
+            )
+        )
+        for stage_name in stages.keys()
+    ]
+    return metrics

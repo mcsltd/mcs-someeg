@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter
 from config import AppData
 from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
 from infrastructure.bdf_reader import BdfReader
+from infrastructure.pdf_report import PdfExporter
 from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
@@ -29,7 +30,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._last_dir: Path = Path.home()
         self._path_to_file = None
 
-        self._pdf_report = ...
+        self._pdf_report = PdfExporter()
         self._file_reader = BdfReader() # чтение BDF файла
         self._converter = SmsToBdfConverter(app_data)
         self._display = Display()
@@ -120,8 +121,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         frm_general = FrmGeneral(patient, record_info)
         self.horizontalLayoutInfo.insertWidget(0, frm_general)
+
         frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+
         self._clear()
 
         hypno = self._sleep_classifier.classify(records=records)
@@ -131,9 +134,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         frm_metrics.load(hypno)
         self.horizontalLayoutInfo.insertWidget(2, frm_metrics)
 
+        self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
         self._dashboard.load(sleepdata=hypno, record_info=record_info)
         self._splitter_dashboard.addWidget(self._dashboard)
         self.pushButtonDisplay.setEnabled(True)
+
+        frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
 
     def _clear(self):
         """ очистка графика """

@@ -1,0 +1,362 @@
+import io
+import os
+import re
+
+import numpy as np
+
+import matplotlib
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+
+from datetime import datetime, timedelta
+
+from PySide6.QtWidgets import QFileDialog, QMessageBox
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+)
+from domain.models import Patient, RecordInfo
+from utils.sleep_metrics import get_general_sleep_metrics, get_stage_metrics
+
+STAGE_Y = {
+    "WAKE": 4, "REM": 3, "N1": 2, "N2": 1, "N3": 0,
+}
+
+STAGE_COLOR = {
+    "WAKE": "#FFFF00", "REM": "#FF0000", "N1": "#00FF00", "N2": "#00FF00", "N3": "#00FF00",
+}
+
+from utils.sleep_metrics import get_total_sleep_time, get_sleep_efficiency, get_stage_total_time, to_hhmmss
+
+matplotlib.use("Agg")
+
+class PdfExporter:
+
+    PATH_TO_LOGO = r"C:\Users\andmo\OneDrive\Desktop\my-dev-work\mcs\mcs-sonya\resources\images\logo.png"
+
+    def __init__(
+            self,
+    ):
+        self.filename = None
+
+        self._patient: Patient | None = None
+        self._record_info: RecordInfo | None = None
+        self._sleep_stage: dict | None = None
+
+        self.font_regular = "Helvetica"
+        self.font_bold = "Helvetica-Bold"
+
+        self.style_company = ParagraphStyle(
+            "Company", fontName=self.font_bold, fontSize=20, leading=24, textColor=colors.HexColor("#003399"),
+            alignment=0, spaceAfter=2,
+        )
+        self.style_small = ParagraphStyle(
+            "Small", fontName=self.font_regular, fontSize=8, leading=10, textColor=colors.black,
+        )
+        self.style_field_label = ParagraphStyle(
+            "FieldLabel", fontName=self.font_bold, fontSize=10, leading=13, textColor=colors.black,
+        )
+        self.style_field_value = ParagraphStyle(
+            "FieldValue", fontName=self.font_regular, fontSize=10, leading=13, textColor=colors.black,
+        )
+        self.style_title = ParagraphStyle(
+            "Title", fontName=self.font_bold, fontSize=15, leading=18, textColor=colors.black,
+            alignment=TA_LEFT, spaceBefore=2, spaceAfter=6,
+        )
+
+    def _header(self) -> list:
+        """Верхняя часть: название компании слева, эмблема справа."""
+        company_block = [
+            Paragraph("Medical", self.style_company),
+            Paragraph("Computer", self.style_company),
+            Paragraph("System", self.style_company),
+        ]
+
+        if self.PATH_TO_LOGO and os.path.exists(self.PATH_TO_LOGO):
+            logo = Image(self.PATH_TO_LOGO, width=30 * mm, height=30 * mm)
+            logo.hAlign = "RIGHT"
+            logo_block = [logo]
+        else:
+            logo_block = [Spacer(1, 1)]
+
+        header_table = Table([[company_block, logo_block]], colWidths=[110 * mm, 60 * mm],)
+        header_table.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN",  (1, 0), (1, 0),  "RIGHT"),
+            ("LEFTPADDING",  (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING",   (0, 0), (-1, -1), 0), ("BOTTOMPADDING",(0, 0), (-1, -1), 0),
+        ]))
+
+        return [
+            header_table,
+            Spacer(1, 4 * mm),
+            Paragraph("email: ...", self.style_small),
+            Paragraph("website: mks@mks.ru", self.style_small),
+            Spacer(1, 6 * mm),
+        ]
+
+    def _patient_box(self) -> Table:
+        """Прямоугольник с полями ФИО / Дата рождения / Пол."""
+        patient = self._patient
+        rows = [
+            [
+                Paragraph("Name:", self.style_field_label),
+                Paragraph(patient.name, self.style_field_value),
+            ],
+            [
+                Paragraph("Birthday:", self.style_field_label),
+                Paragraph(str(patient.birthday), self.style_field_value),
+            ],
+            [
+                Paragraph("Sex:", self.style_field_label),
+                Paragraph(patient.gender, self.style_field_value),
+            ],
+        ]
+
+        table = Table(rows, colWidths=[50 * mm, 120 * mm])
+        table.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
+            ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#B0C4DE")),
+            ("LINEAFTER", (0, 0), (0, -1), 0.4, colors.HexColor("#B0C4DE")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 6),
+            ("TOPPADDING",    (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ]))
+        return table
+
+    def _build_metric_table(self, rows: list[tuple[str, str]]) -> Table:
+        """Строит одну таблицу метрик (2 колонки) с единым стилем."""
+        data = [[Paragraph(a, self.style_field_label),
+                 Paragraph(b, self.style_field_value)] for a, b in rows]
+
+        table = Table(data, colWidths=[50 * mm, 40 * mm])
+        table.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 6),
+            ("TOPPADDING",    (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+        ]))
+        return table
+
+    def _empty_plot(self, message: str) -> Image:
+        fig, ax = plt.subplots(figsize=(9, 2.0), dpi=150)
+        ax.text(0.5, 0.5, message, ha="center", va="center",
+                transform=ax.transAxes, fontsize=10, color="#888")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight")
+        plt.close(fig)
+        buf.seek(0)
+        return Image(buf, width=170 * mm, height=45 * mm)
+
+    def _build_sleep_stage_plot(
+            self, stages: dict, start_datetime: datetime | None = None, epoch_sec: float = 30.0,
+    ):
+        """
+        Строит гипнограмму-столбик из словаря стадий.
+
+        :param stages: {'WAKE': [(start_sec, end_sec), ...], 'N1': [...], ...}
+        :param start_datetime: реальное время начала записи (datetime).
+                               Если None — ось X будет в формате 'HH:MM' от начала записи.
+        :param epoch_sec: разрешение эпохи (30 секунд — стандарт AASM).
+        """
+
+        all_times = []
+        for intervals in stages.values():
+            for start, end in intervals:
+                all_times.append(start)
+                all_times.append(end)
+
+        if not all_times:
+            return self._empty_plot("No sleep stage data")
+
+        total_sec = max(all_times)
+        if total_sec <= 0:
+            return self._empty_plot("Empty recording")
+
+        if start_datetime is not None:
+            def sec_to_x(sec: float) -> datetime:
+                return start_datetime + timedelta(seconds=float(sec))
+
+            use_datetime_axis = True
+        else:
+            def sec_to_x(sec: float) -> float:
+                return float(sec) / 3600.0
+
+            use_datetime_axis = False
+
+        fig, ax = plt.subplots(figsize=(9, 2.4), dpi=150)
+
+        for stage_name, intervals in stages.items():
+            if stage_name not in STAGE_Y or not intervals:
+                continue
+
+            level = STAGE_Y[stage_name]
+            color = STAGE_COLOR[stage_name]
+
+            lefts = []
+            widths = []
+            for start, end in intervals:
+                x0 = sec_to_x(start)
+                x1 = sec_to_x(end)
+
+                if use_datetime_axis:
+                    left = x0
+                    width = (x1 - x0).total_seconds() / 86400.0  # дни
+                else:
+                    left = x0
+                    width = x1 - x0  # часы
+
+                lefts.append(left)
+                widths.append(width)
+
+            ax.bar(
+                lefts,
+                [level + 0.4] * len(lefts),  # высота столбца
+                width=widths,
+                bottom=-0.4,  # нижний край столбца
+                align="edge",
+                color=color,
+                edgecolor="#333",
+                linewidth=0.4,
+            )
+
+        ax.set_yticks([0, 1, 2, 3, 4])
+        ax.set_yticklabels(["N3", "N2", "N1", "REM", "Wake"], fontsize=8)
+        ax.set_ylim(-0.5, 4.5)
+
+        x_start = sec_to_x(0)
+        x_end = sec_to_x(total_sec)
+
+        if use_datetime_axis:
+            ax.set_xlim(x_start, x_end)
+            ax.xaxis.set_major_locator(mdates.HourLocator(interval=1))
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+        else:
+            ax.set_xlim(0, x_end)
+            ticks = np.arange(0, x_end + 0.5, 1.0)
+            ax.set_xticks(ticks)
+            ax.set_xticklabels(
+                [f"{int(h):02d}:{int(round((h - int(h)) * 60)):02d}" for h in ticks],
+                fontsize=8,
+            )
+
+        ax.grid(axis="x", linestyle="--", alpha=0.4)
+        ax.grid(axis="y", linestyle=":", alpha=0.3)
+
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight")
+        plt.close(fig)
+        buf.seek(0)
+
+        return Image(buf, width=170 * mm, height=45 * mm)
+
+    def _block_sleep_stages(self) -> list:
+        stages: dict = self._sleep_stage
+
+        left_metrics = get_general_sleep_metrics(stages)
+        right_metrics = get_stage_metrics(stages)
+        left_table = self._build_metric_table(left_metrics)
+        right_table = self._build_metric_table(right_metrics)
+        sleep_stage_plot = self._build_sleep_stage_plot(stages)
+
+        wrapper = Table([[left_table, right_table]], colWidths=[90 * mm, 90 * mm])
+        wrapper.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+        ]))
+        stage_block = [
+            Spacer(0, 5 * mm),
+            Paragraph("Sleep Stages", self.style_title),
+            wrapper,
+            Spacer(1, 4 * mm),
+            sleep_stage_plot
+        ]
+
+        return stage_block
+
+    def load(self, patient: Patient, record_info: RecordInfo, sleep_stage: dict):
+        self._patient = patient
+        self._record_info = record_info
+        self._sleep_stage = sleep_stage
+
+    # def export(self):
+    #     if self._patient is None:
+    #         return
+    #
+    #     filename = f"report_{self._patient.name}.pdf"
+    #     doc = SimpleDocTemplate(
+    #         filename, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=20 * mm, bottomMargin=20 * mm,
+    #         title="Medical Computer System Report",
+    #     )
+    #
+    #     story = []
+    #     story.extend(self._header())
+    #     story.append(self._patient_box())
+    #     story.extend(self._block_sleep_stages())
+    #
+    #     doc.build(story)
+
+    def export(self):
+        if self._patient is None:
+            return
+
+        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", self._patient.name).strip() or "patient"
+        suggested = f"report_{safe_name}.pdf"
+
+        filename, _ = QFileDialog.getSaveFileName(
+            None,
+            "Сохранить отчёт",
+            suggested,
+            "PDF (*.pdf);;Все файлы (*)",
+        )
+
+        if not filename:  # нажали «Отмена» или закрыли диалог
+            return
+
+        # --- гарантируем расширение .pdf ---
+        if not filename.lower().endswith(".pdf"):
+            filename += ".pdf"
+
+        doc = SimpleDocTemplate(
+            filename,
+            pagesize=A4,
+            leftMargin=20 * mm, rightMargin=20 * mm,
+            topMargin=20 * mm, bottomMargin=20 * mm,
+            title="Medical Computer System Report",
+        )
+
+        story = []
+        story.extend(self._header())
+        story.append(self._patient_box())
+        story.extend(self._block_sleep_stages())
+
+        try:
+            doc.build(story)
+        except Exception as e:
+            QMessageBox.critical(None, "Ошибка сохранения", f"Не удалось сохранить отчёт:\n{e}")
+            return
+
+        QMessageBox.information(None, "Готово", f"Отчёт сохранён:\n{filename}")
+
