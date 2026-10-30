@@ -1,0 +1,34 @@
+def get_total_sleep_time(stages: dict[str, list[tuple[float, float]]]) -> float:
+    """ расчёт полного времени сна"""
+    exclude_stages = ["WAKE", "ART", "UNS"]
+    total_sleep = sum(
+        end - start
+        for stage, intervals in stages.items() if stage not in exclude_stages for start, end in intervals
+    )
+    return total_sleep
+
+def get_sleep_efficiency(stages_dict: dict) -> float:
+    """ расчёт показателя эффективности сна """
+    sleep_stages = {'N1', 'N2', 'N3', 'REM'}
+    tst = sum(end - start for stage, intervals in stages_dict.items()
+              if stage in sleep_stages for start, end in intervals)
+    tib = sum(end - start for intervals in stages_dict.values()
+              for start, end in intervals)
+    if tib == 0:
+        return 0.0
+    efficiency = (tst / tib) * 100
+    return round(efficiency, 1)
+
+def get_stage_total_time(stages_dict: dict, stage_name) -> float:
+    """ расчёт полного времени проведенного в заданной стадии сна """
+    stage: list[tuple[float, float]] = stages_dict[stage_name]
+    total_sleep = sum(end - start for start, end in stage)
+    return total_sleep
+
+def to_hhmmss(seconds: float | int) -> str:
+    """ преобразование секунд в текстовую метку времени hh:mm:ss"""
+    total_seconds = int(seconds)
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    secs = total_seconds % 60
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}"

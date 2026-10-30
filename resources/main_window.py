@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowyydQYe.ui'
+## Form generated from reading UI file 'main_windowEFZqhc.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##

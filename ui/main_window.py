@@ -11,7 +11,7 @@ from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
-from ui.info_frame import FrmPatient, FrmGeneral
+from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
 from ui.plot_widget import Display
 from ui.widget_records import FrmRecords
 
@@ -125,6 +125,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._clear()
 
         hypno = self._sleep_classifier.classify(records=records)
+        logger.debug(f"{hypno=}")
+
+        frm_metrics = FrmSleepParams()
+        frm_metrics.load(hypno)
+        self.horizontalLayoutInfo.insertWidget(2, frm_metrics)
+
         self._dashboard.load(sleepdata=hypno, record_info=record_info)
         self._splitter_dashboard.addWidget(self._dashboard)
         self.pushButtonDisplay.setEnabled(True)
