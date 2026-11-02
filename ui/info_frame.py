@@ -154,6 +154,7 @@ class FrmSleepParams(QFrame, Ui_FrmSleepParams):
 
         self._chart = QChart()
         self._chart.setBackgroundVisible(False)
+        self._chart.setMargins(QMargins(0, 0, 0, 0))
         self._series = QPieSeries()
         self._series.setHoleSize(0.35)  # опционально
         self._chart.addSeries(self._series)
@@ -161,8 +162,8 @@ class FrmSleepParams(QFrame, Ui_FrmSleepParams):
         self._chart_view = QChartView(self._chart)
         self._chart.legend().hide()
         self._chart_view.setRenderHint(QPainter.Antialiasing)
-        self._chart_view.setMinimumSize(150, 150)
-        self._chart_view.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self._chart_view.setMinimumSize(90, 90)
+        self._chart_view.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         self.horizontalLayoutPieChart.addWidget(self._chart_view)
 

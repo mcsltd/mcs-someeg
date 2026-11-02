@@ -41,6 +41,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # ui
         self._frm_records = None
+        self._frm_general = None
+        self._frm_patient = None
+        self._frm_metrics = None
 
         self._splitter_main = QSplitter(Qt.Orientation.Vertical)
 
@@ -109,6 +112,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_records.setSizes([100, 200])
         # self.horizontalLayoutMain.insertWidget(2, self._frm_records)
 
+    def _clear_info_frames(self):
+        """ удаление предыдущих информационных блоков """
+        for frame in (self._frm_general, self._frm_patient, self._frm_metrics):
+            if frame is not None:
+                self.horizontalLayoutInfo.removeWidget(frame)
+                frame.deleteLater()
+
+        self._frm_general = None
+        self._frm_patient = None
+        self._frm_metrics = None
+
     def on_record_selected(self, record_name: str):
         """ метод для обработки выбранной записи """
         self.statusbar.showMessage(f"Выбран файл: {record_name}")
@@ -128,20 +142,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         resp = respiratory_rate(tr_sens_rec)
         pulse = heart_rate(ecg_m_rec)
 
-        frm_general = FrmGeneral(patient, record_info)
-        self.horizontalLayoutInfo.insertWidget(0, frm_general)
+        self._clear_info_frames()
 
-        frm_patient = FrmPatient(patient)
-        self.horizontalLayoutInfo.insertWidget(1, frm_patient)
+        self._frm_general = FrmGeneral(patient, record_info)
+        self.horizontalLayoutInfo.insertWidget(0, self._frm_general)
+
+        self._frm_patient = FrmPatient(patient)
+        self.horizontalLayoutInfo.insertWidget(1, self._frm_patient)
 
         self._clear()
 
         hypno = self._sleep_classifier.classify(records=records)
         logger.debug(f"{hypno=}")
 
-        frm_metrics = FrmSleepParams()
-        frm_metrics.load(hypno)
-        self.horizontalLayoutInfo.insertWidget(2, frm_metrics)
+        self._frm_metrics = FrmSleepParams()
+        self._frm_metrics.load(hypno)
+        self.horizontalLayoutInfo.insertWidget(2, self._frm_metrics)
+
+        for index in range(3):
+            self.horizontalLayoutInfo.setStretch(index, 1)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
         self._dashboard.load(sleepdata=hypno, record_info=record_info, pulse=pulse, respiratory=resp)
@@ -149,7 +168,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.pushButtonDisplay.setEnabled(True)
 
-        frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
+        self._frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
 
     def _clear(self):
         """ очистка графика """

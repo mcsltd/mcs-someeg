@@ -6,9 +6,27 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>347</width>
-    <height>216</height>
+    <width>275</width>
+    <height>170</height>
    </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>275</width>
+    <height>170</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>16777215</width>
+    <height>170</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string>Sleep Parameters</string>
@@ -20,6 +38,18 @@
    <enum>QFrame::Shadow::Plain</enum>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout">
+   <property name="leftMargin">
+    <number>6</number>
+   </property>
+   <property name="topMargin">
+    <number>6</number>
+   </property>
+   <property name="rightMargin">
+    <number>6</number>
+   </property>
+   <property name="bottomMargin">
+    <number>6</number>
+   </property>
    <item>
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
@@ -27,15 +57,15 @@
        <item>
         <widget class="QLabel" name="labelSleepParams">
          <property name="sizePolicy">
-          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
          <property name="maximumSize">
           <size>
-           <width>400</width>
-           <height>16777215</height>
+           <width>16777215</width>
+           <height>24</height>
           </size>
          </property>
          <property name="font">
@@ -73,25 +103,28 @@
          <item row="0" column="0">
           <widget class="QLabel" name="labelSleepTime">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
            <property name="minimumSize">
             <size>
-             <width>130</width>
-             <height>30</height>
+             <width>0</width>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>130</width>
-             <height>30</height>
+             <width>16777215</width>
+             <height>24</height>
             </size>
            </property>
+           <property name="toolTip">
+            <string>Длительность сна</string>
+           </property>
            <property name="text">
-            <string>Длительность сна:</string>
+            <string>Сон:</string>
            </property>
           </widget>
          </item>
@@ -106,13 +139,13 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>16777215</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="font">
@@ -131,25 +164,28 @@
          <item row="1" column="0">
           <widget class="QLabel" name="labelEffSleep">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
            <property name="minimumSize">
             <size>
-             <width>130</width>
-             <height>30</height>
+             <width>0</width>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>130</width>
-             <height>30</height>
+             <width>16777215</width>
+             <height>24</height>
             </size>
            </property>
+           <property name="toolTip">
+            <string>Эффективность сна</string>
+           </property>
            <property name="text">
-            <string>Эффективность сна:</string>
+            <string>Эффект:</string>
            </property>
           </widget>
          </item>
@@ -164,13 +200,13 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>16777215</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="font">
@@ -197,13 +233,13 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>16777215</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="font">
@@ -227,13 +263,13 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>16777215</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="font">
@@ -257,13 +293,13 @@
            <property name="minimumSize">
             <size>
              <width>0</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>16777215</width>
-             <height>30</height>
+             <height>24</height>
             </size>
            </property>
            <property name="font">
@@ -292,13 +328,13 @@
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="styleSheet">
@@ -366,13 +402,13 @@
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="text">
@@ -423,13 +459,13 @@
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>30</height>
+               <height>24</height>
               </size>
              </property>
              <property name="text">

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_infogOGiBd.ui'
+## Form generated from reading UI file 'frm_general_info.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -30,7 +30,7 @@ class Ui_FrmGeneralInfo(object):
         sizePolicy.setHeightForWidth(FrmGeneralInfo.sizePolicy().hasHeightForWidth())
         FrmGeneralInfo.setSizePolicy(sizePolicy)
         FrmGeneralInfo.setMinimumSize(QSize(275, 170))
-        FrmGeneralInfo.setMaximumSize(QSize(275, 170))
+        FrmGeneralInfo.setMaximumSize(QSize(16777215, 170))
         font = QFont()
         font.setPointSize(12)
         FrmGeneralInfo.setFont(font)

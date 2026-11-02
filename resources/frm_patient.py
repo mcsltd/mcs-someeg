@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_patientvAXfvG.ui'
+## Form generated from reading UI file 'frm_patient.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -16,25 +16,23 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QFormLayout, QFrame, QHBoxLayout,
-    QLabel, QLayout, QSizePolicy, QVBoxLayout,
-    QWidget)
+    QLabel, QSizePolicy, QVBoxLayout, QWidget)
 
 class Ui_FrmPatient(object):
     def setupUi(self, FrmPatient):
         if not FrmPatient.objectName():
             FrmPatient.setObjectName(u"FrmPatient")
-        FrmPatient.resize(204, 170)
+        FrmPatient.resize(275, 170)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(FrmPatient.sizePolicy().hasHeightForWidth())
         FrmPatient.setSizePolicy(sizePolicy)
-        FrmPatient.setMinimumSize(QSize(0, 170))
+        FrmPatient.setMinimumSize(QSize(275, 170))
         FrmPatient.setMaximumSize(QSize(16777215, 170))
         FrmPatient.setFrameShape(QFrame.Shape.Panel)
         self.horizontalLayout = QHBoxLayout(FrmPatient)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.horizontalLayout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayoutHead = QVBoxLayout()

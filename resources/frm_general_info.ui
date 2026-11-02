@@ -22,12 +22,12 @@
     <height>170</height>
    </size>
   </property>
-  <property name="maximumSize">
-   <size>
-    <width>275</width>
-    <height>170</height>
-   </size>
-  </property>
+   <property name="maximumSize">
+    <size>
+     <width>16777215</width>
+     <height>170</height>
+    </size>
+   </property>
   <property name="font">
    <font>
     <pointsize>12</pointsize>
