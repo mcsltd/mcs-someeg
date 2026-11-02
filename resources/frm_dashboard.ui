@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>772</width>
-    <height>372</height>
+    <width>766</width>
+    <height>359</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -47,7 +47,7 @@
           <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="invertedAppearance">
-          <bool>true</bool>
+          <bool>false</bool>
          </property>
          <property name="tickPosition">
           <enum>QSlider::TickPosition::NoTicks</enum>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboarddXbhCS.ui'
+## Form generated from reading UI file 'frm_dashboardNNiOnU.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -23,7 +23,7 @@ class Ui_FrmDashboard(object):
     def setupUi(self, FrmDashboard):
         if not FrmDashboard.objectName():
             FrmDashboard.setObjectName(u"FrmDashboard")
-        FrmDashboard.resize(772, 372)
+        FrmDashboard.resize(766, 359)
         self.verticalLayout_2 = QVBoxLayout(FrmDashboard)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
@@ -55,7 +55,7 @@ class Ui_FrmDashboard(object):
 "            }\n"
 "")
         self.horizontalSlider.setOrientation(Qt.Orientation.Horizontal)
-        self.horizontalSlider.setInvertedAppearance(True)
+        self.horizontalSlider.setInvertedAppearance(False)
         self.horizontalSlider.setTickPosition(QSlider.TickPosition.NoTicks)
 
         self.gridLayoutGraph.addWidget(self.horizontalSlider, 1, 1, 1, 1)
