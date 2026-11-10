@@ -14,13 +14,17 @@ from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
+from ui.dlg_about_app import DlgAboutApp
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
 from ui.plot_widget import Display
 from ui.widget_records import FrmRecords
 
 logger = logging.getLogger(__name__)
 
+__version__ = "v0.1.0"
+
 class MainWindow(QMainWindow, Ui_MainWindow):
+    """ Главное окно приложения SomEEG """
     def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
@@ -75,6 +79,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         # self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
+        self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
 
     def on_upload_clicked(self):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
@@ -111,6 +116,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_records.addWidget(self._frm_records)
         self._splitter_records.setSizes([100, 200])
         # self.horizontalLayoutMain.insertWidget(2, self._frm_records)
+
+    def on_about_app_clicked(self):
+        """ открытие диалогового окна 'О программе...'"""
+        dlg = DlgAboutApp(parent=self, version=__version__)
+        dlg.show()
 
     def _clear_info_frames(self):
         """ удаление предыдущих информационных блоков """

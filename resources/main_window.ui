@@ -241,13 +241,14 @@ SMS</string>
     <addaction name="separator"/>
     <addaction name="actionExit"/>
    </widget>
-   <widget class="QMenu" name="menuAbout">
+   <widget class="QMenu" name="menuHelp">
     <property name="title">
-     <string>О программе</string>
+     <string>Помощь</string>
     </property>
+    <addaction name="actionAboutApp"/>
    </widget>
    <addaction name="menu"/>
-   <addaction name="menuAbout"/>
+   <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionLoad">
@@ -268,6 +269,11 @@ SMS</string>
   <action name="action_export_EDF">
    <property name="text">
     <string>в .EDF</string>
+   </property>
+  </action>
+  <action name="actionAboutApp">
+   <property name="text">
+    <string>О программе...</string>
    </property>
   </action>
  </widget>

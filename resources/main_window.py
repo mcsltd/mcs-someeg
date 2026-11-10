@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowZTTVrI.ui'
+## Form generated from reading UI file 'main_windowDHCaKE.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -34,6 +34,8 @@ class Ui_MainWindow(object):
         self.action_export_BDF.setObjectName(u"action_export_BDF")
         self.action_export_EDF = QAction(MainWindow)
         self.action_export_EDF.setObjectName(u"action_export_EDF")
+        self.actionAboutApp = QAction(MainWindow)
+        self.actionAboutApp.setObjectName(u"actionAboutApp")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -144,17 +146,18 @@ class Ui_MainWindow(object):
         self.menubar.setGeometry(QRect(0, 0, 791, 33))
         self.menu = QMenu(self.menubar)
         self.menu.setObjectName(u"menu")
-        self.menuAbout = QMenu(self.menubar)
-        self.menuAbout.setObjectName(u"menuAbout")
+        self.menuHelp = QMenu(self.menubar)
+        self.menuHelp.setObjectName(u"menuHelp")
         MainWindow.setMenuBar(self.menubar)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
 
         self.menubar.addAction(self.menu.menuAction())
-        self.menubar.addAction(self.menuAbout.menuAction())
+        self.menubar.addAction(self.menuHelp.menuAction())
         self.menu.addSeparator()
         self.menu.addAction(self.actionExit)
+        self.menuHelp.addAction(self.actionAboutApp)
 
         self.retranslateUi(MainWindow)
 
@@ -167,6 +170,7 @@ class Ui_MainWindow(object):
         self.actionExit.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0445\u043e\u0434", None))
         self.action_export_BDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .BDF", None))
         self.action_export_EDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .EDF", None))
+        self.actionAboutApp.setText(QCoreApplication.translate("MainWindow", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435...", None))
         self.pushButtonHistory.setText(QCoreApplication.translate("MainWindow", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f\n"
 "\u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.pushButtonUploadSms.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c\n"
@@ -176,6 +180,6 @@ class Ui_MainWindow(object):
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"Ctrl+E - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 EDF", None))
         self.label_3.setText(QCoreApplication.translate("MainWindow", u"Ctrl+B - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 BDF", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
-        self.menuAbout.setTitle(QCoreApplication.translate("MainWindow", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435", None))
+        self.menuHelp.setTitle(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u043c\u043e\u0449\u044c", None))
     # retranslateUi
 
