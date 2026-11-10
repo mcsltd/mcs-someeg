@@ -63,15 +63,12 @@ class Display(PlotWidget):
 
     def load(self, records: list[Record]):
         """ Метод установки сигналов """
-
         self._clear()
-
         if not records:
             logger.warning("Список сигналов пуст, отображение невозможно")
             return
 
         row_count = len(records)
-
         for idx_row, rec in enumerate(records):
             y = self._normalize_signal(rec.signal) + idx_row * ROW_HEIGHT
             x = np.arange(rec.signal.size) / rec.fs

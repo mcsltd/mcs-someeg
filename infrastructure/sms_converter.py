@@ -2,15 +2,21 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from PySide6.QtCore import QObject, Signal
+
 from config import AppData
 from utils.export import export_to_bdf
 from utils.preprocessing import preprocessing
 
 PATH_TO_CONVERTER = Path(r"C:\Program Files\MCS\NeoRec\ConverterStandalone.exe")
 
-class SmsToBdfConverter:
+class SmsToBdfConverter(QObject):
     """ Конвертер бинарных SMS файлов в EDF """
-    def __init__(self, app_data: AppData):
+    signal_sms_converted = Signal(str)
+
+    def __init__(self, app_data: AppData, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
         self._path_to_converter: Path = PATH_TO_CONVERTER
         self._app_data: AppData = app_data
 
@@ -34,4 +40,7 @@ class SmsToBdfConverter:
 
         # создание нового обработанного bdf
         processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
+
+        self.signal_sms_converted.emit(str(processed_bdf))
+
         return processed_bdf

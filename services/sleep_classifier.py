@@ -5,7 +5,6 @@ from yasa import SleepStaging, Hypnogram
 
 from domain.models import Record
 
-# todo - добавить упаковку метрик в датаклассы
 
 
 class SleepClassifier:
@@ -38,3 +37,6 @@ class SleepClassifier:
             stages[str(row["values"])].append((onset, onset + float(row["length"]) * epoch_seconds))
 
         return stages
+
+    def load_bdf(self, path_to_bdf: str):
+        """ загрузка bdf файла и расчёт метрик """

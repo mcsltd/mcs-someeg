@@ -18,13 +18,9 @@ def setup_logging():
         force=True
     )
 
-def init_usb_watcher() -> UsbWatcher:
-    watcher = UsbWatcher()
-    watcher.start()
-    return watcher
+
 
 def run():
-    # setup_logging()
     logger.info("Запуск приложения")
 
     app_data = AppData()

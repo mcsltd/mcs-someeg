@@ -44,17 +44,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # конвейеры для обнаружения, копирования и обработки sms файлов
         self._watcher = UsbWatcher()
         self._importer = FlashImporter(self._app_data)
+        self._converter = SmsToBdfConverter(self._app_data)  # конвертация из нативного SMS файла в BDF
+        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
+        self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
 
         self._watcher.signal_drive_connected.connect(self._importer.scan_drive) # копирование sms файлов с флешки
         self._importer.signal_import_done.connect(self._on_drive_state_changed)
+        self._importer.signal_file_imported.connect(self._converter.convert)
+        self._converter.signal_sms_converted.connect(self._sleep_classifier.load_bdf)
         self._watcher.start()
-
-        self._converter = SmsToBdfConverter(app_data)   # конвертация из нативного SMS файла в BDF
-        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
 
         # конвейер для отображения сигналов и метрик
         self._pdf_report = PdfExporter()
-        self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
 
