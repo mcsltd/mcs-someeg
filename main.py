@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication
 from config import AppData
 from infrastructure.db import create_connection
 from infrastructure.query import init_db
+from services.usb_watcher import UsbWatcher
 from ui.main_window import MainWindow
 
 logger = logging.getLogger(__name__)
@@ -17,6 +18,10 @@ def setup_logging():
         force=True
     )
 
+def init_usb_watcher() -> UsbWatcher:
+    watcher = UsbWatcher()
+    watcher.start()
+    return watcher
 
 def run():
     # setup_logging()
@@ -33,7 +38,6 @@ def run():
     main_window.showMaximized()
 
     app.exec()
-
 
 if __name__ == "__main__":
     setup_logging()

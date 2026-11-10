@@ -13,6 +13,7 @@ from infrastructure.pdf_report import PdfExporter
 from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.sleep_classifier import SleepClassifier
+from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
@@ -36,12 +37,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._last_dir: Path = Path.home()
         self._path_to_file = None
 
+        self._watcher = UsbWatcher()
         self._pdf_report = PdfExporter()
-        self._file_reader = BdfReader() # чтение BDF файла
-        self._converter = SmsToBdfConverter(app_data)
-        self._display = Display()
-        self._dashboard = DashboardSleepMetrics(signal_display=self._display)
-        self._sleep_classifier = SleepClassifier()
+        self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
+        self._converter = SmsToBdfConverter(app_data)   # конвертация из нативного SMS файла в BDF
+        self._display = Display()   # класс для нативного отображения сигнала
+        self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
+        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
 
         # ui
         self._frm_records = None
@@ -80,6 +82,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
+
+        self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
+        self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
+        self._watcher.start()
+
+    def _on_drive_state_changed(self, drive: str):
+        QMessageBox.information(
+            self, "Изменено состояние дискового пространства",
+            f"{drive=}", buttons=QMessageBox.StandardButton.Ok
+        )
 
     def on_upload_clicked(self):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
@@ -188,6 +200,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.verticalLayoutMain.removeItem(self.verticalSpacer_2)
         self.verticalLayoutMain.removeItem(self.verticalSpacer)
+
+    def closeEvent(self, event, /):
+        self._watcher.stop()
 
     # def on_display_clicked(self):
     #     """ обработка нажатия на кнопку pushButtonDisplay ("Сигналы")"""
