@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
 from domain.hrv import heart_rate
@@ -12,6 +12,7 @@ from infrastructure.bdf_reader import BdfReader
 from infrastructure.pdf_report import PdfExporter
 from infrastructure.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
+from services.flash_importer import FlashImporter
 from services.sleep_classifier import SleepClassifier
 from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
@@ -33,17 +34,29 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._app_data = app_data
         self._last_selected_bdf = None
-
         self._last_dir: Path = Path.home()
-        self._path_to_file = None
 
+        # системный трей для отображения сообщений
+        self._tray = QSystemTrayIcon(self)
+        self._tray.setIcon(self.windowIcon())
+        self._tray.show()
+
+        # конвейеры для обнаружения, копирования и обработки sms файлов
         self._watcher = UsbWatcher()
+        self._importer = FlashImporter(self._app_data)
+
+        self._watcher.signal_drive_connected.connect(self._importer.scan_drive) # копирование sms файлов с флешки
+        self._importer.signal_import_done.connect(self._on_drive_state_changed)
+        self._watcher.start()
+
+        self._converter = SmsToBdfConverter(app_data)   # конвертация из нативного SMS файла в BDF
+        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
+
+        # конвейер для отображения сигналов и метрик
         self._pdf_report = PdfExporter()
         self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
-        self._converter = SmsToBdfConverter(app_data)   # конвертация из нативного SMS файла в BDF
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
-        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
 
         # ui
         self._frm_records = None
@@ -83,14 +96,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
 
-        self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
-        self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
-        self._watcher.start()
+        # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
+        # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
+
 
     def _on_drive_state_changed(self, drive: str):
-        QMessageBox.information(
-            self, "Изменено состояние дискового пространства",
-            f"{drive=}", buttons=QMessageBox.StandardButton.Ok
+        self._tray.showMessage(
+            "somEEG",
+            "Обнаружен USB-носитель.",
+            QSystemTrayIcon.MessageIcon.Information,
+            5000
         )
 
     def on_upload_clicked(self):
