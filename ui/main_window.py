@@ -129,7 +129,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
 
         path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
-        patient, record_info, records = self._file_reader.load(path_to_bdf)
+        # patient, record_info, records = self._file_reader.load(path_to_bdf)
         return None
 
     def on_history_clicked(self):
@@ -164,15 +164,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_patient = None
         self._frm_metrics = None
 
-    def on_record_selected(self, record_name: str):
+    def on_record_selected(self, record_dir: str):
         """ метод для обработки выбранной записи """
-        self.statusbar.showMessage(f"Выбран файл: {record_name}")
-        if self._last_selected_bdf == record_name:
+        self.statusbar.showMessage(f"Выбран файл: {record_dir}")
+        if self._last_selected_bdf == record_dir:   # выбран тот же файл
             return
         else:
-            self._last_selected_bdf = record_name
+            self._last_selected_bdf = record_dir
 
-        path_to_bdf = self._app_data.path_to_records / record_name
+        path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         self._display.load(records=records)
 

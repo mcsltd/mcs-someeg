@@ -23,16 +23,15 @@ class FrmRecords(QFrame, Ui_FrmListRecords):
     def get_records(self):
         """ получение записей лежащих в корневой папке """
         self.listWidgetRecords.clear()
-        record_files = sorted(
+        records_dir = sorted(
             (
                 path for path in self._app_data.path_to_records.iterdir()
-                if path.is_file()
-                and path.suffix.lower() in EDF_SUFFIXES
-                and "unprocess" not in path.name
+                if path.is_dir()
+                # and path.suffix.lower() in EDF_SUFFIXES
             ),
             key=lambda path: path.name,
         )
-        for path in record_files:
+        for path in records_dir:
             self.listWidgetRecords.addItem(path.name)
 
     def on_record_selected(self, idx):

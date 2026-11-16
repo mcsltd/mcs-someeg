@@ -5,7 +5,6 @@ from PySide6.QtWidgets import QApplication
 from config import AppData
 from infrastructure.db import create_connection
 from infrastructure.query import init_db
-from services.usb_watcher import UsbWatcher
 from ui.main_window import MainWindow
 
 logger = logging.getLogger(__name__)
