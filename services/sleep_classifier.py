@@ -1,18 +1,24 @@
+import copy
+import json
+import logging
+from dataclasses import asdict
+
 import mne
 import numpy as np
 import pandas as pd
 from yasa import SleepStaging, Hypnogram
 
-from domain.models import Record
+from domain.models import Record, Patient, RecordInfo
+from infrastructure.bdf_reader import BdfReader
 
-
+logger = logging.getLogger(__name__)
 
 class SleepClassifier:
     """ Классификатор стадий сна """
     SLEEP_STAGES = ("WAKE", "N1", "N2", "N3", "REM", "ART", "UNS")
 
-    def __init__(self):
-        pass
+    def __init__(self, cache: bool = True):
+        self._cache = cache
 
     def classify(self, records: list[Record], ch_name: str = "C4-M1") -> dict:
         """ классификация стадий сна по записям records и названию канала ch_name """
@@ -38,5 +44,25 @@ class SleepClassifier:
 
         return stages
 
-    def load_bdf(self, path_to_bdf: str):
-        """ загрузка bdf файла и расчёт метрик """
+    def process_data(self, patient: Patient, record_info: RecordInfo, records: list[Record]):
+        """ обработка входящих данных """
+        logger.debug(f"Загружены данные для {patient.name}\nЗапись: {record_info.start_time}-{record_info.end_time}")
+        hypno_stage = self.classify(records)
+        logger.debug(f"Результат гипнограммы: {hypno_stage}")
+
+        if self._cache:
+            self._save_cache_to_json(patient, record_info, hypno_stage)
+
+    def _save_cache_to_json(self, patient: Patient, record_info: RecordInfo, hypno_stage: dict):
+        """ кеширование результата обработки в json """
+        cache = copy.copy(hypno_stage)
+        patient_name = patient.name
+        filename = record_info.filename
+
+        cache["patient"] = patient_name
+        cache["start_time"] = str(record_info.start_time)
+        cache["duration"] = str(record_info.duration)
+
+        with open(f"{filename}.json", "w", encoding="utf-8") as file:
+            json.dump(cache, file, ensure_ascii=False, indent=4)
+            logger.debug(f"Сформирован кеш: {file.name}")
