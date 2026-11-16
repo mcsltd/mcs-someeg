@@ -1,4 +1,5 @@
 import logging
+import os.path
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -20,6 +21,7 @@ from ui.dlg_about_app import DlgAboutApp
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
 from ui.plot_widget import Display
 from ui.widget_records import FrmRecords
+from utils.export import load_cache
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +175,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._last_selected_bdf = record_dir
 
         path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
+        path_to_cache = self._app_data.path_to_records / record_dir / f"{record_dir}.json"
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         self._display.load(records=records)
 
@@ -193,8 +196,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._clear()
 
-        hypno = self._sleep_classifier.classify(records=records)
-        logger.debug(f"{hypno=}")
+        if os.path.exists(path_to_cache):
+            hypno = load_cache(path_to_cache)
+            logger.debug(f"Загружено из кеша {hypno=}")
+        else:
+            hypno = self._sleep_classifier.classify(records=records)
+            logger.debug(f"YASA применена {hypno=}")
 
         self._frm_metrics = FrmSleepParams()
         self._frm_metrics.load(hypno)

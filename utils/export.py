@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 
 from pathlib import Path
@@ -50,3 +52,13 @@ def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
         writer.writeAnnotation(onset_sec, duration_sec, description)
     writer.close()
     return Path(path_to_write)
+
+
+def load_cache(path_to_json) -> dict:
+    """ загрузка кешированных данных (гипнограмма) """
+    with open(path_to_json, "r", encoding="utf-8") as file:
+        data = json.load(file)
+    del data["patient"]
+    del data["start_time"]
+    del data["duration"]
+    return data
