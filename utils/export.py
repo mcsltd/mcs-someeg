@@ -17,7 +17,7 @@ def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
     sf = raw_filt.info["sfreq"]
     chan = raw_filt.ch_names
 
-    path_to_write = old_bdf_filename.parent / f"process_{old_bdf_filename.name.replace('unprocess', '')}"
+    path_to_write = old_bdf_filename.parent / f"{old_bdf_filename.name.replace('unprocess', '').replace("_", "")}"
     writer = EdfWriter(str(path_to_write), n_channels=len(chan), file_type=FILETYPE_BDFPLUS)
     writer.setHeader(general_bdf_params)
 

@@ -5,7 +5,7 @@ from mne.io.edf.edf import RawBDF
 
 anodes = ['TrSens+', 'EMGL', 'EOGR', 'ECG', 'F4', 'C4', 'O2', 'F3', 'C3', 'O1']
 cathodes = ['TrSens-', 'EMGR', 'EOGL', 'M1', 'M1', 'M1', 'M1', 'M2', 'M2', 'M2']
-ch_names = ['TrSens', 'CHIN', 'EOGR-EOGL', 'ECG-M1', 'C4-M1', 'F4_M1', 'O2-M1', 'F3-M2', 'C3-M2', 'O1-M2']
+ch_names = ['TrSens', 'CHIN', 'EOGR-EOGL', 'ECG-M1', 'C4-M1', 'F4-M1', 'O2-M1', 'F3-M2', 'C3-M2', 'O1-M2']
 eeg_chs = [ 'C4-M1', 'F4-M1', 'O2-M1', 'F3-M2', 'C3-M2', 'O1-M2']
 eog_ch = ['EOGR-EOGL']
 ecg_ch = ['ECG-M1']

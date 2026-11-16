@@ -20,6 +20,7 @@ class Patient:
 @dataclass
 class RecordInfo:
     """ Временные параметры записи """
+    filename: str
     start_time: datetime.datetime | None
     end_time: datetime.datetime | None
     duration: datetime.timedelta | None

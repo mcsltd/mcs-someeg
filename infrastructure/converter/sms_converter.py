@@ -1,3 +1,5 @@
+import ctypes
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,7 +19,9 @@ class SmsToBdfConverter(QObject):
     def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._path_to_converter: Path = PATH_TO_CONVERTER
+        self._path_to_converter: Path | str = PATH_TO_CONVERTER
+        self._lib = ctypes.CDLL(self._path_to_converter)
+
         self._app_data: AppData = app_data
 
     def convert(self, path_to_sms: Path):
@@ -41,6 +45,12 @@ class SmsToBdfConverter(QObject):
         # создание нового обработанного bdf
         processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
 
+        try:
+            os.remove(unprocessed_bdf)  # удаление сырого преобразованного bdf
+            path_to_sm = path_to_sms.with_suffix(".sm")
+            os.remove(path_to_sm)  # удаление сырого преобразованного bdf
+        except Exception as err:
+            pass
         self.signal_sms_converted.emit(str(processed_bdf))
 
         return processed_bdf

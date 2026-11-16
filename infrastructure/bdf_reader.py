@@ -2,6 +2,7 @@ import datetime
 import re
 from pathlib import Path
 
+from PySide6.QtCore import Signal, QObject
 from pyedflib import EdfReader
 
 from domain.models import RecordInfo, Patient, Record
@@ -125,9 +126,12 @@ def _read_value(reader: EdfReader, method_name: str):
         return None
 
 
-class BdfReader:
+class BdfReader(QObject):
     """ Класс для чтения файлов в формате EDF/BDF """
-    def __init__(self):
+    signal_loaded = Signal(object, object, object)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         pass
 
     def load(self, path: Path | str) -> tuple[Patient | None, RecordInfo | None, list[Record] | None]:
@@ -137,6 +141,7 @@ class BdfReader:
                 patient = self.read_patient(reader)
                 record_info = self.read_record_info(reader)
                 records = self.read_signals(reader)
+                self.signal_loaded.emit(patient, record_info, records)
             except Exception as exc:
                 raise FileLoadError(f"Cannot read EDF header {path}: {exc}") from exc
         return patient, record_info, records
@@ -168,6 +173,7 @@ class BdfReader:
         end = start + duration if start is not None and duration is not None else None
 
         return RecordInfo(
+            filename=reader.file_name.replace(".bdf", ""),
             start_time=start,
             end_time=end,
             duration=duration,

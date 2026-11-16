@@ -6,11 +6,11 @@ from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter, 
 
 from config import AppData
 from domain.hrv import heart_rate
-from domain.models import EDF_SUFFIXES, SMS_SUFFIXES
+from domain.models import SMS_SUFFIXES
 from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReader
 from infrastructure.pdf_report import PdfExporter
-from infrastructure.sms_converter import SmsToBdfConverter
+from infrastructure.converter.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.flash_importer import FlashImporter
 from services.sleep_classifier import SleepClassifier
@@ -51,7 +51,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._watcher.signal_drive_connected.connect(self._importer.scan_drive) # копирование sms файлов с флешки
         self._importer.signal_import_done.connect(self._on_drive_state_changed)
         self._importer.signal_file_imported.connect(self._converter.convert)
-        self._converter.signal_sms_converted.connect(self._sleep_classifier.load_bdf)
+        self._converter.signal_sms_converted.connect(self._file_reader.load)
+        self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
+
+        # self._sleep_classifier.load_bdf
         self._watcher.start()
 
         # конвейер для отображения сигналов и метрик
