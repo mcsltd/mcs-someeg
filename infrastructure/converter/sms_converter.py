@@ -1,4 +1,5 @@
 import ctypes
+import logging
 import os
 import shutil
 import subprocess
@@ -9,6 +10,8 @@ from PySide6.QtCore import QObject, Signal
 from config import AppData
 from utils.export import export_to_bdf
 from utils.preprocessing import preprocessing
+
+logger = logging.getLogger(__name__)
 
 PATH_TO_CONVERTER = Path(r"C:\Program Files\MCS\NeoRec\ConverterStandalone.exe")
 
@@ -26,12 +29,21 @@ class SmsToBdfConverter(QObject):
 
     def convert(self, path_to_sms: Path):
         """ перенос и конвертация sms файла в bdf файл """
+        # создание директории хранения по названию sms файла
+        path_to_save = self._app_data.path_to_records / path_to_sms.name.replace(".SMS", "")
+
+        try:
+            os.makedirs(path_to_save, exist_ok=True)
+        except Exception as err:
+            logger.error(f"ошибка создания директории хранения: {err}")
+
         # скопировать sms файл в records
-        copy_path = self._app_data.path_to_records / path_to_sms.name
+        copy_path = path_to_save / path_to_sms.name
+
         if not copy_path.exists():
-            path_to_sms = Path(shutil.copy2(path_to_sms, self._app_data.path_to_records))
+            path_to_sms = Path(shutil.copy2(path_to_sms, copy_path))
         else:
-            path_to_sms = self._app_data.path_to_records / path_to_sms.name
+            path_to_sms = copy_path / path_to_sms.name
 
         # преобразование sms в bdf
         process = subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)

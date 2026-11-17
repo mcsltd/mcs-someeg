@@ -6,6 +6,7 @@ from PySide6.QtCore import Signal, QObject
 from pyedflib import EdfReader
 
 from domain.models import RecordInfo, Patient, Record
+from utils.code_metrics import calc_execution_time
 
 _MONTHS = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
@@ -134,6 +135,7 @@ class BdfReader(QObject):
         super().__init__(*args, **kwargs)
         pass
 
+    @calc_execution_time
     def load(self, path: Path | str) -> tuple[Patient | None, RecordInfo | None, list[Record] | None]:
         """ получение данных из EDF/BDF файла """
         with self._open(path) as reader:

@@ -20,6 +20,7 @@ from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
 from ui.plot_widget import Display
+from ui.waiting_dialog import DlgWaiting
 from ui.widget_records import FrmRecords
 from utils.export import load_cache
 
@@ -69,6 +70,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_general = None
         self._frm_patient = None
         self._frm_metrics = None
+        self._dlg_waiting = DlgWaiting(self)
 
         self._splitter_main = QSplitter(Qt.Orientation.Vertical)
 
@@ -174,6 +176,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self._last_selected_bdf = record_dir
 
+        self._dlg_waiting.show()
+
         path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
         path_to_cache = self._app_data.path_to_records / record_dir / f"{record_dir}.json"
         patient, record_info, records = self._file_reader.load(path_to_bdf)
@@ -222,6 +226,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.pushButtonDisplay.setEnabled(True)
 
         self._frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
+        self._dlg_waiting.close()
 
     def _clear(self):
         """ очистка графика """
