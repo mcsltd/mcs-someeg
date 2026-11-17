@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowdaBwxT.ui'
+## Form generated from reading UI file 'main_windowFYGgjP.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -17,8 +17,8 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QMainWindow, QMenu, QMenuBar,
-    QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
+    QMainWindow, QMenu, QMenuBar, QPushButton,
+    QScrollArea, QSizePolicy, QSpacerItem, QStatusBar,
     QVBoxLayout, QWidget)
 import resources.resources_rc
 
@@ -104,39 +104,22 @@ class Ui_MainWindow(object):
 
         self.verticalLayoutMain.addLayout(self.horizontalLayoutInfo)
 
-        self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.scrollAreaDashboard = QScrollArea(self.centralwidget)
+        self.scrollAreaDashboard.setObjectName(u"scrollAreaDashboard")
+        self.scrollAreaDashboard.setWidgetResizable(True)
+        self.scrollAreaComp = QWidget()
+        self.scrollAreaComp.setObjectName(u"scrollAreaComp")
+        self.scrollAreaComp.setGeometry(QRect(0, 0, 679, 453))
+        self.verticalLayout_2 = QVBoxLayout(self.scrollAreaComp)
+        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.verticalLayoutDashboard = QVBoxLayout()
+        self.verticalLayoutDashboard.setObjectName(u"verticalLayoutDashboard")
 
-        self.verticalLayoutMain.addItem(self.verticalSpacer_2)
+        self.verticalLayout_2.addLayout(self.verticalLayoutDashboard)
 
-        self.label = QLabel(self.centralwidget)
-        self.label.setObjectName(u"label")
-        self.label.setEnabled(False)
-        font = QFont()
-        font.setPointSize(12)
-        self.label.setFont(font)
-        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.scrollAreaDashboard.setWidget(self.scrollAreaComp)
 
-        self.verticalLayoutMain.addWidget(self.label)
-
-        self.label_2 = QLabel(self.centralwidget)
-        self.label_2.setObjectName(u"label_2")
-        self.label_2.setEnabled(False)
-        self.label_2.setFont(font)
-        self.label_2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.verticalLayoutMain.addWidget(self.label_2)
-
-        self.label_3 = QLabel(self.centralwidget)
-        self.label_3.setObjectName(u"label_3")
-        self.label_3.setEnabled(False)
-        self.label_3.setFont(font)
-        self.label_3.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.verticalLayoutMain.addWidget(self.label_3)
-
-        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.verticalLayoutMain.addItem(self.verticalSpacer)
+        self.verticalLayoutMain.addWidget(self.scrollAreaDashboard)
 
 
         self.horizontalLayoutMain.addLayout(self.verticalLayoutMain)
@@ -180,9 +163,6 @@ class Ui_MainWindow(object):
         self.pushButtonUploadSms.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c\n"
 "SMS", None))
         self.pushButtonDisplay.setText(QCoreApplication.translate("MainWindow", u"\u0421\u0438\u0433\u043d\u0430\u043b\u044b", None))
-        self.label.setText(QCoreApplication.translate("MainWindow", u"Ctrl+O - \u043d\u0430\u0439\u0442\u0438 \u0438 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0437\u0430\u043f\u0438\u0441\u044c", None))
-        self.label_2.setText(QCoreApplication.translate("MainWindow", u"Ctrl+E - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 EDF", None))
-        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Ctrl+B - \u043d\u0430\u0439\u0442\u0438 \u0444\u0430\u0439\u043b SMS \u0438 \u043f\u0440\u0435\u043e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u0442\u044c \u0432 BDF", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
         self.menuHelp.setTitle(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u043c\u043e\u0449\u044c", None))
     # retranslateUi

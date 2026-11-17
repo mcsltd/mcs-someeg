@@ -72,32 +72,30 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_metrics = None
         self._dlg_waiting = DlgWaiting(self)
 
-        self._splitter_main = QSplitter(Qt.Orientation.Vertical)
-
         self._splitter_records = QSplitter(Qt.Orientation.Vertical)
-        self._splitter_dashboard = QSplitter(Qt.Orientation.Horizontal)
-        self._splitter_display = QSplitter(Qt.Orientation.Horizontal)
-
-        self._splitter_main.addWidget(self._splitter_dashboard)
-        self._splitter_main.addWidget(self._splitter_display)
 
         self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
-        self.verticalLayoutMain.insertWidget(1, self._splitter_main)
 
-        self._splitter_display.addWidget(self._display)
-        self._splitter_display.hide()
+        self._display.setMinimumHeight(150)
 
-        self._splitter_main.setChildrenCollapsible(False)
-        self._splitter_main.setStretchFactor(0, 2)
-        self._splitter_main.setStretchFactor(1, 1)
-        self._splitter_main.setSizes([500, 300])
+        self._splitter_graphs = QSplitter(Qt.Orientation.Vertical)
+        self._splitter_graphs.addWidget(self._dashboard)
+        self._splitter_graphs.addWidget(self._display)
+        self.verticalLayoutDashboard.addWidget(self._splitter_graphs)
+        self._splitter_graphs.setChildrenCollapsible(False)
+        self._splitter_graphs.setStretchFactor(0, 2)
+        self._splitter_graphs.setStretchFactor(1, 1)
+        self._splitter_graphs.setSizes([500, 300])
+        self._splitter_graphs.hide()
+
+        self._display.hide()
 
         self.pushButtonDisplay.setCheckable(True)
         self.pushButtonDisplay.setChecked(False)
         self.pushButtonHistory.setCheckable(True)
         self.pushButtonHistory.setChecked(False)
 
-        self.pushButtonDisplay.toggled.connect(self._splitter_display.setVisible)
+        self.pushButtonDisplay.toggled.connect(self._display.setVisible)
         self.pushButtonHistory.toggled.connect(self.on_history_clicked)
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         # self.pushButtonHistory.clicked.connect(self.on_history_clicked)
@@ -106,7 +104,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
         # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
-
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(
@@ -183,12 +180,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         self._display.load(records=records)
 
-        tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
-        ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
-
+        # tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
+        # ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
         # get respiratory rate
-        resp = respiratory_rate(tr_sens_rec)
-        pulse = heart_rate(ecg_m_rec)
+        # resp = respiratory_rate(tr_sens_rec)
+        # pulse = heart_rate(ecg_m_rec)
 
         self._clear_info_frames()
 
@@ -197,8 +193,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._frm_patient = FrmPatient(patient)
         self.horizontalLayoutInfo.insertWidget(1, self._frm_patient)
-
-        self._clear()
 
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)
@@ -221,65 +215,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             # pulse=pulse,
             # respiratory=resp
         )
-        self._splitter_dashboard.addWidget(self._dashboard)
+        self._splitter_graphs.show()
 
         self.pushButtonDisplay.setEnabled(True)
 
         self._frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
         self._dlg_waiting.close()
 
-    def _clear(self):
-        """ очистка графика """
-        self.label.setVisible(False)
-        self.label_2.setVisible(False)
-        self.label_3.setVisible(False)
-
-        self.verticalLayoutMain.removeItem(self.verticalSpacer_2)
-        self.verticalLayoutMain.removeItem(self.verticalSpacer)
-
     def closeEvent(self, event, /):
         self._watcher.stop()
 
-    # def on_display_clicked(self):
-    #     """ обработка нажатия на кнопку pushButtonDisplay ("Сигналы")"""
-    #     if self._splitter_display.isHidden():
-    #         self._splitter_display.setVisible(True)
-    #     else:
-    #         self._splitter_display.setVisible(False)
-    # def on_open_clicked(self):
-    #     """ открытие окна выбора файла """
-    #     path_str, _ = QFileDialog.getOpenFileName(
-    #         self, "Выберите EDF файл", "",
-    #         "EDF файлы (*.edf *.bdf);;Все файлы (*)",
-    #         options=QFileDialog.Option.DontResolveSymlinks
-    #     )
-    #     if not path_str:
-    #         return None
-    #
-    #     path_to_file = Path(path_str)
-    #     if path_to_file.suffix.lower() not in EDF_SUFFIXES:
-    #         QMessageBox.warning(
-    #             self,
-    #             "Неверный файл",
-    #             f"Ожидается EDF/BDF, выбран: {path_to_file.name}",
-    #         )
-    #         return None
-    #
-    #     self._path_to_file = path_to_file
-    #     self._last_dir = path_to_file.parent
-    #     self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
-    #
-    #     patient, record_info, records = self._file_reader.load(self._path_to_file)
-    #
-    #     frm_general = FrmGeneral(patient, record_info)
-    #     self.horizontalLayoutInfo.insertWidget(0, frm_general)
-    #
-    #     frm_patient = FrmPatient(patient)
-    #     self.horizontalLayoutInfo.insertWidget(1, frm_patient)
-    #
-    #     self._clear()
-    #
-    #     hypno = self._sleep_classifier.classify(records=records)
-    #     self._dashboard.load(sleep_data=hypno)
-    #     self.verticalLayoutMetrics.addWidget(self._dashboard)
-    #     return None

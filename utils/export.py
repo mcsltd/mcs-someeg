@@ -7,6 +7,7 @@ from pyedflib import EdfWriter, FILETYPE_BDF, FILETYPE_BDFPLUS
 from mne.io.edf.edf import RawBDF
 
 from utils.bdf_tools import get_general_bdf_params
+from utils.code_metrics import calc_execution_time
 
 
 def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
@@ -54,6 +55,7 @@ def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
     return Path(path_to_write)
 
 
+@calc_execution_time
 def load_cache(path_to_json) -> dict:
     """ загрузка кешированных данных (гипнограмма) """
     with open(path_to_json, "r", encoding="utf-8") as file:
