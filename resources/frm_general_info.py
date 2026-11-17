@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info.ui'
+## Form generated from reading UI file 'frm_general_infoEeOlcq.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -23,8 +23,8 @@ class Ui_FrmGeneralInfo(object):
     def setupUi(self, FrmGeneralInfo):
         if not FrmGeneralInfo.objectName():
             FrmGeneralInfo.setObjectName(u"FrmGeneralInfo")
-        FrmGeneralInfo.resize(275, 170)
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        FrmGeneralInfo.resize(281, 170)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(FrmGeneralInfo.sizePolicy().hasHeightForWidth())
@@ -42,8 +42,11 @@ class Ui_FrmGeneralInfo(object):
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.labelPatient = QLabel(FrmGeneralInfo)
         self.labelPatient.setObjectName(u"labelPatient")
-        sizePolicy.setHeightForWidth(self.labelPatient.sizePolicy().hasHeightForWidth())
-        self.labelPatient.setSizePolicy(sizePolicy)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.labelPatient.sizePolicy().hasHeightForWidth())
+        self.labelPatient.setSizePolicy(sizePolicy1)
         self.labelPatient.setMaximumSize(QSize(16777215, 20))
         font1 = QFont()
         font1.setPointSize(12)
@@ -56,19 +59,16 @@ class Ui_FrmGeneralInfo(object):
         self.formLayout.setObjectName(u"formLayout")
         self.labelDur = QLabel(FrmGeneralInfo)
         self.labelDur.setObjectName(u"labelDur")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.labelDur.sizePolicy().hasHeightForWidth())
-        self.labelDur.setSizePolicy(sizePolicy1)
+        sizePolicy.setHeightForWidth(self.labelDur.sizePolicy().hasHeightForWidth())
+        self.labelDur.setSizePolicy(sizePolicy)
         self.labelDur.setMaximumSize(QSize(200, 20))
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.labelDur)
 
         self.labelDurValue = QLabel(FrmGeneralInfo)
         self.labelDurValue.setObjectName(u"labelDurValue")
-        sizePolicy1.setHeightForWidth(self.labelDurValue.sizePolicy().hasHeightForWidth())
-        self.labelDurValue.setSizePolicy(sizePolicy1)
+        sizePolicy.setHeightForWidth(self.labelDurValue.sizePolicy().hasHeightForWidth())
+        self.labelDurValue.setSizePolicy(sizePolicy)
         self.labelDurValue.setMaximumSize(QSize(200, 20))
         self.labelDurValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -76,8 +76,8 @@ class Ui_FrmGeneralInfo(object):
 
         self.labelStartRecordValue = QLabel(FrmGeneralInfo)
         self.labelStartRecordValue.setObjectName(u"labelStartRecordValue")
-        sizePolicy1.setHeightForWidth(self.labelStartRecordValue.sizePolicy().hasHeightForWidth())
-        self.labelStartRecordValue.setSizePolicy(sizePolicy1)
+        sizePolicy.setHeightForWidth(self.labelStartRecordValue.sizePolicy().hasHeightForWidth())
+        self.labelStartRecordValue.setSizePolicy(sizePolicy)
         self.labelStartRecordValue.setMaximumSize(QSize(200, 20))
         self.labelStartRecordValue.setFont(font)
         self.labelStartRecordValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -86,8 +86,8 @@ class Ui_FrmGeneralInfo(object):
 
         self.labelStartRecord = QLabel(FrmGeneralInfo)
         self.labelStartRecord.setObjectName(u"labelStartRecord")
-        sizePolicy1.setHeightForWidth(self.labelStartRecord.sizePolicy().hasHeightForWidth())
-        self.labelStartRecord.setSizePolicy(sizePolicy1)
+        sizePolicy.setHeightForWidth(self.labelStartRecord.sizePolicy().hasHeightForWidth())
+        self.labelStartRecord.setSizePolicy(sizePolicy)
         self.labelStartRecord.setMaximumSize(QSize(200, 20))
 
         self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.labelStartRecord)
@@ -115,8 +115,8 @@ class Ui_FrmGeneralInfo(object):
 
         self.label_2 = QLabel(FrmGeneralInfo)
         self.label_2.setObjectName(u"label_2")
-        sizePolicy.setHeightForWidth(self.label_2.sizePolicy().hasHeightForWidth())
-        self.label_2.setSizePolicy(sizePolicy)
+        sizePolicy1.setHeightForWidth(self.label_2.sizePolicy().hasHeightForWidth())
+        self.label_2.setSizePolicy(sizePolicy1)
         self.label_2.setMaximumSize(QSize(16777215, 20))
         self.label_2.setAlignment(Qt.AlignmentFlag.AlignCenter)
 

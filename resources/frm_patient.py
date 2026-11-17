@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_patient.ui'
+## Form generated from reading UI file 'frm_patienthmpxqZ.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -23,7 +23,7 @@ class Ui_FrmPatient(object):
         if not FrmPatient.objectName():
             FrmPatient.setObjectName(u"FrmPatient")
         FrmPatient.resize(275, 170)
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(FrmPatient.sizePolicy().hasHeightForWidth())
@@ -39,8 +39,11 @@ class Ui_FrmPatient(object):
         self.verticalLayoutHead.setObjectName(u"verticalLayoutHead")
         self.label = QLabel(FrmPatient)
         self.label.setObjectName(u"label")
-        sizePolicy.setHeightForWidth(self.label.sizePolicy().hasHeightForWidth())
-        self.label.setSizePolicy(sizePolicy)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.label.sizePolicy().hasHeightForWidth())
+        self.label.setSizePolicy(sizePolicy1)
         self.label.setMaximumSize(QSize(16777215, 30))
         font = QFont()
         font.setPointSize(12)
@@ -59,7 +62,11 @@ class Ui_FrmPatient(object):
         self.labelAge.setObjectName(u"labelAge")
         sizePolicy.setHeightForWidth(self.labelAge.sizePolicy().hasHeightForWidth())
         self.labelAge.setSizePolicy(sizePolicy)
-        self.labelAge.setMaximumSize(QSize(16777215, 30))
+        self.labelAge.setMinimumSize(QSize(80, 0))
+        self.labelAge.setMaximumSize(QSize(80, 30))
+        font1 = QFont()
+        font1.setPointSize(10)
+        self.labelAge.setFont(font1)
 
         self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.labelAge)
 
@@ -67,7 +74,9 @@ class Ui_FrmPatient(object):
         self.labelSex.setObjectName(u"labelSex")
         sizePolicy.setHeightForWidth(self.labelSex.sizePolicy().hasHeightForWidth())
         self.labelSex.setSizePolicy(sizePolicy)
-        self.labelSex.setMaximumSize(QSize(16777215, 30))
+        self.labelSex.setMinimumSize(QSize(80, 0))
+        self.labelSex.setMaximumSize(QSize(80, 30))
+        self.labelSex.setFont(font1)
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.labelSex)
 
@@ -75,31 +84,36 @@ class Ui_FrmPatient(object):
         self.labelFio.setObjectName(u"labelFio")
         sizePolicy.setHeightForWidth(self.labelFio.sizePolicy().hasHeightForWidth())
         self.labelFio.setSizePolicy(sizePolicy)
-        self.labelFio.setMaximumSize(QSize(16777215, 30))
+        self.labelFio.setMinimumSize(QSize(80, 0))
+        self.labelFio.setMaximumSize(QSize(80, 30))
+        self.labelFio.setFont(font1)
 
         self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.labelFio)
 
         self.labelFioValue = QLabel(FrmPatient)
         self.labelFioValue.setObjectName(u"labelFioValue")
-        sizePolicy.setHeightForWidth(self.labelFioValue.sizePolicy().hasHeightForWidth())
-        self.labelFioValue.setSizePolicy(sizePolicy)
+        sizePolicy1.setHeightForWidth(self.labelFioValue.sizePolicy().hasHeightForWidth())
+        self.labelFioValue.setSizePolicy(sizePolicy1)
         self.labelFioValue.setMaximumSize(QSize(16777215, 30))
+        self.labelFioValue.setFont(font1)
 
         self.formLayout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.labelFioValue)
 
         self.labelSexValue = QLabel(FrmPatient)
         self.labelSexValue.setObjectName(u"labelSexValue")
-        sizePolicy.setHeightForWidth(self.labelSexValue.sizePolicy().hasHeightForWidth())
-        self.labelSexValue.setSizePolicy(sizePolicy)
+        sizePolicy1.setHeightForWidth(self.labelSexValue.sizePolicy().hasHeightForWidth())
+        self.labelSexValue.setSizePolicy(sizePolicy1)
         self.labelSexValue.setMaximumSize(QSize(16777215, 30))
+        self.labelSexValue.setFont(font1)
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.labelSexValue)
 
         self.labelAgeValue = QLabel(FrmPatient)
         self.labelAgeValue.setObjectName(u"labelAgeValue")
-        sizePolicy.setHeightForWidth(self.labelAgeValue.sizePolicy().hasHeightForWidth())
-        self.labelAgeValue.setSizePolicy(sizePolicy)
+        sizePolicy1.setHeightForWidth(self.labelAgeValue.sizePolicy().hasHeightForWidth())
+        self.labelAgeValue.setSizePolicy(sizePolicy1)
         self.labelAgeValue.setMaximumSize(QSize(16777215, 30))
+        self.labelAgeValue.setFont(font1)
 
         self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.labelAgeValue)
 
@@ -107,15 +121,21 @@ class Ui_FrmPatient(object):
         self.labelBmi.setObjectName(u"labelBmi")
         sizePolicy.setHeightForWidth(self.labelBmi.sizePolicy().hasHeightForWidth())
         self.labelBmi.setSizePolicy(sizePolicy)
-        self.labelBmi.setMaximumSize(QSize(16777215, 30))
+        self.labelBmi.setMinimumSize(QSize(80, 0))
+        self.labelBmi.setMaximumSize(QSize(80, 30))
+        self.labelBmi.setFont(font1)
 
         self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.labelBmi)
 
         self.labelBmiValue = QLabel(FrmPatient)
         self.labelBmiValue.setObjectName(u"labelBmiValue")
-        sizePolicy.setHeightForWidth(self.labelBmiValue.sizePolicy().hasHeightForWidth())
-        self.labelBmiValue.setSizePolicy(sizePolicy)
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.labelBmiValue.sizePolicy().hasHeightForWidth())
+        self.labelBmiValue.setSizePolicy(sizePolicy2)
         self.labelBmiValue.setMaximumSize(QSize(16777215, 30))
+        self.labelBmiValue.setFont(font1)
 
         self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.labelBmiValue)
 
@@ -124,14 +144,14 @@ class Ui_FrmPatient(object):
 
         self.labelUndefined = QLabel(FrmPatient)
         self.labelUndefined.setObjectName(u"labelUndefined")
-        sizePolicy.setHeightForWidth(self.labelUndefined.sizePolicy().hasHeightForWidth())
-        self.labelUndefined.setSizePolicy(sizePolicy)
+        sizePolicy1.setHeightForWidth(self.labelUndefined.sizePolicy().hasHeightForWidth())
+        self.labelUndefined.setSizePolicy(sizePolicy1)
         self.labelUndefined.setMaximumSize(QSize(16777215, 30))
-        font1 = QFont()
-        font1.setPointSize(11)
-        font1.setBold(False)
-        font1.setItalic(False)
-        self.labelUndefined.setFont(font1)
+        font2 = QFont()
+        font2.setPointSize(11)
+        font2.setBold(False)
+        font2.setItalic(False)
+        self.labelUndefined.setFont(font2)
         self.labelUndefined.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.verticalLayout.addWidget(self.labelUndefined)
@@ -148,13 +168,13 @@ class Ui_FrmPatient(object):
     def retranslateUi(self, FrmPatient):
         FrmPatient.setWindowTitle(QCoreApplication.translate("FrmPatient", u"Frame", None))
         self.label.setText(QCoreApplication.translate("FrmPatient", u"\u041f\u0430\u0446\u0438\u0435\u043d\u0442", None))
-        self.labelAge.setText(QCoreApplication.translate("FrmPatient", u"\u0412\u043e\u0437\u0440\u0430\u0441\u0442", None))
-        self.labelSex.setText(QCoreApplication.translate("FrmPatient", u"\u041f\u043e\u043b", None))
-        self.labelFio.setText(QCoreApplication.translate("FrmPatient", u"\u0424\u0418\u041e", None))
+        self.labelAge.setText(QCoreApplication.translate("FrmPatient", u"\u0412\u043e\u0437\u0440\u0430\u0441\u0442:", None))
+        self.labelSex.setText(QCoreApplication.translate("FrmPatient", u"\u041f\u043e\u043b:", None))
+        self.labelFio.setText(QCoreApplication.translate("FrmPatient", u"\u0424\u0418\u041e:", None))
         self.labelFioValue.setText(QCoreApplication.translate("FrmPatient", u"\u041d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u043e", None))
         self.labelSexValue.setText(QCoreApplication.translate("FrmPatient", u"\u041d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u043e", None))
         self.labelAgeValue.setText(QCoreApplication.translate("FrmPatient", u"\u041d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u043e", None))
-        self.labelBmi.setText(QCoreApplication.translate("FrmPatient", u"\u0418\u041c\u0422", None))
+        self.labelBmi.setText(QCoreApplication.translate("FrmPatient", u"\u0418\u041c\u0422:", None))
         self.labelBmiValue.setText(QCoreApplication.translate("FrmPatient", u"\u041d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u043e", None))
         self.labelUndefined.setText(QCoreApplication.translate("FrmPatient", u"\u0414\u0430\u043d\u043d\u044b\u0435 \u043d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u044b...", None))
     # retranslateUi
