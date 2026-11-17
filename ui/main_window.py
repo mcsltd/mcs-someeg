@@ -180,11 +180,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         patient, record_info, records = self._file_reader.load(path_to_bdf)
         self._display.load(records=records)
 
-        # tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
-        # ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
+        tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
+        ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
         # get respiratory rate
-        # resp = respiratory_rate(tr_sens_rec)
-        # pulse = heart_rate(ecg_m_rec)
+        resp = respiratory_rate(tr_sens_rec)
+        pulse = heart_rate(ecg_m_rec)
 
         self._clear_info_frames()
 
@@ -212,8 +212,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dashboard.load(
             sleepdata=hypno,
             record_info=record_info,
-            # pulse=pulse,
-            # respiratory=resp
+            pulse=pulse,
+            respiratory=resp
         )
         self._splitter_graphs.show()
 

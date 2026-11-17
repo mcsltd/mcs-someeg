@@ -1,10 +1,10 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
-import pyqtgraph as pg
 import numpy as np
+import pyqtgraph as pg
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 
 class SignalPlotWidget(QWidget):
-    """Виджет для отображения одного сигнала на белом фоне."""
+    """Виджет для отображения одного сигнала без осей и подписей."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -24,21 +24,22 @@ class SignalPlotWidget(QWidget):
 
         self._curve: pg.PlotDataItem | None = None
 
-        self.setMinimumSize(600, 75)
+        self.setMinimumSize(600, 100)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def set_data(self, signal: np.ndarray, color: str | None = None) -> None:
-        """Принимает одномерный сигнал и рисует его."""
+        """Принимает одномерный сигнал и рисует его заданным цветом."""
         signal = np.asarray(signal, dtype=float)
+        if color is None:
+            color = "k"
+
+        pen = pg.mkPen(color, width=1)
         if self._curve is None:
-
-            if color is None:
-                color = "k"
-
-            self._curve = self._plot.plot(signal, pen=pg.mkPen(color, width=1),)
+            self._curve = self._plot.plot(signal, pen=pen)
             self._curve.setDownsampling(auto=True, method="peak")
             self._curve.setClipToView(True)
         else:
+            self._curve.setPen(pen)
             self._curve.setData(signal)
 
     def clear(self) -> None:

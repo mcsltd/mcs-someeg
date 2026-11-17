@@ -5,7 +5,7 @@ from domain.models import RecordInfo
 from resources.frm_dashboard import Ui_FrmDashboard
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.plot_widget import Display
-from ui.simple_plot_widget import SignalPlotWidget
+from ui.dashboard.plot_widget import SignalPlotWidget
 
 
 class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
@@ -18,8 +18,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
 
         self._sleep_stage_widget = None
-        self._apnea_widget = None
-        self._hr_widget = None
+        self._respiratory_plot_widget = None
+        self._pulse_plot_widget = None
 
     def load(
             self, sleepdata: dict,

@@ -18,7 +18,6 @@ def setup_logging():
     )
 
 
-
 def run():
     logger.info("Запуск приложения")
 
