@@ -24,8 +24,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     def load(
             self, sleepdata: dict,
             record_info: RecordInfo,
-            respiratory: np.ndarray | None,
-            pulse: np.ndarray | None
+            respiratory: np.ndarray | None = None,
+            pulse: np.ndarray | None = None
     ):
         """ выгрузка данных в дашборд """
         row, column = 2, 1

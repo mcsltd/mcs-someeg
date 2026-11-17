@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple, Optional
 
-from PySide6.QtCore import Qt, QPointF
-from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette
+from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette, QBrush
 from PySide6.QtWidgets import QWidget, QSizePolicy
 
 # Порядок стадий сна снизу вверх: 'N3', 'N2', 'N1', 'REM', 'WAKE'
@@ -18,12 +18,14 @@ STAGE_COLORS = {
     'N3':   QColor(40, 160, 60),    # зелёный
 }
 
-SHELF_WIDTH = 3       # горизонтальные «полки» (толстые)
-TRANSITION_WIDTH = 1  # вертикальные переходы (тонкие)
+SHELF_WIDTH = 3       # горизонтальные полки
+TRANSITION_WIDTH = 1  # вертикальные переходы
 
 # Цвет подписей времени и фаз
 TIME_LABEL_COLOR = QColor(0, 0, 0)
 STAGE_LABEL_COLOR = QColor(0, 0, 0)
+
+STAGE_LABEL_PADDING = 8
 
 
 class SleepStageWidget(QWidget):
@@ -33,7 +35,7 @@ class SleepStageWidget(QWidget):
     Рисуется вручную через QPainter:
       - по оси X — время в формате hh:mm (подписи чёрные);
       - по оси Y — 5 стадий снизу вверх: WAKE, REM, N1, N2, N3
-        (подписи фаз слева);
+        (подписи фаз внутри области графика слева);
       - горизонтальные «полки» толще, чем вертикальные линии переходов.
     """
     # test
@@ -43,8 +45,11 @@ class SleepStageWidget(QWidget):
     # MARGIN_BOTTOM = 25
 
     # default
-    MARGIN_LEFT = 40
-    MARGIN_RIGHT = 20
+    # MARGIN_LEFT = 40
+    # MARGIN_RIGHT = 20
+
+    MARGIN_LEFT = 0
+    MARGIN_RIGHT = 0
     MARGIN_TOP = 15
     MARGIN_BOTTOM = 50
 
@@ -147,18 +152,11 @@ class SleepStageWidget(QWidget):
         painter.setFont(font)
         fm = QFontMetrics(font)
 
-        # Горизонтальные линии сетки + подписи фаз слева
-        for i, stage in enumerate(SLEEP_STAGES):
+        # Горизонтальные линии сетки
+        for i in range(len(SLEEP_STAGES)):
             y = plot_bottom - i * step_y
             painter.setPen(grid_pen)
             painter.drawLine(QPointF(plot_left, y), QPointF(plot_right, y))
-
-            painter.setPen(QPen(STAGE_LABEL_COLOR))
-            tw = fm.horizontalAdvance(stage)
-            th = fm.height()
-            painter.drawText(
-                QPointF(plot_left - 8 - tw, y + th / 3.0), stage
-            )
 
         # Вертикальные линии сетки + чёрные подписи времени
         n_ticks = 8
@@ -171,8 +169,11 @@ class SleepStageWidget(QWidget):
             painter.setPen(QPen(TIME_LABEL_COLOR))
             label = self._format_time(sec, self.start_time)
             tw = fm.horizontalAdvance(label)
+
+            label_x = x - tw / 2.0
+            label_x = max(plot_left, min(label_x, plot_right - tw))
             painter.drawText(
-                QPointF(x - tw / 2.0, plot_bottom + fm.height() + 4), label
+                QPointF(label_x, plot_bottom + fm.height() + 4), label
             )
 
         # Оси
@@ -183,38 +184,53 @@ class SleepStageWidget(QWidget):
                          QPointF(plot_right, plot_bottom))
 
         # гипнограмма
-        if not self._segments:
-            painter.end()
-            return
+        if self._segments:
+            first_start, _, first_stage = self._segments[0]
+            prev_end = first_start
+            prev_y_idx = STAGE_TO_Y[first_stage]
 
-        first_start, _, first_stage = self._segments[0]
-        prev_end = first_start
-        prev_y_idx = STAGE_TO_Y[first_stage]
+            for start, end, stage in self._segments:
+                y_idx = STAGE_TO_Y[stage]
+                color = STAGE_COLORS.get(stage, QColor(0, 0, 0))
 
-        for start, end, stage in self._segments:
-            y_idx = STAGE_TO_Y[stage]
-            color = STAGE_COLORS.get(stage, QColor(0, 0, 0))
+                p_prev = to_px(prev_end, prev_y_idx)
+                p_start = to_px(start, y_idx)
+                p_end = to_px(end, y_idx)
 
-            p_prev = to_px(prev_end, prev_y_idx)
-            p_start = to_px(start, y_idx)
-            p_end = to_px(end, y_idx)
+                # Вертикальный переход — тонкая линия
+                if start != prev_end or y_idx != prev_y_idx:
+                    trans_pen = QPen(color)
+                    trans_pen.setWidth(TRANSITION_WIDTH)
+                    trans_pen.setCapStyle(Qt.FlatCap)
+                    painter.setPen(trans_pen)
+                    painter.drawLine(p_prev, p_start)
 
-            # Вертикальный переход — тонкая линия
-            if start != prev_end or y_idx != prev_y_idx:
-                trans_pen = QPen(color)
-                trans_pen.setWidth(TRANSITION_WIDTH)
-                trans_pen.setCapStyle(Qt.FlatCap)
-                painter.setPen(trans_pen)
-                painter.drawLine(p_prev, p_start)
+                # Горизонтальная «полка» — толстая
+                shelf_pen = QPen(color)
+                shelf_pen.setWidth(SHELF_WIDTH)
+                shelf_pen.setCapStyle(Qt.FlatCap)
+                painter.setPen(shelf_pen)
+                painter.drawLine(p_start, p_end)
 
-            # Горизонтальная «полка» — толстая
-            shelf_pen = QPen(color)
-            shelf_pen.setWidth(SHELF_WIDTH)
-            shelf_pen.setCapStyle(Qt.FlatCap)
-            painter.setPen(shelf_pen)
-            painter.drawLine(p_start, p_end)
+                prev_end = end
+                prev_y_idx = y_idx
 
-            prev_end = end
-            prev_y_idx = y_idx
+        # Подписи стадий внутри области графика, поверх сетки и гипнограммы
+        bg_color = self.palette().color(QPalette.Window)
+        for i, stage in enumerate(SLEEP_STAGES):
+            y = plot_bottom - i * step_y
+            tw = fm.horizontalAdvance(stage)
+            th = fm.height()
+            text_top = min(max(y - th / 2.0, plot_top), plot_bottom - th)
+            label_rect = QRectF(
+                plot_left + STAGE_LABEL_PADDING, text_top, tw, th
+            )
+            painter.fillRect(
+                label_rect.adjusted(-2, 0, 2, 0), QBrush(bg_color)
+            )
+            painter.setPen(QPen(STAGE_LABEL_COLOR))
+            painter.drawText(
+                label_rect, Qt.AlignLeft | Qt.AlignVCenter, stage
+            )
 
         painter.end()
