@@ -168,7 +168,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_record_selected(self, record_dir: str):
         """ метод для обработки выбранной записи """
-        self.statusbar.showMessage(f"Выбран файл: {record_dir}")
+        self.statusbar.showMessage(f"Выбрана запись: {record_dir}")
         if self._last_selected_bdf == record_dir:   # выбран тот же файл
             return
         else:
@@ -207,11 +207,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_metrics.load(hypno)
         self.horizontalLayoutInfo.insertWidget(2, self._frm_metrics)
 
-        for index in range(3):
-            self.horizontalLayoutInfo.setStretch(index, 1)
+        # for index in range(3):
+        #     self.horizontalLayoutInfo.setStretch(index, 1)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
-        self._dashboard.load(sleepdata=hypno, record_info=record_info, pulse=pulse, respiratory=resp)
+        self._dashboard.load(
+            sleepdata=hypno,
+            record_info=record_info,
+            # pulse=pulse,
+            # respiratory=resp
+        )
         self._splitter_dashboard.addWidget(self._dashboard)
 
         self.pushButtonDisplay.setEnabled(True)
