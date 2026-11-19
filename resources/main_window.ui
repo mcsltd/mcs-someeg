@@ -183,6 +183,13 @@ SMS</string>
     <property name="title">
      <string>Помощь</string>
     </property>
+    <widget class="QMenu" name="menuHelpService">
+     <property name="title">
+      <string>Сервисные функции</string>
+     </property>
+     <addaction name="actionShowBatteryPlot"/>
+    </widget>
+    <addaction name="menuHelpService"/>
     <addaction name="actionAboutApp"/>
    </widget>
    <addaction name="menu"/>
@@ -212,6 +219,14 @@ SMS</string>
   <action name="actionAboutApp">
    <property name="text">
     <string>О программе...</string>
+   </property>
+  </action>
+  <action name="actionShowBatteryPlot">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>График разрядки батареи</string>
    </property>
   </action>
  </widget>

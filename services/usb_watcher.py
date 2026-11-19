@@ -30,6 +30,8 @@ def get_removable_drives() -> set[str]:
 class UsbWatcher(QObject):
     """ Слежение за подключением съёмных дисков (флешек) """
 
+    DRIVE_NAME = "NB2-EEG21"
+
     signal_drive_connected = Signal(str)
     signal_drive_disconnected = Signal(str)
 
@@ -61,7 +63,10 @@ class UsbWatcher(QObject):
 
         for drive in sorted(current - self._drives):
             logger.debug("Подключён съёмный диск: %s", drive)
-            self.signal_drive_connected.emit(drive)
+
+            if drive.startswith(self.DRIVE_NAME):
+                logger.info("Обнаружена флешка NB2")
+                self.signal_drive_connected.emit(drive)
 
         for drive in sorted(self._drives - current):
             logger.debug("Отключён съёмный диск: %s", drive)

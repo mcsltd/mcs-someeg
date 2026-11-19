@@ -21,7 +21,7 @@ class FlashImporter(QObject):
 
     def __init__(
         self,
-        app_data: AppData,
+        app_data: AppData,  # конфиги приложения
         readiness_timeout_s: float = 5.0,
         verify_interval_ms: int = 2000,
         *args,

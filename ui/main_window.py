@@ -18,6 +18,7 @@ from services.sleep_classifier import SleepClassifier
 from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
+from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
 from ui.plot_widget import Display
 from ui.waiting_dialog import DlgWaiting
@@ -71,6 +72,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_patient = None
         self._frm_metrics = None
         self._dlg_waiting = DlgWaiting(self)
+        self._dlg_battery = DlgBatteryPlot(self)
 
         self._splitter_records = QSplitter(Qt.Orientation.Vertical)
 
@@ -98,9 +100,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.pushButtonDisplay.toggled.connect(self._display.setVisible)
         self.pushButtonHistory.toggled.connect(self.on_history_clicked)
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
-        # self.pushButtonHistory.clicked.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
+        self.actionShowBatteryPlot.triggered.connect(self._dlg_battery.show)
 
         # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
         # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
@@ -177,7 +179,21 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
         path_to_cache = self._app_data.path_to_records / record_dir / f"{record_dir}.json"
-        patient, record_info, records = self._file_reader.load(path_to_bdf)
+
+        patient, record_info, records, events = (None, ) * 4
+        try:
+            patient, record_info, records, events = self._file_reader.load(path_to_bdf)
+        except Exception as err:
+            self._dlg_waiting.close()
+            QMessageBox.warning(self, "Ошибка загрузки", f"{err}")
+            self._clear_info_frames()
+            return
+
+        if events is not None:
+            battery = events.battery
+            self._dlg_battery.load(battery)
+            self.actionShowBatteryPlot.setEnabled(True)
+
         self._display.load(records=records)
 
         tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
@@ -209,11 +225,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         #     self.horizontalLayoutInfo.setStretch(index, 1)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
-        self._dashboard.load(
-            sleepdata=hypno,
-            record_info=record_info,
-            pulse=pulse,
-            respiratory=resp
+        self._dashboard.load(sleepdata=hypno, record_info=record_info,
+            # pulse=pulse, respiratory=resp
         )
         self._splitter_graphs.show()
 
@@ -224,4 +237,3 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def closeEvent(self, event, /):
         self._watcher.stop()
-

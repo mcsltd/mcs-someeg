@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import Signal, QObject
 from pyedflib import EdfReader
 
-from domain.models import RecordInfo, Patient, Record
+from domain.models import RecordInfo, Patient, Record, SmsEvents, BatteryEvents
 from utils.code_metrics import calc_execution_time
 
 _MONTHS = {
@@ -136,17 +136,18 @@ class BdfReader(QObject):
         pass
 
     @calc_execution_time
-    def load(self, path: Path | str) -> tuple[Patient | None, RecordInfo | None, list[Record] | None]:
+    def load(self, path: Path | str) -> tuple[Patient, RecordInfo, list[Record] | None, SmsEvents]:
         """ получение данных из EDF/BDF файла """
         with self._open(path) as reader:
             try:
                 patient = self.read_patient(reader)
                 record_info = self.read_record_info(reader)
                 records = self.read_signals(reader)
+                events = self.read_events(reader)
                 self.signal_loaded.emit(patient, record_info, records)
             except Exception as exc:
                 raise FileLoadError(f"Cannot read EDF header {path}: {exc}") from exc
-        return patient, record_info, records
+        return patient, record_info, records, events
 
     def _open(self, path: Path | str) -> EdfReader:
         path = Path(path)
@@ -191,6 +192,12 @@ class BdfReader(QObject):
         if len(records) == 0:
             return None
         return records
+
+    def read_events(self, reader: EdfReader) -> SmsEvents:
+        """ метод чтения событий из BDF файла """
+        times, _, desc = reader.readAnnotations()
+        events = SmsEvents(times=times, raw_events=desc)
+        return events
 
     @staticmethod
     def _read_duration(reader: EdfReader) -> datetime.timedelta | None:
