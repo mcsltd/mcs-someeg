@@ -58,7 +58,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._converter.signal_sms_converted.connect(self._file_reader.load)
         self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
 
-        # self._sleep_classifier.load_bdf
         self._watcher.start()
 
         # конвейер для отображения сигналов и метрик
@@ -102,7 +101,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
-        self.actionShowBatteryPlot.triggered.connect(self._dlg_battery.show)
+        self.actionBattery.triggered.connect(self._dlg_battery.show)
 
         # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
         # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
@@ -226,7 +225,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
         self._dashboard.load(sleepdata=hypno, record_info=record_info,
-            # pulse=pulse, respiratory=resp
+            pulse=pulse, respiratory=resp
         )
         self._splitter_graphs.show()
 

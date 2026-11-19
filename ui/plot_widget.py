@@ -2,7 +2,7 @@ import logging
 
 import numpy as np
 from PySide6.QtGui import QFont
-from pyqtgraph import PlotWidget, mkPen, intColor
+from pyqtgraph import PlotWidget, mkPen, intColor, AxisItem
 
 from domain.models import Record
 
@@ -14,10 +14,23 @@ CLIP_PERCENTILES = (1, 99)
 
 logger = logging.getLogger(__name__)
 
+
+class HMSAxisItem(AxisItem):
+    def tickStrings(self, values, scale, spacing):
+        strings = []
+        for value in values:
+            seconds = max(0, int(value))
+            hours, remainder = divmod(seconds, 3600)
+            minutes, secs = divmod(remainder, 60)
+            strings.append(f"{hours:02d}:{minutes:02d}:{secs:02d}")
+        return strings
+
 class Display(PlotWidget):
     
     def __init__(self, *args, **kwargs):
+        kwargs['axisItems'] = {'bottom': HMSAxisItem(orientation="bottom")}
         super().__init__(*args, **kwargs)
+
         self.setBackground((64, 64, 64))
 
         self._traces = []
