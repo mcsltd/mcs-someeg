@@ -163,6 +163,7 @@ SMS</string>
     </item>
    </layout>
   </widget>
+  <widget class="QStatusBar" name="statusbar"/>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
     <rect>
@@ -172,30 +173,41 @@ SMS</string>
      <height>33</height>
     </rect>
    </property>
+   <property name="defaultUp">
+    <bool>false</bool>
+   </property>
    <widget class="QMenu" name="menu">
     <property name="title">
      <string>Файл</string>
     </property>
+    <widget class="QMenu" name="menu_3">
+     <property name="title">
+      <string>Импорт записей</string>
+     </property>
+     <addaction name="actionImportHandle"/>
+     <addaction name="actionImportFlash"/>
+    </widget>
     <addaction name="separator"/>
+    <addaction name="menu_3"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
      <string>Помощь</string>
     </property>
-    <widget class="QMenu" name="menuHelpService">
-     <property name="title">
-      <string>Сервисные функции</string>
-     </property>
-     <addaction name="actionShowBatteryPlot"/>
-    </widget>
-    <addaction name="menuHelpService"/>
     <addaction name="actionAboutApp"/>
    </widget>
+   <widget class="QMenu" name="menu_2">
+    <property name="title">
+     <string>Отчёт</string>
+    </property>
+    <addaction name="actionBattery"/>
+    <addaction name="actionPdfReport"/>
+   </widget>
    <addaction name="menu"/>
+   <addaction name="menu_2"/>
    <addaction name="menuHelp"/>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
   <action name="actionLoad">
    <property name="text">
     <string>Загрузить</string>
@@ -227,6 +239,26 @@ SMS</string>
    </property>
    <property name="text">
     <string>График разрядки батареи</string>
+   </property>
+  </action>
+  <action name="actionBattery">
+   <property name="text">
+    <string>Разряд батареи</string>
+   </property>
+  </action>
+  <action name="actionPdfReport">
+   <property name="text">
+    <string>Экспорт в PDF</string>
+   </property>
+  </action>
+  <action name="actionImportHandle">
+   <property name="text">
+    <string>Вручную</string>
+   </property>
+  </action>
+  <action name="actionImportFlash">
+   <property name="text">
+    <string>С карты памяти</string>
    </property>
   </action>
  </widget>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowVQHPRT.ui'
+## Form generated from reading UI file 'main_windowZgXTUa.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -43,6 +43,14 @@ class Ui_MainWindow(object):
         self.actionShowBatteryPlot = QAction(MainWindow)
         self.actionShowBatteryPlot.setObjectName(u"actionShowBatteryPlot")
         self.actionShowBatteryPlot.setEnabled(False)
+        self.actionBattery = QAction(MainWindow)
+        self.actionBattery.setObjectName(u"actionBattery")
+        self.actionPdfReport = QAction(MainWindow)
+        self.actionPdfReport.setObjectName(u"actionPdfReport")
+        self.actionImportHandle = QAction(MainWindow)
+        self.actionImportHandle.setObjectName(u"actionImportHandle")
+        self.actionImportFlash = QAction(MainWindow)
+        self.actionImportFlash.setObjectName(u"actionImportFlash")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -131,27 +139,34 @@ class Ui_MainWindow(object):
         self.gridLayout.addLayout(self.horizontalLayoutMain, 0, 0, 1, 1)
 
         MainWindow.setCentralWidget(self.centralwidget)
-        self.menubar = QMenuBar(MainWindow)
-        self.menubar.setObjectName(u"menubar")
-        self.menubar.setGeometry(QRect(0, 0, 791, 33))
-        self.menu = QMenu(self.menubar)
-        self.menu.setObjectName(u"menu")
-        self.menuHelp = QMenu(self.menubar)
-        self.menuHelp.setObjectName(u"menuHelp")
-        self.menuHelpService = QMenu(self.menuHelp)
-        self.menuHelpService.setObjectName(u"menuHelpService")
-        MainWindow.setMenuBar(self.menubar)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
+        self.menubar = QMenuBar(MainWindow)
+        self.menubar.setObjectName(u"menubar")
+        self.menubar.setGeometry(QRect(0, 0, 791, 33))
+        self.menubar.setDefaultUp(False)
+        self.menu = QMenu(self.menubar)
+        self.menu.setObjectName(u"menu")
+        self.menu_3 = QMenu(self.menu)
+        self.menu_3.setObjectName(u"menu_3")
+        self.menuHelp = QMenu(self.menubar)
+        self.menuHelp.setObjectName(u"menuHelp")
+        self.menu_2 = QMenu(self.menubar)
+        self.menu_2.setObjectName(u"menu_2")
+        MainWindow.setMenuBar(self.menubar)
 
         self.menubar.addAction(self.menu.menuAction())
+        self.menubar.addAction(self.menu_2.menuAction())
         self.menubar.addAction(self.menuHelp.menuAction())
         self.menu.addSeparator()
+        self.menu.addAction(self.menu_3.menuAction())
         self.menu.addAction(self.actionExit)
-        self.menuHelp.addAction(self.menuHelpService.menuAction())
+        self.menu_3.addAction(self.actionImportHandle)
+        self.menu_3.addAction(self.actionImportFlash)
         self.menuHelp.addAction(self.actionAboutApp)
-        self.menuHelpService.addAction(self.actionShowBatteryPlot)
+        self.menu_2.addAction(self.actionBattery)
+        self.menu_2.addAction(self.actionPdfReport)
 
         self.retranslateUi(MainWindow)
 
@@ -166,13 +181,18 @@ class Ui_MainWindow(object):
         self.action_export_EDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .EDF", None))
         self.actionAboutApp.setText(QCoreApplication.translate("MainWindow", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435...", None))
         self.actionShowBatteryPlot.setText(QCoreApplication.translate("MainWindow", u"\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0437\u0440\u044f\u0434\u043a\u0438 \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
+        self.actionBattery.setText(QCoreApplication.translate("MainWindow", u"\u0420\u0430\u0437\u0440\u044f\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
+        self.actionPdfReport.setText(QCoreApplication.translate("MainWindow", u"\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u0432 PDF", None))
+        self.actionImportHandle.setText(QCoreApplication.translate("MainWindow", u"\u0412\u0440\u0443\u0447\u043d\u0443\u044e", None))
+        self.actionImportFlash.setText(QCoreApplication.translate("MainWindow", u"\u0421 \u043a\u0430\u0440\u0442\u044b \u043f\u0430\u043c\u044f\u0442\u0438", None))
         self.pushButtonHistory.setText(QCoreApplication.translate("MainWindow", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f\n"
 "\u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.pushButtonUploadSms.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c\n"
 "SMS", None))
         self.pushButtonDisplay.setText(QCoreApplication.translate("MainWindow", u"\u0421\u0438\u0433\u043d\u0430\u043b\u044b", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
+        self.menu_3.setTitle(QCoreApplication.translate("MainWindow", u"\u0418\u043c\u043f\u043e\u0440\u0442 \u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.menuHelp.setTitle(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u043c\u043e\u0449\u044c", None))
-        self.menuHelpService.setTitle(QCoreApplication.translate("MainWindow", u"\u0421\u0435\u0440\u0432\u0438\u0441\u043d\u044b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438", None))
+        self.menu_2.setTitle(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u0447\u0451\u0442", None))
     # retranslateUi
 
