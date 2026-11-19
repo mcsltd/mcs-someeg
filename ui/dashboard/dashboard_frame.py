@@ -1,3 +1,5 @@
+import datetime
+
 import numpy as np
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
@@ -5,6 +7,7 @@ from domain.models import RecordInfo
 from resources.frm_dashboard import Ui_FrmDashboard
 from ui.dashboard.overlay import LineOverlay
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
+from ui.dashboard.timescale import TimeScaleWidget
 from ui.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
 
@@ -20,6 +23,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
 
+        self._timescale_widget = None
         self._sleep_stage_widget = None
         self._respiratory_plot_widget = None
         self._pulse_plot_widget = None
@@ -31,7 +35,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             pulse: np.ndarray | None = None
     ):
         """ выгрузка данных в дашборд """
-        row, column = 2, 1
+        row, column = 1, 1
 
         self._sleep_stage_widget = SleepStageWidget()
         self._sleep_stage_widget.load(sleep_data=sleepdata)
@@ -51,6 +55,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelRmin.hide()
             self.labelRmax.hide()
 
+        self._setup_timescale(start_time=record_info.start_time)
         self._setup_slider(record_info)
 
     def _setup_slider(self, info: RecordInfo):
@@ -70,7 +75,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelRmin.setText(str(rr_min))
         plot_resp = SignalPlotWidget()
         plot_resp.set_data(respiratory, color="blue")
-        row, column = 3, 1
+        row, column = 2, 1
         self.gridLayoutGraph.addWidget(plot_resp, row, column)
 
     def _setup_pulse(self, pulse: np.ndarray):
@@ -81,8 +86,17 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelPMax.setText(str(hr_max))
         plot_pulse = SignalPlotWidget()
         plot_pulse.set_data(pulse, color="red")
-        row, column = 4,1
+        row, column = 3,1
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
+
+    def _setup_timescale(self, start_time: datetime.datetime):
+        """ установка временной шкалы в самый низ дашборда """
+        row, column = 4,1
+
+        self._timescale_widget = TimeScaleWidget(parent=self)
+        self._timescale_widget.load(start_time)
+        self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
+
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
