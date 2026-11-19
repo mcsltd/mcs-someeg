@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QFrame, QSizePolicy
 
 from domain.models import RecordInfo
 from resources.frm_dashboard import Ui_FrmDashboard
+from ui.dashboard.overlay import LineOverlay
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
@@ -13,6 +14,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     def __init__(self, signal_display: Display, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
+
+        self._overlay = LineOverlay(slider=self.horizontalSlider, parent=self)
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
@@ -81,3 +84,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         row, column = 4,1
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._overlay.setGeometry(self.rect())
+        self._overlay.raise_()
