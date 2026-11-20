@@ -3,13 +3,14 @@ import datetime
 import numpy as np
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
-from domain.models import RecordInfo
+from domain.models import RecordInfo, ActivityEvents
 from resources.frm_dashboard import Ui_FrmDashboard
 from ui.dashboard.overlay import LineOverlay
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.dashboard.timescale import TimeScaleWidget
 from ui.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
+from utils.activity_metrics import get_activity_counts
 
 
 class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
@@ -32,7 +33,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self, sleepdata: dict,
             record_info: RecordInfo,
             respiratory: np.ndarray | None = None,
-            pulse: np.ndarray | None = None
+            pulse: np.ndarray | None = None,
+            activity: ActivityEvents | None = None
     ):
         """ выгрузка данных в дашборд """
         row, column = 1, 1
@@ -55,6 +57,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelRmin.hide()
             self.labelRmax.hide()
 
+        if activity is not None:
+            self._setup_activity(activity, record_info.duration.total_seconds())
+        else:
+            self.labelActivity.hide()
+
         self._setup_timescale(sleep_data=sleepdata, start_time=record_info.start_time)
         self._setup_slider(record_info)
 
@@ -75,7 +82,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelRmin.setText(str(rr_min))
         plot_resp = SignalPlotWidget()
         plot_resp.set_data(respiratory, color="blue")
-        row, column = 2, 1
+        row, column = 3, 1
         self.gridLayoutGraph.addWidget(plot_resp, row, column)
 
     def _setup_pulse(self, pulse: np.ndarray):
@@ -86,17 +93,23 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelPMax.setText(str(hr_max))
         plot_pulse = SignalPlotWidget()
         plot_pulse.set_data(pulse, color="red")
-        row, column = 3,1
+        row, column = 4,1
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
+
+    def _setup_activity(self, activity: ActivityEvents, duration_s: float):
+        plot_activity = SignalPlotWidget()
+        times, cnt_activity = get_activity_counts(activity, duration_s)
+        plot_activity.set_data(cnt_activity, color="green")
+        row, column = 5, 1
+        self.gridLayoutGraph.addWidget(plot_activity, row, column)
 
     def _setup_timescale(self, sleep_data: dict, start_time: datetime.datetime):
         """ установка временной шкалы в самый низ дашборда """
-        row, column = 4,1
+        row, column = 6,1
 
         self._timescale_widget = TimeScaleWidget(parent=self)
         self._timescale_widget.load(sleep_data=sleep_data, start_time=start_time)
         self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
-
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

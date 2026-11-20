@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>766</width>
-    <height>359</height>
+    <width>772</width>
+    <height>372</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,56 +21,7 @@
        <property name="spacing">
         <number>0</number>
        </property>
-       <item row="1" column="0">
-        <widget class="QLabel" name="labelSleepTypes">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="minimumSize">
-          <size>
-           <width>70</width>
-           <height>0</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>100</width>
-           <height>16777215</height>
-          </size>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
-         <property name="text">
-          <string>Стадии
-сна</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="0">
-        <widget class="QLabel" name="labelCurrentTime">
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
-         <property name="text">
-          <string>00:00:00</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignmentFlag::AlignCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item row="3" column="0">
+       <item row="4" column="0">
         <layout class="QHBoxLayout" name="horizontalLayout">
          <item>
           <widget class="QLabel" name="labelPulse">
@@ -99,6 +50,9 @@
            </property>
            <property name="text">
             <string>Пульс</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
            </property>
           </widget>
          </item>
@@ -140,43 +94,37 @@
          </item>
         </layout>
        </item>
-       <item row="0" column="1">
-        <widget class="QSlider" name="horizontalSlider">
-         <property name="styleSheet">
-          <string notr="true">QSlider::groove:horizontal {
-                border: 1px solid #b0b0b0;
-                height: 6px;
-                background: #ccc; /* Серый цвет для всей линии */
-                border-radius: 3px;
-            }
-
-            QSlider::handle:horizontal {
-                background: #0078d7;
-                border: 1px solid #005a9e;
-                width: 16px;
-                margin-top: -5px; /* Центрируем ползунок относительно линии */
-                margin-bottom: -5px;
-                border-radius: 8px;
-            }
-            
-            /* Фиксируем серый цвет для зон слева и справа от ползунка */
-            QSlider::sub-page:horizontal, QSlider::add-page:horizontal {
-                background: #ccc; 
-            }
-</string>
+       <item row="0" column="0">
+        <widget class="QLabel" name="labelCurrentTime">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
          </property>
-         <property name="orientation">
-          <enum>Qt::Orientation::Horizontal</enum>
+         <property name="text">
+          <string>00:00:00</string>
          </property>
-         <property name="invertedAppearance">
-          <bool>false</bool>
-         </property>
-         <property name="tickPosition">
-          <enum>QSlider::TickPosition::NoTicks</enum>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
          </property>
         </widget>
        </item>
-       <item row="2" column="0">
+       <item row="6" column="0">
+        <widget class="QLabel" name="labelTimeScale">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Время</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0">
         <layout class="QHBoxLayout" name="horizontalLayout_2">
          <item>
           <widget class="QLabel" name="labelResp">
@@ -205,6 +153,9 @@
            </property>
            <property name="text">
             <string>Дыхание</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
            </property>
           </widget>
          </item>
@@ -244,15 +195,88 @@
          </item>
         </layout>
        </item>
-       <item row="4" column="0">
-        <widget class="QLabel" name="labelTimeScale">
+       <item row="1" column="0">
+        <widget class="QLabel" name="labelSleepTypes">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="minimumSize">
+          <size>
+           <width>70</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>100</width>
+           <height>16777215</height>
+          </size>
+         </property>
          <property name="font">
           <font>
            <pointsize>12</pointsize>
           </font>
          </property>
          <property name="text">
-          <string>Время</string>
+          <string>Стадии
+сна</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QSlider" name="horizontalSlider">
+         <property name="styleSheet">
+          <string notr="true">QSlider::groove:horizontal {
+                border: 1px solid #b0b0b0;
+                height: 6px;
+                background: #ccc; /* Серый цвет для всей линии */
+                border-radius: 3px;
+            }
+
+            QSlider::handle:horizontal {
+                background: #0078d7;
+                border: 1px solid #005a9e;
+                width: 16px;
+                margin-top: -5px; /* Центрируем ползунок относительно линии */
+                margin-bottom: -5px;
+                border-radius: 8px;
+            }
+            
+            /* Фиксируем серый цвет для зон слева и справа от ползунка */
+            QSlider::sub-page:horizontal, QSlider::add-page:horizontal {
+                background: #ccc; 
+            }
+</string>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="invertedAppearance">
+          <bool>false</bool>
+         </property>
+         <property name="tickPosition">
+          <enum>QSlider::TickPosition::NoTicks</enum>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="labelActivity">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Активность</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
          </property>
         </widget>
        </item>

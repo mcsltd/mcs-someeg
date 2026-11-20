@@ -51,7 +51,7 @@ class SleepStageWidget(QWidget):
     MARGIN_LEFT = 0
     MARGIN_RIGHT = 0
     MARGIN_TOP = 15
-    MARGIN_BOTTOM = 50
+    MARGIN_BOTTOM = 0
 
     def __init__(
             self,

@@ -54,19 +54,21 @@ class SleepMetrics:
     sleep_efficiency_pct: float
     stages: list[StageMetrics]
 
-# @dataclass
-# class OrientationEvents:
-#     """ События связанные с ориентацией """
-#     raw_data: InitVar[list[tuple[float, str]]]
-#     times: list = field(default_factory=np., init=False)
-#     desc: list = field(default_factory=list, init=False)
-#
-#     def __post_init__(self, raw_data):
-#         for t, desc in raw_data:
-#             if desc.startswith("Orientation") and desc.endswith("%"):
-#                 level = int(desc.replace("Orientation", "").replace("%", ""))
-#                 self.times.append(t)
-#                 self.desc.append(level)
+@dataclass
+class ActivityEvents:
+    """ События связанные с активностью """
+    raw_times: InitVar[np.ndarray]
+    raw_events: InitVar[np.ndarray]
+
+    times: np.ndarray = field(init=False)
+    activity: np.ndarray = field(init=False)
+
+    def __post_init__(self, raw_times, raw_events):
+        self.times, self.activity = np.array([]), np.array([])
+        for idx, desc in enumerate(raw_events):
+            if isinstance(desc, str) and desc.startswith("Orientation"):
+                self.times = np.append(self.times, raw_times[idx])
+                self.activity = np.append(self.activity, 1)
 
 @dataclass
 class BatteryEvents:
@@ -96,11 +98,11 @@ class SmsEvents:
     times: np.ndarray
     raw_events: np.ndarray
 
-    # orientation: OrientationEvents
+    activity: ActivityEvents = field(init=False)
     battery: BatteryEvents = field(init=False)
 
     def __post_init__(self):
         self.battery = BatteryEvents(self.times, self.raw_events)
-
+        self.activity = ActivityEvents(self.times, self.raw_events)
 
 

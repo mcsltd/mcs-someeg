@@ -24,7 +24,7 @@ class SignalPlotWidget(QWidget):
 
         self._curve: pg.PlotDataItem | None = None
 
-        self.setMinimumSize(600, 100)
+        self.setMinimumSize(300, 100)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def set_data(self, signal: np.ndarray, color: str | None = None) -> None:
@@ -41,6 +41,9 @@ class SignalPlotWidget(QWidget):
         else:
             self._curve.setPen(pen)
             self._curve.setData(signal)
+
+        if signal.size > 1:
+            self._plot.setXRange(0, signal.size - 1, padding=0)
 
     def clear(self) -> None:
         self._plot.clear()

@@ -224,7 +224,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             sleepdata=hypno,
             record_info=record_info,
             pulse=pulse,
-            respiratory=resp
+            respiratory=resp,
+            activity=events.activity
         )
         self._splitter_graphs.show()
 
