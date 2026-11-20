@@ -19,7 +19,7 @@ from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
-from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams
+from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams, FrmGeneralInfo
 from ui.plot_widget import Display
 from ui.waiting_dialog import DlgWaiting
 from ui.widget_records import FrmRecords
@@ -66,6 +66,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
 
         # ui
+        self._frm_general_info = None
         self._frm_records = None
         self._frm_general = None
         self._frm_patient = None
@@ -98,10 +99,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.pushButtonDisplay.toggled.connect(self._display.setVisible)
         self.pushButtonHistory.toggled.connect(self.on_history_clicked)
-        self.pushButtonUploadSms.clicked.connect(self.on_upload_clicked)
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
+
+        self.pushButtonUploadSms.hide()
+        self.actionImportHandle.triggered.connect(self.on_upload_clicked)
 
         # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
         # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
@@ -203,11 +206,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._clear_info_frames()
 
-        self._frm_general = FrmGeneral(patient, record_info)
-        self.horizontalLayoutInfo.insertWidget(0, self._frm_general)
-
-        self._frm_patient = FrmPatient(patient)
-        self.horizontalLayoutInfo.insertWidget(1, self._frm_patient)
+        self._frm_general_info = FrmGeneralInfo(self)
+        self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
 
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)
@@ -218,10 +218,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._frm_metrics = FrmSleepParams()
         self._frm_metrics.load(hypno)
-        self.horizontalLayoutInfo.insertWidget(2, self._frm_metrics)
-
-        # for index in range(3):
-        #     self.horizontalLayoutInfo.setStretch(index, 1)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
         self._dashboard.load(sleepdata=hypno, record_info=record_info,

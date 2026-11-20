@@ -7,7 +7,9 @@ from PySide6.QtWidgets import QFrame, QLabel, QSizePolicy
 
 from domain.models import Patient, RecordInfo
 from resources.frm_patient import Ui_FrmPatient
-from resources.frm_general_info import Ui_FrmGeneralInfo
+from resources.frm_general_info_v1 import Ui_FrmGeneralInfo
+from resources.frm_general_info import Ui_FrmGeneralInfo as Ui_FrmGeneralInfo_old
+
 from resources.frm_sleep_params import Ui_FrmSleepParams
 from utils.sleep_metrics import get_stage_total_time, to_hhmmss, get_total_sleep_time, get_sleep_efficiency
 
@@ -49,7 +51,7 @@ def _show_field(label: QLabel, value_label: QLabel, value, formatter=str) -> boo
     return True
 
 
-class FrmGeneral(QFrame, Ui_FrmGeneralInfo):
+class FrmGeneral(QFrame, Ui_FrmGeneralInfo_old):
     """ Информационный блок вывода информации о записи """
     def __init__(self, patient: Patient, record_info: RecordInfo, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -208,3 +210,13 @@ class FrmSleepParams(QFrame, Ui_FrmSleepParams):
     def reset(self):
         """ сброс значений  """
         pass
+
+
+class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
+    """
+    Панель с выводом основной информации о пациенте:
+    имя возраст, пол, дата записи, время начала записи, длительность записи
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setupUi(self)

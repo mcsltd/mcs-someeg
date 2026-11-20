@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowZgXTUa.ui'
+## Form generated from reading UI file 'main_windowmQoSLK.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -45,8 +45,10 @@ class Ui_MainWindow(object):
         self.actionShowBatteryPlot.setEnabled(False)
         self.actionBattery = QAction(MainWindow)
         self.actionBattery.setObjectName(u"actionBattery")
+        self.actionBattery.setEnabled(False)
         self.actionPdfReport = QAction(MainWindow)
         self.actionPdfReport.setObjectName(u"actionPdfReport")
+        self.actionPdfReport.setEnabled(False)
         self.actionImportHandle = QAction(MainWindow)
         self.actionImportHandle.setObjectName(u"actionImportHandle")
         self.actionImportFlash = QAction(MainWindow)
@@ -74,6 +76,7 @@ class Ui_MainWindow(object):
 
         self.pushButtonUploadSms = QPushButton(self.centralwidget)
         self.pushButtonUploadSms.setObjectName(u"pushButtonUploadSms")
+        self.pushButtonUploadSms.setEnabled(False)
         sizePolicy.setHeightForWidth(self.pushButtonUploadSms.sizePolicy().hasHeightForWidth())
         self.pushButtonUploadSms.setSizePolicy(sizePolicy)
         self.pushButtonUploadSms.setMinimumSize(QSize(60, 60))
@@ -108,10 +111,6 @@ class Ui_MainWindow(object):
         self.verticalLayoutMain.setObjectName(u"verticalLayoutMain")
         self.horizontalLayoutInfo = QHBoxLayout()
         self.horizontalLayoutInfo.setObjectName(u"horizontalLayoutInfo")
-        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayoutInfo.addItem(self.horizontalSpacer)
-
 
         self.verticalLayoutMain.addLayout(self.horizontalLayoutInfo)
 
@@ -120,7 +119,7 @@ class Ui_MainWindow(object):
         self.scrollAreaDashboard.setWidgetResizable(True)
         self.scrollAreaComp = QWidget()
         self.scrollAreaComp.setObjectName(u"scrollAreaComp")
-        self.scrollAreaComp.setGeometry(QRect(0, 0, 679, 453))
+        self.scrollAreaComp.setGeometry(QRect(0, 0, 679, 473))
         self.verticalLayout_2 = QVBoxLayout(self.scrollAreaComp)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayoutDashboard = QVBoxLayout()
@@ -181,9 +180,9 @@ class Ui_MainWindow(object):
         self.action_export_EDF.setText(QCoreApplication.translate("MainWindow", u"\u0432 .EDF", None))
         self.actionAboutApp.setText(QCoreApplication.translate("MainWindow", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435...", None))
         self.actionShowBatteryPlot.setText(QCoreApplication.translate("MainWindow", u"\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0437\u0440\u044f\u0434\u043a\u0438 \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
-        self.actionBattery.setText(QCoreApplication.translate("MainWindow", u"\u0420\u0430\u0437\u0440\u044f\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
+        self.actionBattery.setText(QCoreApplication.translate("MainWindow", u"\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0437\u0440\u044f\u0434\u0430 \u0431\u0430\u0442\u0430\u0440\u0435\u0438", None))
         self.actionPdfReport.setText(QCoreApplication.translate("MainWindow", u"\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u0432 PDF", None))
-        self.actionImportHandle.setText(QCoreApplication.translate("MainWindow", u"\u0412\u0440\u0443\u0447\u043d\u0443\u044e", None))
+        self.actionImportHandle.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0437\u0430\u043f\u0438\u0441\u044c", None))
         self.actionImportFlash.setText(QCoreApplication.translate("MainWindow", u"\u0421 \u043a\u0430\u0440\u0442\u044b \u043f\u0430\u043c\u044f\u0442\u0438", None))
         self.pushButtonHistory.setText(QCoreApplication.translate("MainWindow", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f\n"
 "\u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))

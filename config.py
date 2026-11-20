@@ -3,6 +3,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+RGB_COLOR = (52, 179, 171)
+
 class AppData:
     """ Конфигурация и пути хранения данных приложения."""
     def __init__(self):

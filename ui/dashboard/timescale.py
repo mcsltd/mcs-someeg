@@ -1,6 +1,5 @@
 import datetime
 
-import numpy as np
 from PySide6.QtGui import QPainter, QPalette
 from PySide6.QtWidgets import QWidget
 

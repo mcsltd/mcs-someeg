@@ -51,6 +51,9 @@
         </item>
         <item>
          <widget class="QPushButton" name="pushButtonUploadSms">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -119,21 +122,7 @@ SMS</string>
          <number>3</number>
         </property>
         <item>
-         <layout class="QHBoxLayout" name="horizontalLayoutInfo">
-          <item>
-           <spacer name="horizontalSpacer">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
+         <layout class="QHBoxLayout" name="horizontalLayoutInfo"/>
         </item>
         <item>
          <widget class="QScrollArea" name="scrollAreaDashboard">
@@ -146,7 +135,7 @@ SMS</string>
              <x>0</x>
              <y>0</y>
              <width>679</width>
-             <height>453</height>
+             <height>473</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -242,18 +231,24 @@ SMS</string>
    </property>
   </action>
   <action name="actionBattery">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
-    <string>Разряд батареи</string>
+    <string>График разряда батареи</string>
    </property>
   </action>
   <action name="actionPdfReport">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Экспорт в PDF</string>
    </property>
   </action>
   <action name="actionImportHandle">
    <property name="text">
-    <string>Вручную</string>
+    <string>Выбрать запись</string>
    </property>
   </action>
   <action name="actionImportFlash">
