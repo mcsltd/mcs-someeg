@@ -81,7 +81,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelRmax.setText(str(rr_max))
         self.labelRmin.setText(str(rr_min))
         plot_resp = SignalPlotWidget()
-        plot_resp.set_data(respiratory, color="blue")
+        plot_resp.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
         row, column = 3, 1
         self.gridLayoutGraph.addWidget(plot_resp, row, column)
 
@@ -92,7 +92,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelPMin.setText(str(hr_min))
         self.labelPMax.setText(str(hr_max))
         plot_pulse = SignalPlotWidget()
-        plot_pulse.set_data(pulse, color="red")
+        plot_pulse.set_data(pulse, color="red", references=[40, 90], limit_y=True)
         row, column = 4,1
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
 
