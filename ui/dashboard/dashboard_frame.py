@@ -55,7 +55,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelRmin.hide()
             self.labelRmax.hide()
 
-        self._setup_timescale(start_time=record_info.start_time)
+        self._setup_timescale(sleep_data=sleepdata, start_time=record_info.start_time)
         self._setup_slider(record_info)
 
     def _setup_slider(self, info: RecordInfo):
@@ -89,12 +89,12 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         row, column = 3,1
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
 
-    def _setup_timescale(self, start_time: datetime.datetime):
+    def _setup_timescale(self, sleep_data: dict, start_time: datetime.datetime):
         """ установка временной шкалы в самый низ дашборда """
         row, column = 4,1
 
         self._timescale_widget = TimeScaleWidget(parent=self)
-        self._timescale_widget.load(start_time)
+        self._timescale_widget.load(sleep_data=sleep_data, start_time=start_time)
         self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
 
 

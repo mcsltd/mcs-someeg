@@ -102,6 +102,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
+        self.actionPdfReport.triggered.connect(self._pdf_report.export)
 
         self.pushButtonUploadSms.hide()
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
@@ -182,7 +183,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
         path_to_cache = self._app_data.path_to_records / record_dir / f"{record_dir}.json"
 
-        patient, record_info, records, events = (None, ) * 4
         try:
             patient, record_info, records, events = self._file_reader.load(path_to_bdf)
         except Exception as err:
@@ -220,15 +220,23 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_metrics.load(hypno)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
-        self._dashboard.load(sleepdata=hypno, record_info=record_info,
-            pulse=pulse, respiratory=resp
+        self._dashboard.load(
+            sleepdata=hypno,
+            record_info=record_info,
+            pulse=pulse,
+            respiratory=resp
         )
         self._splitter_graphs.show()
 
         self.pushButtonDisplay.setEnabled(True)
 
-        self._frm_general.pushButtonReport.clicked.connect(self._pdf_report.export)
         self._dlg_waiting.close()
+        self._set_state_enable()
+
+    def _set_state_enable(self):
+        """ перевод ui в режим активации (загружены метрики и отобржается дашбоард) """
+        self.actionBattery.setEnabled(True)
+        self.actionPdfReport.setEnabled(True)
 
     def closeEvent(self, event, /):
         self._watcher.stop()

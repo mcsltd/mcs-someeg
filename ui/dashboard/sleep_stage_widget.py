@@ -159,22 +159,22 @@ class SleepStageWidget(QWidget):
             painter.drawLine(QPointF(plot_left, y), QPointF(plot_right, y))
 
         # Вертикальные линии сетки + чёрные подписи времени
-        n_ticks = 8
-        for i in range(n_ticks + 1):
-            sec = self._total_seconds * i / n_ticks
-            x = plot_left + (sec / self._total_seconds) * plot_width
-            painter.setPen(grid_pen)
-            painter.drawLine(QPointF(x, plot_top), QPointF(x, plot_bottom))
-
-            painter.setPen(QPen(TIME_LABEL_COLOR))
-            label = self._format_time(sec, self.start_time)
-            tw = fm.horizontalAdvance(label)
-
-            label_x = x - tw / 2.0
-            label_x = max(plot_left, min(label_x, plot_right - tw))
-            painter.drawText(
-                QPointF(label_x, plot_bottom + fm.height() + 4), label
-            )
+        # n_ticks = 8
+        # for i in range(n_ticks + 1):
+        #     sec = self._total_seconds * i / n_ticks
+        #     x = plot_left + (sec / self._total_seconds) * plot_width
+        #     painter.setPen(grid_pen)
+        #     painter.drawLine(QPointF(x, plot_top), QPointF(x, plot_bottom))
+        #
+        #     painter.setPen(QPen(TIME_LABEL_COLOR))
+        #     label = self._format_time(sec, self.start_time)
+        #     tw = fm.horizontalAdvance(label)
+        #
+        #     label_x = x - tw / 2.0
+        #     label_x = max(plot_left, min(label_x, plot_right - tw))
+        #     painter.drawText(
+        #         QPointF(label_x, plot_bottom + fm.height() + 4), label
+        #     )
 
         # Оси
         painter.setPen(axis_pen)
