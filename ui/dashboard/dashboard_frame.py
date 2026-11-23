@@ -1,7 +1,8 @@
 import datetime
 
 import numpy as np
-from PySide6.QtWidgets import QFrame, QSizePolicy
+from PySide6.QtCore import QEvent, QRect
+from PySide6.QtWidgets import QFrame, QSizePolicy, QStyle, QStyleOptionSlider
 
 from domain.models import RecordInfo, ActivityEvents
 from resources.frm_dashboard import Ui_FrmDashboard
@@ -35,6 +36,13 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._sleep_stage_widget = None
         self._respiratory_plot_widget = None
         self._pulse_plot_widget = None
+
+        self._slider_inset_left = 0
+        self._slider_inset_right = 0
+        self._slider_insets_measured = False
+        self._stretched_slider_geometry = QRect()
+
+        self.horizontalSlider.installEventFilter(self)
 
     def load(
             self, sleepdata: dict,
@@ -125,7 +133,59 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         crnt_time = to_hhmmss(value)
         self.labelCurrentTime.setText(crnt_time)
 
+    def _measure_slider_insets(self):
+        """ отступы центра ручки от краёв виджета слайдера """
+        slider = self.horizontalSlider
+        style = slider.style()
+        opt = QStyleOptionSlider()
+        slider.initStyleOption(opt)
+
+        def handle_center(value):
+            opt.sliderValue = value
+            opt.sliderPosition = value
+            rect = style.subControlRect(
+                QStyle.ComplexControl.CC_Slider,
+                opt,
+                QStyle.SubControl.SC_SliderHandle,
+                slider,
+            )
+            return rect.center().x()
+
+        self._slider_inset_left = handle_center(slider.minimum())
+        self._slider_inset_right = slider.width() - handle_center(slider.maximum())
+        self._slider_insets_measured = True
+
+    def _stretch_slider_to_graphs(self):
+        """ ход ручки должен совпадать с шириной области графиков """
+        slider = self.horizontalSlider
+        if slider.width() <= 0:
+            return
+        if not self._slider_insets_measured:
+            self._measure_slider_insets()
+
+        rect = slider.geometry()
+        if rect == self._stretched_slider_geometry:
+            return
+
+        stretched = rect.adjusted(
+            -self._slider_inset_left, 0, self._slider_inset_right, 0
+        )
+        if stretched != rect:
+            self._stretched_slider_geometry = stretched
+            slider.setGeometry(stretched)
+            self._overlay.update()
+
+    def eventFilter(self, watched, event, /):
+        if watched is self.horizontalSlider and event.type() == QEvent.Type.Resize:
+            self._stretch_slider_to_graphs()
+        return super().eventFilter(watched, event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._stretch_slider_to_graphs()
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._overlay.setGeometry(self.rect())
         self._overlay.raise_()
+        self._stretch_slider_to_graphs()
