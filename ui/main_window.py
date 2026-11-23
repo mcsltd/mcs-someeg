@@ -65,6 +65,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
 
+        self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
+
         # ui
         self._frm_general_info = None
         self._frm_records = None

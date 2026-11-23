@@ -134,6 +134,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         crnt_time = to_hhmmss(value)
         self.labelCurrentTime.setText(crnt_time)
 
+    def set_current_time(self, _, view_range):
+        x_range = view_range[0]
+        current_time = np.average(x_range)
+        self.horizontalSlider.setValue(current_time)
+
     def _measure_slider_insets(self):
         """ отступы центра ручки от краёв виджета слайдера """
         slider = self.horizontalSlider
