@@ -26,10 +26,12 @@ class HMSAxisItem(AxisItem):
         return strings
 
 class Display(PlotWidget):
-    
+    """ Дисплей для отображения нативного сигнала """
+
     def __init__(self, *args, **kwargs):
         kwargs['axisItems'] = {'bottom': HMSAxisItem(orientation="bottom")}
         super().__init__(*args, **kwargs)
+        self.setEnabled(False)
 
         self.setBackground((64, 64, 64))
 

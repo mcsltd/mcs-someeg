@@ -12,6 +12,12 @@ from ui.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
 from utils.activity_metrics import get_activity_counts
 
+def to_hhmmss(value: int) -> str:
+    hh = value // 3600
+    mm = (value % 3600) // 60
+    ss = value % 60
+    result = f"{hh:02d}:{mm:02d}:{ss:02d}"
+    return result
 
 class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     """ Панель метрик сна """
@@ -23,6 +29,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
+        self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
 
         self._timescale_widget = None
         self._sleep_stage_widget = None
@@ -86,7 +93,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.gridLayoutGraph.addWidget(plot_resp, row, column)
 
     def _setup_pulse(self, pulse: np.ndarray):
-        """ настройка виджет отображения пульса """
+        """ настройка виджет отображения чсс """
         hr_max = int(np.max(pulse))
         hr_min = int(np.min(pulse))
         self.labelPMin.setText(str(hr_min))
@@ -97,10 +104,12 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.gridLayoutGraph.addWidget(plot_pulse, row, column)
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
+        """ метод установки виджета активности """
+        row, column = 5, 1
+
         plot_activity = SignalPlotWidget()
         times, cnt_activity = get_activity_counts(activity, duration_s)
         plot_activity.set_data(cnt_activity, color="green")
-        row, column = 5, 1
         self.gridLayoutGraph.addWidget(plot_activity, row, column)
 
     def _setup_timescale(self, sleep_data: dict, start_time: datetime.datetime):
@@ -110,6 +119,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._timescale_widget = TimeScaleWidget(parent=self)
         self._timescale_widget.load(sleep_data=sleep_data, start_time=start_time)
         self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
+
+    def on_current_time_changed(self, value):
+        """ отображение текущего времени """
+        crnt_time = to_hhmmss(value)
+        self.labelCurrentTime.setText(crnt_time)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

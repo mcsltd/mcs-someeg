@@ -48,7 +48,7 @@ class LineOverlay(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        pen = QPen(QColor(0, 120, 215, 200), 2)
+        pen = QPen(QColor(52, 179, 171, 255), 5)
         painter.setPen(pen)
 
         handle_pos = self._get_slider_coord()
