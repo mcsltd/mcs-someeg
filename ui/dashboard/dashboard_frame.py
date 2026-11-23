@@ -32,10 +32,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
         self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
 
+        self._activity_plot = None
         self._timescale_widget = None
-        self._sleep_stage_widget = None
-        self._respiratory_plot_widget = None
-        self._pulse_plot_widget = None
+        self._sleep_plot = None
+        self._resp_plot = None
+        self._hr_plot = None
 
         self._slider_inset_left = 0
         self._slider_inset_right = 0
@@ -54,9 +55,9 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         """ выгрузка данных в дашборд """
         row, column = 1, 1
 
-        self._sleep_stage_widget = SleepStageWidget()
-        self._sleep_stage_widget.load(sleep_data=sleepdata)
-        self.gridLayoutGraph.addWidget(self._sleep_stage_widget, row, column)
+        self._sleep_plot = SleepStageWidget()
+        self._sleep_plot.load(sleep_data=sleepdata)
+        self.gridLayoutGraph.addWidget(self._sleep_plot, row, column)
 
         if pulse is not None:
             self._setup_pulse(pulse)
@@ -95,10 +96,10 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         rr_min = int(np.min(respiratory))
         self.labelRmax.setText(str(rr_max))
         self.labelRmin.setText(str(rr_min))
-        plot_resp = SignalPlotWidget()
-        plot_resp.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
+        self._resp_plot = SignalPlotWidget()
+        self._resp_plot.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
         row, column = 3, 1
-        self.gridLayoutGraph.addWidget(plot_resp, row, column)
+        self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
 
     def _setup_pulse(self, pulse: np.ndarray):
         """ настройка виджет отображения чсс """
@@ -106,19 +107,19 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         hr_min = int(np.min(pulse))
         self.labelPMin.setText(str(hr_min))
         self.labelPMax.setText(str(hr_max))
-        plot_pulse = SignalPlotWidget()
-        plot_pulse.set_data(pulse, color="red", references=[40, 90], limit_y=True)
+        self._hr_plot = SignalPlotWidget()
+        self._hr_plot.set_data(pulse, color="red", references=[40, 90], limit_y=True)
         row, column = 4,1
-        self.gridLayoutGraph.addWidget(plot_pulse, row, column)
+        self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
         """ метод установки виджета активности """
         row, column = 5, 1
 
-        plot_activity = SignalPlotWidget()
+        self._activity_plot = SignalPlotWidget(height=80)
         times, cnt_activity = get_activity_counts(activity, duration_s)
-        plot_activity.set_data(cnt_activity, color="green")
-        self.gridLayoutGraph.addWidget(plot_activity, row, column)
+        self._activity_plot.set_data(cnt_activity, color="green")
+        self.gridLayoutGraph.addWidget(self._activity_plot, row, column)
 
     def _setup_timescale(self, sleep_data: dict, start_time: datetime.datetime):
         """ установка временной шкалы в самый низ дашборда """

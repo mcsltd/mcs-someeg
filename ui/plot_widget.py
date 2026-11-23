@@ -1,12 +1,15 @@
 import logging
+from idlelib.tree import wheel_event
+
+import pyqtgraph as pg
 
 import numpy as np
 from PySide6.QtGui import QFont
-from pyqtgraph import PlotWidget, mkPen, intColor, AxisItem
 
 from domain.models import Record
 
-LABEL_SECONDS = "Время, с"
+# LABEL_SECONDS = "Время, с"
+LABEL_SECONDS = ""
 ROW_HEIGHT = 1.0
 ROW_GAIN = 0.6
 Y_MARGIN = 0.2
@@ -15,7 +18,7 @@ CLIP_PERCENTILES = (1, 99)
 logger = logging.getLogger(__name__)
 
 
-class HMSAxisItem(AxisItem):
+class HMSAxisItem(pg.AxisItem):
     def tickStrings(self, values, scale, spacing):
         strings = []
         for value in values:
@@ -25,13 +28,29 @@ class HMSAxisItem(AxisItem):
             strings.append(f"{hours:02d}:{minutes:02d}:{secs:02d}")
         return strings
 
-class Display(PlotWidget):
+
+class ScrollViewBox(pg.ViewBox):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def wheelEvent(self, ev, axis=None):
+        delta = ev.delta()  # угол поворота колеса
+        view_range = self.viewRange()
+
+        x_range = view_range[0][1] - view_range[0][0]
+        scroll_step = -(delta / 120.0) * (x_range * 0.1)    # перемещение на 1 секунду
+        self.translateBy(x=scroll_step) # сдвиг представления на вектор t
+
+        ev.accept()
+
+
+class Display(pg.PlotWidget):
     """ Дисплей для отображения нативного сигнала """
 
     def __init__(self, *args, **kwargs):
+        scroll_view_box = ScrollViewBox()
         kwargs['axisItems'] = {'bottom': HMSAxisItem(orientation="bottom")}
-        super().__init__(*args, **kwargs)
-        self.setEnabled(False)
+        super().__init__(viewBox=scroll_view_box, *args, **kwargs)
 
         self.setBackground((64, 64, 64))
 
@@ -41,9 +60,8 @@ class Display(PlotWidget):
 
         self.showGrid(x=True, y=False)
 
-        pen = mkPen("w")
+        pen = pg.mkPen("w")
         font = QFont("Arial", 9)
-
         self.setLabel("left", color="white")
         self.setLabel("bottom", LABEL_SECONDS, color="white")  # "mm:ss",
         for ax in ["bottom", "left"]:
@@ -55,7 +73,8 @@ class Display(PlotWidget):
 
         view_box = self.getViewBox()
         view_box.setAutoVisible(y=False)
-        view_box.setMouseEnabled(x=True, y=False)
+        view_box.setMouseEnabled(x=False, y=False)
+        view_box.setMenuEnabled(enableMenu=False)
 
     @property
     def current_time(self):
@@ -90,7 +109,7 @@ class Display(PlotWidget):
             plot = self.plot(
                 x, y,
                 name=rec.channel_name,
-                pen=mkPen(intColor(idx_row, hues=max(row_count, 1)), width=1)
+                pen=pg.mkPen(pg.intColor(idx_row, hues=max(row_count, 1)), width=1)
             )
             plot.setDownsampling(auto=True, method="peak")
             plot.setClipToView(True)

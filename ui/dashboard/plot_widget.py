@@ -8,8 +8,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 class SignalPlotWidget(QWidget):
     """Виджет для отображения одного сигнала без осей и подписей."""
-
-    def __init__(self, parent=None):
+    def __init__(self, width:int=150, height:int=100, parent=None):
         super().__init__(parent)
 
         self._plot = pg.PlotWidget()
@@ -30,15 +29,12 @@ class SignalPlotWidget(QWidget):
         self._top_label: pg.TextItem | None = None
         self._bottom_label: pg.TextItem | None = None
 
-        self.setMinimumSize(150, 100)
+        self.setMinimumSize(width, height)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def set_data(
-        self,
-        signal: np.ndarray,
-        color: str | None = None,
-        references: Sequence[float] | None = None,
-        limit_y: bool = False,
+        self, signal: np.ndarray, color: str | None = None, references: Sequence[float] | None = None,
+            limit_y: bool = False,
     ) -> None:
         """Принимает одномерный сигнал и рисует его заданным цветом."""
         signal = np.asarray(signal, dtype=float)
