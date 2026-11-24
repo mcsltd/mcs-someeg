@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_record_historyNXmgHa.ui'
+## Form generated from reading UI file 'dlg_record_historymMgoah.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -23,7 +23,7 @@ class Ui_DlgRecordHistory(object):
     def setupUi(self, DlgRecordHistory):
         if not DlgRecordHistory.objectName():
             DlgRecordHistory.setObjectName(u"DlgRecordHistory")
-        DlgRecordHistory.resize(598, 434)
+        DlgRecordHistory.resize(598, 453)
         self.verticalLayout_2 = QVBoxLayout(DlgRecordHistory)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
@@ -52,8 +52,16 @@ class Ui_DlgRecordHistory(object):
 
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.pushButtonRecalc = QPushButton(DlgRecordHistory)
+        self.pushButtonRecalc.setObjectName(u"pushButtonRecalc")
+        self.pushButtonRecalc.setEnabled(False)
+        self.pushButtonRecalc.setFont(font)
+
+        self.horizontalLayout.addWidget(self.pushButtonRecalc)
+
         self.pushButtonDelete = QPushButton(DlgRecordHistory)
         self.pushButtonDelete.setObjectName(u"pushButtonDelete")
+        self.pushButtonDelete.setEnabled(False)
         self.pushButtonDelete.setFont(font)
 
         self.horizontalLayout.addWidget(self.pushButtonDelete)
@@ -74,12 +82,6 @@ class Ui_DlgRecordHistory(object):
 
         self.horizontalLayout.addWidget(self.pushButtonOpen)
 
-        self.pushButtonRecalc = QPushButton(DlgRecordHistory)
-        self.pushButtonRecalc.setObjectName(u"pushButtonRecalc")
-        self.pushButtonRecalc.setFont(font)
-
-        self.horizontalLayout.addWidget(self.pushButtonRecalc)
-
 
         self.verticalLayout.addLayout(self.horizontalLayout)
 
@@ -95,9 +97,9 @@ class Ui_DlgRecordHistory(object):
     def retranslateUi(self, DlgRecordHistory):
         DlgRecordHistory.setWindowTitle(QCoreApplication.translate("DlgRecordHistory", u"\u0418\u0441\u0442\u043e\u0440\u0438\u044f \u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.labelRecords.setText(QCoreApplication.translate("DlgRecordHistory", u"\u0417\u0430\u043f\u0438\u0441\u0438 (\u0432\u0441\u0435\u0433\u043e: 0)", None))
+        self.pushButtonRecalc.setText(QCoreApplication.translate("DlgRecordHistory", u"\u041f\u0435\u0440\u0435\u0441\u0447\u0438\u0442\u0430\u0442\u044c", None))
         self.pushButtonDelete.setText(QCoreApplication.translate("DlgRecordHistory", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
         self.pushButtonAdd.setText(QCoreApplication.translate("DlgRecordHistory", u"\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c", None))
         self.pushButtonOpen.setText(QCoreApplication.translate("DlgRecordHistory", u"\u041e\u0442\u043a\u0440\u044b\u0442\u044c", None))
-        self.pushButtonRecalc.setText(QCoreApplication.translate("DlgRecordHistory", u"\u041f\u0435\u0440\u0435\u0441\u0447\u0438\u0442\u0430\u0442\u044c", None))
     # retranslateUi
 

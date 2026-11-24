@@ -66,7 +66,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._pdf_report = PdfExporter()
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
-
         self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
 
         # ui
@@ -79,9 +78,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dlg_battery = DlgBatteryPlot(self)
 
         self._splitter_records = QSplitter(Qt.Orientation.Vertical)
-
         self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
-
         self._display.setMinimumHeight(150)
 
         self._splitter_graphs = QSplitter(Qt.Orientation.Vertical)
@@ -99,24 +96,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionRecords = QAction("Записи")
         self.menubar.addAction(self.actionRecords)
 
-        self.pushButtonDisplay.setCheckable(True)
-        self.pushButtonDisplay.setChecked(False)
-        self.pushButtonHistory.setCheckable(True)
-        self.pushButtonHistory.setChecked(False)
-
-        self.pushButtonDisplay.toggled.connect(self._display.setVisible)
-        self.pushButtonHistory.toggled.connect(self.on_history_clicked)
         self.actionExit.triggered.connect(self.close)
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
         self.actionRecords.triggered.connect(self._on_show_record_clicked)
 
-        self.pushButtonUploadSms.hide()
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
 
-        # self._watcher.signal_drive_connected.connect(self._on_drive_state_changed)
-        # self._watcher.signal_drive_disconnected.connect(self._on_drive_state_changed)
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(
@@ -126,47 +113,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             5000
         )
 
-    def on_upload_clicked(self):
+    def on_upload_clicked(self, path: Path):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
-        path_str, _ = QFileDialog.getOpenFileName(
-            self, "Выберите SMS файл", "",
-            "SMS файлы (*.sms);;Все файлы (*)",
-            options=QFileDialog.Option.DontResolveSymlinks
-        )
-        if not path_str:
-            return None
-
-        path_to_file = Path(path_str)
-        if path_to_file.suffix.lower() not in SMS_SUFFIXES:
-            QMessageBox.warning(self,"Неверный файл",f"Ожидается SMS, выбран: {path_to_file.name}",)
-            return None
-        self.statusbar.showMessage(f"Выбран файл: {path_to_file}")
-
-        path_to_bdf = self._converter.convert(path_to_sms=path_to_file)
+        self.statusbar.showMessage(f"Выбран файл: {path}")
+        path_to_bdf = self._converter.convert(path_to_sms=path)
         # patient, record_info, records = self._file_reader.load(path_to_bdf)
         return None
-
-    def on_history_clicked(self):
-        if self._frm_records is not None:
-            self.horizontalLayoutMain.removeWidget(self._frm_records)
-            self._frm_records.signal_record_selected.disconnect(self.on_record_selected)
-            self._frm_records.deleteLater()
-            self._frm_records = None
-            return
-
-        self._frm_records = FrmRecords(self._app_data)
-        self._frm_records.get_records()
-        self._frm_records.signal_record_selected.connect(self.on_record_selected)
-
-        self._splitter_records.addWidget(self._frm_records)
-        self._splitter_records.setSizes([100, 200])
-        # self.horizontalLayoutMain.insertWidget(2, self._frm_records)
 
     def _on_show_record_clicked(self):
         """ обработка нажатия на кнопку Записи """
         logger.debug("Обработка нажатия на меню Записи")
         dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
         dlg.signal_record_selected.connect(self.on_record_selected)
+        dlg.signal_record_add.connect(self.on_upload_clicked)
         dlg.show()
 
     def on_about_app_clicked(self):
@@ -187,6 +146,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_record_selected(self, record_dir: str):
         """ метод для обработки выбранной записи """
+        logger.debug(f"Выбран просмотр записи - {record_dir}")
+
         self.statusbar.showMessage(f"Выбрана запись: {record_dir}")
         if self._last_selected_bdf == record_dir:   # выбран тот же файл
             return
@@ -244,7 +205,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
         self._splitter_graphs.show()
 
-        self.pushButtonDisplay.setEnabled(True)
+        self._display.setVisible(True)
 
         self._dlg_waiting.close()
         self._set_state_enable()
