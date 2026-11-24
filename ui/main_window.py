@@ -86,6 +86,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
         self._display.setMinimumHeight(150)
 
+        self._dashboard.setVisible(False)
         self.verticalLayoutDashboard.addWidget(self._dashboard)
 
         # update menu
@@ -190,6 +191,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             respiratory=resp,
             activity=events.activity
         )
+        self._dashboard.setVisible(True)
         self._dock_display.setVisible(True)
 
         self._dlg_waiting.close()
