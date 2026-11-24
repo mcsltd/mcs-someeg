@@ -220,6 +220,23 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
-    def load_data(self):
+    def load_data(self, patient: Patient, record_info: RecordInfo):
         """ загрузка данных о записи из структур """
-        pass
+        text_patient = patient.name if patient.name is not None else "Неизвестно"
+        self.labelPatientValue.setText(text_patient)
+
+        text_age = f"{patient.age} лет;"
+        self.labelAgeValue.setText(text_age)
+
+        text_gender = patient.gender if patient.gender is not None else "Неизвестно"
+        if text_gender:
+            self.labelGenderValue.setText(text_gender)
+        else:
+            self.labelGenderValue.setText("Неизвестно")
+
+        start_date = f"{record_info.start_time.date()};"
+        self.labelStartDateValue.setText(start_date)
+
+        start_time = f"{record_info.duration};"
+        self.labelDurValue.setText(start_time)
+
