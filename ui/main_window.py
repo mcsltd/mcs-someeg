@@ -78,9 +78,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # ui
         self._frm_general_info = None
-        self._frm_records = None
-        self._frm_general = None
-        self._frm_patient = None
         self._frm_metrics = None
         self._dlg_waiting = DlgWaiting(self)
         self._dlg_battery = DlgBatteryPlot(self)
