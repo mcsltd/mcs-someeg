@@ -154,6 +154,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self._last_selected_bdf = record_dir
 
+        self._display.clear()
         self._dlg_waiting.show()
 
         path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
@@ -182,8 +183,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._clear_info_frames()
 
-        self._frm_general_info = FrmGeneralInfo(self)
-        self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
+        if self._frm_general_info is None:
+            self._frm_general_info = FrmGeneralInfo(self)
+            self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
+        else:
+            self._frm_general_info.load_data()
 
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)

@@ -127,6 +127,10 @@ class Display(pg.PlotWidget):
 
         self._apply_x_range()
 
+    def clear(self):
+        """ Очистка полотна графика. """
+        self._clear()
+
     def _clear(self):
         """ Очистка предыдущих кривых и подписей. """
         self.getPlotItem().clearPlots()

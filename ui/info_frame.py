@@ -98,7 +98,6 @@ class FrmGeneral(QFrame, Ui_FrmGeneralInfo_old):
         self.pushButtonReport.setVisible(has_data)
         self.pushButtonReport.setEnabled(has_data)
 
-
 class FrmPatient(QFrame, Ui_FrmPatient):
     """ Информационный блок вывода информации о пациенте """
     def __init__(self, patient: Patient, *args, **kwargs):
@@ -220,3 +219,7 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
+
+    def load_data(self):
+        """ загрузка данных о записи из структур """
+        pass
