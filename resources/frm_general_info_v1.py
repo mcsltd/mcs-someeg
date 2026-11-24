@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1VkRTSg.ui'
+## Form generated from reading UI file 'frm_general_info_v1RkHkYQ.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.2
 ##
@@ -28,31 +28,31 @@ class Ui_FrmGeneralInfo(object):
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.labelPatient = QLabel(FrmGeneralInfo)
-        self.labelPatient.setObjectName(u"labelPatient")
+        self.labelPatientValue = QLabel(FrmGeneralInfo)
+        self.labelPatientValue.setObjectName(u"labelPatientValue")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.labelPatient.sizePolicy().hasHeightForWidth())
-        self.labelPatient.setSizePolicy(sizePolicy)
+        sizePolicy.setHeightForWidth(self.labelPatientValue.sizePolicy().hasHeightForWidth())
+        self.labelPatientValue.setSizePolicy(sizePolicy)
         font = QFont()
         font.setPointSize(12)
         font.setBold(True)
-        self.labelPatient.setFont(font)
-        self.labelPatient.setStyleSheet(u"color: rgb(255, 255, 255)")
-        self.labelPatient.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelPatientValue.setFont(font)
+        self.labelPatientValue.setStyleSheet(u"color: rgb(255, 255, 255)")
+        self.labelPatientValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.labelPatient)
+        self.horizontalLayout.addWidget(self.labelPatientValue)
 
-        self.labelAge = QLabel(FrmGeneralInfo)
-        self.labelAge.setObjectName(u"labelAge")
-        sizePolicy.setHeightForWidth(self.labelAge.sizePolicy().hasHeightForWidth())
-        self.labelAge.setSizePolicy(sizePolicy)
-        self.labelAge.setFont(font)
-        self.labelAge.setStyleSheet(u"color: rgb(255, 255, 255)")
-        self.labelAge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelAgeValue = QLabel(FrmGeneralInfo)
+        self.labelAgeValue.setObjectName(u"labelAgeValue")
+        sizePolicy.setHeightForWidth(self.labelAgeValue.sizePolicy().hasHeightForWidth())
+        self.labelAgeValue.setSizePolicy(sizePolicy)
+        self.labelAgeValue.setFont(font)
+        self.labelAgeValue.setStyleSheet(u"color: rgb(255, 255, 255)")
+        self.labelAgeValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.labelAge)
+        self.horizontalLayout.addWidget(self.labelAgeValue)
 
         self.labelGender = QLabel(FrmGeneralInfo)
         self.labelGender.setObjectName(u"labelGender")
@@ -128,8 +128,8 @@ class Ui_FrmGeneralInfo(object):
 
     def retranslateUi(self, FrmGeneralInfo):
         FrmGeneralInfo.setWindowTitle(QCoreApplication.translate("FrmGeneralInfo", u"Frame", None))
-        self.labelPatient.setText(QCoreApplication.translate("FrmGeneralInfo", u"Andrey", None))
-        self.labelAge.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043b\u0435\u0442;", None))
+        self.labelPatientValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"Andrey", None))
+        self.labelAgeValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043b\u0435\u0442;", None))
         self.labelGender.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041f\u043e\u043b:", None))
         self.labelGenderValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041c;", None))
         self.labelStartDate.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0414\u0430\u0442\u0430:", None))
