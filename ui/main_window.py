@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter, QSystemTrayIcon
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
 from domain.hrv import heart_rate
@@ -41,6 +41,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._app_data = app_data
         self._last_selected_bdf = None
         self._last_dir: Path = Path.home()
+
+        self._label_record = QLabel(self.statusbar)
+        self.statusbar.addPermanentWidget(self._label_record)
 
         # системный трей для отображения сообщений
         self._tray = QSystemTrayIcon(self)
@@ -148,7 +151,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """ метод для обработки выбранной записи """
         logger.debug(f"Выбран просмотр записи - {record_dir}")
 
-        self.statusbar.showMessage(f"Выбрана запись: {record_dir}")
+        self._label_record.setText(record_dir)
         if self._last_selected_bdf == record_dir:   # выбран тот же файл
             return
         else:
@@ -185,9 +188,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         if self._frm_general_info is None:
             self._frm_general_info = FrmGeneralInfo(self)
+            self._frm_general_info.load_data(patient, record_info)
             self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
         else:
-            self._frm_general_info.load_data()
+            self._frm_general_info.load_data(patient, record_info)
 
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)
