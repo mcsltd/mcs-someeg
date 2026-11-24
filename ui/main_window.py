@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
+from PySide6.QtWidgets import QMainWindow, QFileDialog, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QDockWidget
 
 from config import AppData
 from domain.hrv import heart_rate
@@ -21,6 +21,7 @@ from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.dlg_record_history import DlgRecordHistory
+from ui.dock_display import DisplayDockWidget
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams, FrmGeneralInfo
 from ui.plot_widget import Display
 from ui.waiting_dialog import DlgWaiting
@@ -71,6 +72,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
         self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
 
+        self._dock_display = DisplayDockWidget(display=self._display, parent=self)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self._dock_display)
+        self._dock_display.setVisible(False)
+
         # ui
         self._frm_general_info = None
         self._frm_records = None
@@ -84,16 +89,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
         self._display.setMinimumHeight(150)
 
-        self._splitter_graphs = QSplitter(Qt.Orientation.Vertical)
-        self._splitter_graphs.addWidget(self._dashboard)
-        self._splitter_graphs.addWidget(self._display)
-        self.verticalLayoutDashboard.addWidget(self._splitter_graphs)
-        self._splitter_graphs.setChildrenCollapsible(False)
-        self._splitter_graphs.setStretchFactor(0, 2)
-        self._splitter_graphs.setStretchFactor(1, 1)
-        self._splitter_graphs.setSizes([500, 300])
-        self._splitter_graphs.hide()
-        self._display.hide()
+        self.verticalLayoutDashboard.addWidget(self._dashboard)
 
         # update menu
         self.actionRecords = QAction("Записи")
@@ -136,17 +132,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         dlg = DlgAboutApp(parent=self, version=__version__)
         dlg.show()
 
-    def _clear_info_frames(self):
-        """ удаление предыдущих информационных блоков """
-        for frame in (self._frm_general, self._frm_patient, self._frm_metrics):
-            if frame is not None:
-                self.horizontalLayoutInfo.removeWidget(frame)
-                frame.deleteLater()
-
-        self._frm_general = None
-        self._frm_patient = None
-        self._frm_metrics = None
-
     def on_record_selected(self, record_dir: str):
         """ метод для обработки выбранной записи """
         logger.debug(f"Выбран просмотр записи - {record_dir}")
@@ -168,7 +153,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         except Exception as err:
             self._dlg_waiting.close()
             QMessageBox.warning(self, "Ошибка загрузки", f"{err}")
-            self._clear_info_frames()
             return
 
         if events is not None:
@@ -183,8 +167,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # get respiratory rate
         resp = respiratory_rate(tr_sens_rec)
         pulse = heart_rate(ecg_m_rec)
-
-        self._clear_info_frames()
 
         if self._frm_general_info is None:
             self._frm_general_info = FrmGeneralInfo(self)
@@ -211,12 +193,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             respiratory=resp,
             activity=events.activity
         )
-        self._splitter_graphs.show()
-
-        self._display.setVisible(True)
+        self._dock_display.setVisible(True)
 
         self._dlg_waiting.close()
         self._set_state_enable()
+
 
     def _set_state_enable(self):
         """ перевод ui в режим активации (загружены метрики и отобржается дашбоард) """
