@@ -29,6 +29,12 @@ class SmsToBdfConverter(QObject):
 
     def convert(self, path_to_sms: Path):
         """ перенос и конвертация sms файла в bdf файл """
+        logger.debug(f"Выбран файл для конвертации: {path_to_sms} {type(path_to_sms)=}")
+
+        if not isinstance(path_to_sms, Path):
+            logger.debug(f"Неправильный тип данных для конвертации: {type(path_to_sms)=}")
+            path_to_sms = Path(path_to_sms)
+
         # создание директории хранения по названию sms файла
         path_to_save = self._app_data.path_to_records / path_to_sms.name.replace(".SMS", "")
 
