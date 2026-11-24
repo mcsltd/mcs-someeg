@@ -3,6 +3,7 @@ import os.path
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMainWindow, QFileDialog, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
@@ -19,6 +20,7 @@ from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
+from ui.dlg_record_history import DlgRecordHistory
 from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams, FrmGeneralInfo
 from ui.plot_widget import Display
 from ui.waiting_dialog import DlgWaiting
@@ -91,8 +93,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_graphs.setStretchFactor(1, 1)
         self._splitter_graphs.setSizes([500, 300])
         self._splitter_graphs.hide()
-
         self._display.hide()
+
+        # update menu
+        self.actionRecords = QAction("Записи")
+        self.menubar.addAction(self.actionRecords)
 
         self.pushButtonDisplay.setCheckable(True)
         self.pushButtonDisplay.setChecked(False)
@@ -105,6 +110,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
+        self.actionRecords.triggered.connect(self._on_show_record_clicked)
 
         self.pushButtonUploadSms.hide()
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
@@ -155,6 +161,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_records.addWidget(self._frm_records)
         self._splitter_records.setSizes([100, 200])
         # self.horizontalLayoutMain.insertWidget(2, self._frm_records)
+
+    def _on_show_record_clicked(self):
+        """ обработка нажатия на кнопку Записи """
+        logger.debug("Обработка нажатия на меню Записи")
+        dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
+        dlg.signal_record_selected.connect(self.on_record_selected)
+        dlg.show()
 
     def on_about_app_clicked(self):
         """ открытие диалогового окна 'О программе...'"""
