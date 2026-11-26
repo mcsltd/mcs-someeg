@@ -36,7 +36,11 @@ class SmsToBdfConverter(QObject):
             path_to_sms = Path(path_to_sms)
 
         # создание директории хранения по названию sms файла
-        path_to_save = self._app_data.path_to_records / path_to_sms.name.replace(".SMS", "")
+        path_to_save = self._app_data.path_to_records / path_to_sms.stem
+        copy_path = path_to_save / path_to_sms.name
+        if copy_path.exists():
+            logger.warning("Запись уже существует, пропуск: %s", path_to_sms.name)
+            return None
 
         try:
             os.makedirs(path_to_save, exist_ok=True)
@@ -44,12 +48,8 @@ class SmsToBdfConverter(QObject):
             logger.error(f"ошибка создания директории хранения: {err}")
 
         # скопировать sms файл в records
-        copy_path = path_to_save / path_to_sms.name
-
-        if not copy_path.exists():
-            path_to_sms = Path(shutil.copy2(path_to_sms, copy_path))
-        else:
-            path_to_sms = copy_path / path_to_sms.name
+        shutil.copy2(path_to_sms, copy_path)
+        path_to_sms = copy_path
 
         # преобразование sms в bdf
         process = subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)

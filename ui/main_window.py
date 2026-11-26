@@ -108,10 +108,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             5000
         )
 
-    def on_upload_clicked(self, path: Path):
+    def on_upload_clicked(self, pathes: list[Path]):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
-        self.statusbar.showMessage(f"Выбран файл: {path}")
-        path_to_bdf = self._converter.convert(path_to_sms=path)
+        self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
+        for p in pathes:
+            try:
+                path_to_bdf = self._converter.convert(path_to_sms=p)
+            except Exception as err:
+                logger.debug(f"{err=}")
         # patient, record_info, records = self._file_reader.load(path_to_bdf)
         return None
 

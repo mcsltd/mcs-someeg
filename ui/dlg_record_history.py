@@ -14,8 +14,9 @@ logger = logging.getLogger(__name__)
 
 class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
     """ Диалоговое окно с доступными для просмотра записями """
+
     signal_record_selected = Signal(str)
-    signal_record_add = Signal(str)
+    signal_record_add = Signal(object)
     signal_record_delete = Signal(object)
 
     def __init__(self, app_data: AppData, parent=None, *args, **kwargs):
@@ -139,20 +140,39 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
 
     def _add_record(self) -> None:
         """ добавление записей """
-        path_str, _ = QFileDialog.getOpenFileName(
+        patches_str, _ = QFileDialog.getOpenFileNames(
             self, "Выберите SMS файл", "",
             "SMS файлы (*.sms);;Все файлы (*)",
             options=QFileDialog.Option.DontResolveSymlinks
         )
-        if not path_str:
+        if not patches_str:
             return None
 
-        path_to_file = Path(path_str)
-        if path_to_file.suffix.lower() not in SMS_SUFFIXES:
-            QMessageBox.warning(self, "Неверный файл", f"Ожидается SMS, выбран: {path_to_file.name}", )
-            return None
+        logger.debug(f"{patches_str=}")
+        pathes: list[Path] = [Path(p) for p in patches_str]
+        # if path_to_file.suffix.lower() not in SMS_SUFFIXES:
+        #     QMessageBox.warning(self, "Неверный файл", f"Ожидается SMS, выбран: {path_to_file.name}", )
+        #     return None
 
-        self.signal_record_add.emit(path_str)
+        records_dir = self._app_data.path_to_records
+        new_pathes: list[Path] = []
+        duplicates: list[str] = []
+        seen: set[str] = set()
+        for path in pathes:
+            if path.stem in seen or (records_dir / path.stem).exists():
+                duplicates.append(path.name)
+                continue
+            seen.add(path.stem)
+            new_pathes.append(path)
+
+        if duplicates:
+            QMessageBox.information(
+                self,
+                "Запись уже существует",
+                "Пропущены файлы уже существующих записей:\n" + "\n".join(duplicates),
+            )
+        if new_pathes:
+            self.signal_record_add.emit(new_pathes)
         return None
 
 
