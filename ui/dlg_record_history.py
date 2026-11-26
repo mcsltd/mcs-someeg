@@ -1,8 +1,9 @@
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
+from PySide6.QtCore import Signal, Qt
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox, QMenu
 
 from config import AppData
 from domain.models import SMS_SUFFIXES
@@ -23,8 +24,40 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
         self.pushButtonOpen.clicked.connect(self._open_record)
         self.pushButtonAdd.clicked.connect(self._add_record)
 
+        self.listRecordWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.listRecordWidget.customContextMenuRequested.connect(self._on_context_menu_clicked)
         self.listRecordWidget.doubleClicked.connect(self._on_record_selected)
         self._get_records()
+
+
+    def _on_context_menu_clicked(self, pos):
+        """ открытие контекстного окна """
+        item = self.listRecordWidget.itemAt(pos)
+        if item is None:
+            return
+
+        menu = QMenu(self)
+        del_action = QAction("Удалить", self)
+        recalc_action = QAction("Пересчитать метрики", self)
+        export_action = QAction("Экспортировать в BDF", self)
+
+        menu.addAction(recalc_action)
+        menu.addAction(export_action)
+        menu.addSeparator()
+        menu.addAction(del_action)
+
+        recalc_action.setEnabled(False)
+
+        del_action.triggered.connect(self._on_action_triggered)
+        recalc_action.triggered.connect(self._on_action_triggered)
+        export_action.triggered.connect(self._on_action_triggered)
+
+        chosen_action = menu.exec(self.listRecordWidget.mapToGlobal(pos))
+
+
+    def _on_action_triggered(self, *args):
+        """ обработка выбора действия в контекстном меню """
+        print(f"{args=}")
 
     def _on_record_selected(self):
         """ обработка двойного нажатия на запись """
