@@ -13,6 +13,8 @@ class SignalPlotWidget(QWidget):
 
         self._plot = pg.PlotWidget()
         self._plot.setBackground("w")
+        self._plot.hideButtons()
+        self._plot.setMenuEnabled(False)
 
         self._plot.getAxis("left").setVisible(False)
         self._plot.getAxis("bottom").setVisible(False)
