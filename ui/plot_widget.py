@@ -45,20 +45,22 @@ class ScrollViewBox(pg.ViewBox):
 
 
 class Display(pg.PlotWidget):
-    """ Дисплей для отображения нативного сигнала """
+    """ Дисплей для отображения нативных сигналов """
 
     def __init__(self, *args, **kwargs):
         scroll_view_box = ScrollViewBox()
         kwargs['axisItems'] = {'bottom': HMSAxisItem(orientation="bottom")}
         super().__init__(viewBox=scroll_view_box, *args, **kwargs)
 
+        self.hideButtons()
+        self.setMenuEnabled(False)
+        self.showGrid(x=True, y=False)
         self.setBackground((64, 64, 64))
 
         self._traces = []
         self._window_sec: float | int = 10
+        self._duration_sec: float | None = None
         self._current_time: float | int = 10
-
-        self.showGrid(x=True, y=False)
 
         pen = pg.mkPen("w")
         font = QFont("Arial", 9)
@@ -90,8 +92,15 @@ class Display(pg.PlotWidget):
 
     def _apply_x_range(self):
         """ Установка видимого окна по оси X вокруг текущего времени. """
+
         x_min = self._current_time - self._window_sec / 2
         x_max = self._current_time + self._window_sec / 2
+
+        if x_min < 0:
+            x_min, x_max = 0, self._window_sec
+        elif x_max == self._duration_sec:
+            x_min, x_max = self._duration_sec - self._window_sec, self._duration_sec
+
         logger.debug(f"{x_min=} {x_max=}")
         self.setXRange(x_min, x_max, padding=0)
 
@@ -103,6 +112,11 @@ class Display(pg.PlotWidget):
             return
 
         row_count = len(records)
+        if row_count > 0:
+            rec = records[0]
+            self._duration_sec = rec.fs * rec.signal.size
+            logger.debug(f"Длительность сигнала: {self._duration_sec} с.")
+
         for idx_row, rec in enumerate(records):
             y = self._normalize_signal(rec.signal) + idx_row * ROW_HEIGHT
             x = np.arange(rec.signal.size) / rec.fs
