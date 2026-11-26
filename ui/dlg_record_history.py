@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox, QMenu
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox, QMenu, QListWidgetItem
 
 from config import AppData
 from domain.models import SMS_SUFFIXES
@@ -15,6 +15,7 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
     """ Диалоговое окно с доступными для просмотра записями """
     signal_record_selected = Signal(str)
     signal_record_add = Signal(str)
+    signal_record_delete = Signal(object)
 
     def __init__(self, app_data: AppData, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
@@ -28,7 +29,6 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
         self.listRecordWidget.customContextMenuRequested.connect(self._on_context_menu_clicked)
         self.listRecordWidget.doubleClicked.connect(self._on_record_selected)
         self._get_records()
-
 
     def _on_context_menu_clicked(self, pos):
         """ открытие контекстного окна """
@@ -48,20 +48,36 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
 
         recalc_action.setEnabled(False)
 
-        del_action.triggered.connect(self._on_action_triggered)
-        recalc_action.triggered.connect(self._on_action_triggered)
-        export_action.triggered.connect(self._on_action_triggered)
-
         chosen_action = menu.exec(self.listRecordWidget.mapToGlobal(pos))
+        if chosen_action == del_action:
+            self._on_delete_clicked(item)
+        if del_action == recalc_action:
+            pass
+        if export_action == export_action:
+            pass
 
-
-    def _on_action_triggered(self, *args):
-        """ обработка выбора действия в контекстном меню """
-        print(f"{args=}")
+    def _on_delete_clicked(self, item):
+        """ обработка удаления записи """
+        path_to_dir: Path = item.data(Qt.ItemDataRole.UserRole)
+        answer = QMessageBox.question(
+            self,
+            "Удаление записи",
+            f"Удалить запись {item.text()}?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.signal_record_delete.emit(path_to_dir)
+        self._get_records()
 
     def _on_record_selected(self):
         """ обработка двойного нажатия на запись """
         record = self.listRecordWidget.currentItem()
+        if record is None:
+            logger.debug(f"Записи отсутствуют...")
+            return
+
         logger.debug(f"Выбрана запись: {record.text()}")
         self.signal_record_selected.emit(record.text())
 
@@ -87,13 +103,6 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
         self.signal_record_add.emit(path_str)
         return None
 
-    def _delete_record(self):
-        """ удаление записей """
-        ...
-
-    def _recalculate_metrics(self):
-        """ пересчёт метрик сохраненных в json """
-        ...
 
     def _get_records(self):
         """ получение списка всех записей """
@@ -104,7 +113,9 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
         )
         self._set_count_label(len(records_dir))
         for path in records_dir:
-            self.listRecordWidget.addItem(path.name)
+            item = QListWidgetItem(path.name)
+            item.setData(Qt.ItemDataRole.UserRole, path)
+            self.listRecordWidget.addItem(item)
 
     def _set_count_label(self, count: int):
         text = f"Записей (всего: {count})"

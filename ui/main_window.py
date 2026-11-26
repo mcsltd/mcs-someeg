@@ -4,17 +4,17 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QFileDialog, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QDockWidget
+from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QDockWidget
 
 from config import AppData
 from domain.hrv import heart_rate
-from domain.models import SMS_SUFFIXES
 from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReader
 from infrastructure.pdf_report import PdfExporter
 from infrastructure.converter.sms_converter import SmsToBdfConverter
 from resources.main_window import Ui_MainWindow
 from services.flash_importer import FlashImporter
+from services.record_service import RecordService
 from services.sleep_classifier import SleepClassifier
 from services.usb_watcher import UsbWatcher
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
@@ -22,10 +22,9 @@ from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.dlg_record_history import DlgRecordHistory
 from ui.dock_display import DisplayDockWidget
-from ui.info_frame import FrmPatient, FrmGeneral, FrmSleepParams, FrmGeneralInfo
+from ui.info_frame import FrmSleepParams, FrmGeneralInfo
 from ui.plot_widget import Display
 from ui.waiting_dialog import DlgWaiting
-from ui.widget_records import FrmRecords
 from utils.export import load_cache
 
 logger = logging.getLogger(__name__)
@@ -52,6 +51,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._tray.show()
 
         # конвейеры для обнаружения, копирования и обработки sms файлов
+        self._record_service = RecordService(self._app_data)
         self._watcher = UsbWatcher()
         self._importer = FlashImporter(self._app_data)
         self._converter = SmsToBdfConverter(self._app_data)  # конвертация из нативного SMS файла в BDF
@@ -63,8 +63,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._importer.signal_file_imported.connect(self._converter.convert)
         self._converter.signal_sms_converted.connect(self._file_reader.load)
         self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
-
-        self._watcher.start()
 
         # конвейер для отображения сигналов и метрик
         self._pdf_report = PdfExporter()
@@ -123,6 +121,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
         dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_add.connect(self.on_upload_clicked)
+        dlg.signal_record_delete.connect(self._record_service.delete_record)
         dlg.show()
 
     def on_about_app_clicked(self):

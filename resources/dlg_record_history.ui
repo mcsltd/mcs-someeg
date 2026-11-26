@@ -51,7 +51,7 @@
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout">
        <item>
-        <widget class="QPushButton" name="pushButtonRecalc">
+        <widget class="QPushButton" name="pushButtonImport">
          <property name="enabled">
           <bool>false</bool>
          </property>
@@ -61,22 +61,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Пересчитать</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="pushButtonDelete">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
-         <property name="text">
-          <string>Удалить</string>
+          <string>Импорт с SD-карты</string>
          </property>
         </widget>
        </item>
