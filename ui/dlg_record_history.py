@@ -1,4 +1,5 @@
 import logging
+import shutil
 from pathlib import Path
 
 from PySide6.QtCore import Signal, Qt
@@ -51,10 +52,10 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
         chosen_action = menu.exec(self.listRecordWidget.mapToGlobal(pos))
         if chosen_action == del_action:
             self._on_delete_clicked(item)
-        if del_action == recalc_action:
+        elif chosen_action == recalc_action:
             pass
-        if export_action == export_action:
-            pass
+        elif chosen_action == export_action:
+            self._on_export_clicked(item)
 
     def _on_delete_clicked(self, item):
         """ обработка удаления записи """
@@ -80,6 +81,57 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
 
         logger.debug(f"Выбрана запись: {record.text()}")
         self.signal_record_selected.emit(record.text())
+
+    def _on_export_clicked(self, item):
+        """ экспорт записи в папку по выбору """
+        path_to_record = item.data(Qt.ItemDataRole.UserRole)
+        if path_to_record is None:
+            return
+        path_to_record = Path(path_to_record)
+        if not path_to_record.is_dir():
+            logger.warning("Каталог записи не найден: %s", path_to_record)
+            return
+
+        bdf_files = sorted(
+            path for path in path_to_record.iterdir()
+            if path.is_file() and path.suffix.lower() == ".bdf"
+        )
+        if not bdf_files:
+            QMessageBox.information(self, "Экспорт", "В записи нет BDF-файлов")
+            return
+
+        path_to_export = QFileDialog.getExistingDirectory(
+            self, "Выберите папку для экспорта", str(Path.home())
+        )
+        if not path_to_export:
+            return
+
+        copied = 0
+        for bdf_file in bdf_files:
+            target = Path(path_to_export) / bdf_file.name
+            if target.exists():
+                answer = QMessageBox.question(
+                    self,
+                    "Файл уже существует",
+                    f"Перезаписать {bdf_file.name}?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No,
+                )
+                if answer != QMessageBox.StandardButton.Yes:
+                    continue
+            try:
+                shutil.copy2(bdf_file, target)
+            except OSError as err:
+                logger.warning("Не удалось скопировать %s: %s", bdf_file, err)
+                QMessageBox.warning(
+                    self, "Ошибка экспорта",
+                    f"Не удалось скопировать {bdf_file.name}:\n{err}",
+                )
+                continue
+            copied += 1
+
+        logger.debug("Экспортировано файлов: %s в %s", copied, path_to_export)
+        QMessageBox.information(self, "Готово", f"Скопировано файлов: {copied}")
 
     def _open_record(self):
         """ открыть выбранную запись """
