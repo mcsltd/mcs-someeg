@@ -70,9 +70,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
         self._dock_display = DisplayDockWidget(display=self._display, parent=self)
-        self.addDockWidget(Qt.BottomDockWidgetArea, self._dock_display)
         self._dock_display.setVisible(False)
         self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self._dock_display)
 
         # ui
         self._frm_general_info = None

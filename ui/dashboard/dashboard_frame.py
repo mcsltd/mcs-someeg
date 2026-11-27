@@ -66,8 +66,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._setup_pulse(pulse)
         else:
             self.labelPulse.hide()
-            self.labelPMax.hide()
-            self.labelPMin.hide()
+            # self.labelPMax.hide()
+            # self.labelPMin.hide()
             if self._hr_plot is not None:
                 self._hr_plot.clear()
                 self._hr_plot.hide()
@@ -76,8 +76,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._setup_respiratory(respiratory)
         else:
             self.labelResp.hide()
-            self.labelRmin.hide()
-            self.labelRmax.hide()
+            # self.labelRmin.hide()
+            # self.labelRmax.hide()
             if self._resp_plot is not None:
                 self._resp_plot.clear()
                 self._resp_plot.hide()
@@ -109,11 +109,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         """ настройка виджет отображения дыхания """
         rr_max = int(np.max(respiratory))
         rr_min = int(np.min(respiratory))
-        self.labelRmax.setText(str(rr_max))
-        self.labelRmin.setText(str(rr_min))
+        # self.labelRmax.setText(str(rr_max))
+        # self.labelRmin.setText(str(rr_min))
         self.labelResp.show()
-        self.labelRmax.show()
-        self.labelRmin.show()
+        # self.labelRmax.show()
+        # self.labelRmin.show()
         row, column = 3, 1
         if self._resp_plot is None:
             self._resp_plot = SignalPlotWidget()
@@ -125,11 +125,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         """ настройка виджет отображения чсс """
         hr_max = int(np.max(pulse))
         hr_min = int(np.min(pulse))
-        self.labelPMin.setText(str(hr_min))
-        self.labelPMax.setText(str(hr_max))
+        # self.labelPMin.setText(str(hr_min))
+        # self.labelPMax.setText(str(hr_max))
         self.labelPulse.show()
-        self.labelPMin.show()
-        self.labelPMax.show()
+        # self.labelPMin.show()
+        # self.labelPMax.show()
         row, column = 4,1
         if self._hr_plot is None:
             self._hr_plot = SignalPlotWidget()
