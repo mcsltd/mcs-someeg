@@ -64,15 +64,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._converter.signal_sms_converted.connect(self._file_reader.load)
         self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
 
-        # конвейер для отображения сигналов и метрик
         self._pdf_report = PdfExporter()
+
+        # metrics, signal
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
-        self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
-
         self._dock_display = DisplayDockWidget(display=self._display, parent=self)
         self.addDockWidget(Qt.BottomDockWidgetArea, self._dock_display)
         self._dock_display.setVisible(False)
+        self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
 
         # ui
         self._frm_general_info = None
@@ -87,16 +87,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._dashboard.setVisible(False)
         self.verticalLayoutDashboard.addWidget(self._dashboard)
 
-        # update menu
+        # menu
         self.actionRecords = QAction("Записи")
-        self.menubar.addAction(self.actionRecords)
+        self.actionAbout = QAction("О программе")
 
+        self.menubar.addAction(self.actionRecords)
+        self.menubar.addAction(self.actionAbout)
         self.actionExit.triggered.connect(self.close)
-        self.actionAboutApp.triggered.connect(self.on_about_app_clicked)
+        self.actionAbout.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
         self.actionRecords.triggered.connect(self._on_show_record_clicked)
-
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
 
 
@@ -123,9 +124,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """ обработка нажатия на кнопку Записи """
         logger.debug("Обработка нажатия на меню Записи")
         dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
+
         dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_add.connect(self.on_upload_clicked)
         dlg.signal_record_delete.connect(self._record_service.delete_record)
+
         dlg.show()
 
     def on_about_app_clicked(self):
@@ -202,7 +205,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
     def _set_state_enable(self):
-        """ перевод ui в режим активации (загружены метрики и отобржается дашбоард) """
+        """ перевод ui в режим активации (загружены метрики и отображается дашбоард) """
         self.actionBattery.setEnabled(True)
         self.actionPdfReport.setEnabled(True)
 

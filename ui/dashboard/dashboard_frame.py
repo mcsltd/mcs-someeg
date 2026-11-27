@@ -26,6 +26,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
+        self._start_time: datetime.datetime | None = None
+
         self._overlay = LineOverlay(slider=self.horizontalSlider, parent=self)
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -87,6 +89,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             if self._activity_plot is not None:
                 self._activity_plot.clear()
                 self._activity_plot.hide()
+
+        self._start_time = record_info.start_time
 
         self._setup_timescale(sleep_data=sleepdata, start_time=record_info.start_time)
         self._setup_slider(record_info)
@@ -154,9 +158,14 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
         self._timescale_widget.load(sleep_data=sleep_data, start_time=start_time)
 
-    def on_current_time_changed(self, value):
+    def on_current_time_changed(self, value: int):
         """ отображение текущего времени """
-        crnt_time = to_hhmmss(value)
+        if self._start_time is None:
+            self.labelCurrentTime.setText(to_hhmmss(value))
+            return
+        crnt_time = (
+            self._start_time + datetime.timedelta(seconds=value)
+        ).strftime('%H:%M:%S')
         self.labelCurrentTime.setText(crnt_time)
 
     def set_current_time(self, _, view_range):
