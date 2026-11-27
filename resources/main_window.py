@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowGXAaOg.ui'
+## Form generated from reading UI file 'main_windowRLYTdn.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -17,15 +17,15 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QMainWindow,
-    QMenu, QMenuBar, QScrollArea, QSizePolicy,
-    QStatusBar, QVBoxLayout, QWidget)
+    QMenu, QMenuBar, QSizePolicy, QStatusBar,
+    QVBoxLayout, QWidget)
 import resources.resources_rc
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(791, 558)
+        MainWindow.resize(791, 557)
         icon = QIcon()
         icon.addFile(u":/images/icon.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         MainWindow.setWindowIcon(icon)
@@ -67,22 +67,10 @@ class Ui_MainWindow(object):
 
         self.verticalLayoutMain.addLayout(self.horizontalLayoutInfo)
 
-        self.scrollAreaDashboard = QScrollArea(self.centralwidget)
-        self.scrollAreaDashboard.setObjectName(u"scrollAreaDashboard")
-        self.scrollAreaDashboard.setWidgetResizable(True)
-        self.scrollAreaComp = QWidget()
-        self.scrollAreaComp.setObjectName(u"scrollAreaComp")
-        self.scrollAreaComp.setGeometry(QRect(0, 0, 765, 473))
-        self.verticalLayout_2 = QVBoxLayout(self.scrollAreaComp)
-        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayoutDashboard = QVBoxLayout()
         self.verticalLayoutDashboard.setObjectName(u"verticalLayoutDashboard")
 
-        self.verticalLayout_2.addLayout(self.verticalLayoutDashboard)
-
-        self.scrollAreaDashboard.setWidget(self.scrollAreaComp)
-
-        self.verticalLayoutMain.addWidget(self.scrollAreaDashboard)
+        self.verticalLayoutMain.addLayout(self.verticalLayoutDashboard)
 
 
         self.horizontalLayoutMain.addLayout(self.verticalLayoutMain)

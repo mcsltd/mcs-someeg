@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>791</width>
-    <height>558</height>
+    <height>557</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -33,26 +33,7 @@
          <layout class="QHBoxLayout" name="horizontalLayoutInfo"/>
         </item>
         <item>
-         <widget class="QScrollArea" name="scrollAreaDashboard">
-          <property name="widgetResizable">
-           <bool>true</bool>
-          </property>
-          <widget class="QWidget" name="scrollAreaComp">
-           <property name="geometry">
-            <rect>
-             <x>0</x>
-             <y>0</y>
-             <width>765</width>
-             <height>473</height>
-            </rect>
-           </property>
-           <layout class="QVBoxLayout" name="verticalLayout_2">
-            <item>
-             <layout class="QVBoxLayout" name="verticalLayoutDashboard"/>
-            </item>
-           </layout>
-          </widget>
-         </widget>
+         <layout class="QVBoxLayout" name="verticalLayoutDashboard"/>
         </item>
        </layout>
       </item>
