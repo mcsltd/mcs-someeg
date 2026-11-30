@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QWidget, QSlider, QStyle, QStyleOptionSlider
 
 
 class LineOverlay(QWidget):
-    """ Оверлей поверх дашбоард метрик сна для визуальной навигации """
+    """ Оверлей поверх панели метрик сна для визуальной навигации """
 
     def __init__(self, slider: QSlider, parent: QWidget | None = None):
         super().__init__(parent)

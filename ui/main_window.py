@@ -4,14 +4,14 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QDockWidget
+from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
 from domain.hrv import heart_rate
 from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReader
-from infrastructure.pdf_report import PdfExporter
 from infrastructure.converter.sms_converter import SmsToBdfConverter
+from infrastructure.pdf_report import PdfExporter
 from resources.main_window import Ui_MainWindow
 from services.flash_importer import FlashImporter
 from services.record_service import RecordService
@@ -100,6 +100,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionRecords.triggered.connect(self._on_show_record_clicked)
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
 
+        self.actionRecords.trigger()
+
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(
@@ -164,7 +166,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._dlg_battery.load(battery)
             self.actionShowBatteryPlot.setEnabled(True)
 
-        self._display.load(records=records)
+        # Общая длительность записи для графика, слайдера и временной шкалы.
+        self._display.load(
+            start_time=record_info.start_time,
+            records=records,
+            duration_s=(
+                record_info.duration.total_seconds()
+                if record_info.duration is not None else None
+            ),
+        )
 
         tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
         ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
@@ -202,7 +212,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._dlg_waiting.close()
         self._set_state_enable()
-
 
     def _set_state_enable(self):
         """ перевод ui в режим активации (загружены метрики и отображается дашбоард) """

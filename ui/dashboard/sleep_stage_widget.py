@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Dict, List, Tuple, Optional
 
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette, QBrush
 from PySide6.QtWidgets import QWidget, QSizePolicy
+
+from utils.sleep_metrics import format_clock_time
 
 # Порядок стадий сна снизу вверх: 'N3', 'N2', 'N1', 'REM', 'WAKE'
 SLEEP_STAGES = ['N3', 'N2', 'N1', 'REM', 'WAKE']
@@ -74,7 +76,8 @@ class SleepStageWidget(QWidget):
 
     def load(self,
              sleep_data: Dict[str, List[Tuple[float, float]]],
-             start_time: Optional[datetime] = None) -> None:
+             start_time: Optional[datetime] = None,
+             duration_s: Optional[float] = None) -> None:
         """
         Загружает новые данные и перерисовывает виджет.
 
@@ -86,16 +89,23 @@ class SleepStageWidget(QWidget):
         if start_time is not None:
             self.start_time = start_time
 
-        self._rebuild()
+        self._rebuild(duration_s)
         self.update()  # запускает paintEvent
 
+    def _rebuild(self, duration_s: Optional[float] = None) -> None:
+        """Пересобирает сегменты стадий и длительность оси X.
 
-    def _rebuild(self) -> None:
-        """ Пересобирает плоский список сегментов и общую длительность."""
+        Переданная длительность записи имеет приоритет над последним интервалом
+        гипнограммы, чтобы все виджеты использовали одну шкалу времени.
+        """
         self._segments = self._collect_segments()
-        self._total_seconds = max(
-            (end for _, end, _ in self._segments), default=0.0
-        )
+        if duration_s is not None and duration_s > 0:
+            self._total_seconds = float(duration_s)
+        else:
+            self._total_seconds = max(
+                (end for _, end, _ in self._segments), default=0.0
+            )
+
 
     def _collect_segments(self) -> List[Tuple[float, float, str]]:
         segments = []
@@ -109,8 +119,8 @@ class SleepStageWidget(QWidget):
 
     @staticmethod
     def _format_time(seconds_from_start: float, start_time: datetime) -> str:
-        dt = start_time + timedelta(seconds=seconds_from_start)
-        return dt.strftime('%H:%M')
+        """Форматирует подпись времени через общий формат `H:M:S`."""
+        return format_clock_time(start_time, seconds_from_start)
 
     def paintEvent(self, event):
         """ отрисовка стадий сна """

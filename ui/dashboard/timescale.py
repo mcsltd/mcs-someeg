@@ -6,6 +6,7 @@ from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette
 from PySide6.QtWidgets import QWidget, QSizePolicy
 
 from ui.dashboard.sleep_stage_widget import SLEEP_STAGES
+from utils.sleep_metrics import format_clock_time
 
 TIME_LABEL_COLOR = QColor(0, 0, 0)
 GRID_COLOR = QColor(225, 225, 225)
@@ -34,17 +35,30 @@ class TimeScaleWidget(QWidget):
 
     def load(self,
              sleep_data: Dict[str, List[Tuple[float, float]]],
-             start_time: Optional[datetime.datetime] = None) -> None:
-        """ загрузка данных и времени, перерисовка шкалы """
+             start_time: Optional[datetime.datetime] = None,
+             duration_s: Optional[float] = None) -> None:
+        """Загружает гипнограмму и перерисовывает временную шкалу.
+
+        :param duration_s: длительность записи из `RecordInfo`; используется
+            как общая ось вместе с `Display` и слайдером.
+        """
         self.sleep_data = sleep_data or {}
         if start_time is not None:
             self.start_time = start_time
 
-        self._rebuild()
+        self._rebuild(duration_s)
         self.update()
 
-    def _rebuild(self) -> None:
-        """ пересчёт общей длительности по тем же стадиям, что и гипнограмма """
+    def _rebuild(self, duration_s: Optional[float] = None) -> None:
+        """Пересчитывает длительность шкалы.
+
+        Если передана длительность записи, она имеет приоритет над длительностью
+        гипнограммы; иначе шкала строится по последнему интервалу стадий.
+        """
+        if duration_s is not None and duration_s > 0:
+            self._total_seconds = float(duration_s)
+            return
+
         self._total_seconds = max(
             (end for stage, intervals in self.sleep_data.items()
              if stage in SLEEP_STAGES for _, end in intervals),
@@ -53,8 +67,8 @@ class TimeScaleWidget(QWidget):
 
     @staticmethod
     def _format_time(seconds_from_start: float, start_time: datetime.datetime) -> str:
-        dt = start_time + datetime.timedelta(seconds=seconds_from_start)
-        return dt.strftime('%H:%M')
+        """Форматирует подпись шкалы через общий формат времени дашборда."""
+        return format_clock_time(start_time, seconds_from_start)
 
     def paintEvent(self, event, /):
         """ Отрисовка временной шкалы """

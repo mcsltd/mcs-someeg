@@ -1,3 +1,22 @@
+import datetime
+
+# Единый формат подписей времени для графика сигнала и дашборда.
+CLOCK_TIME_FORMAT = "%H:%M:%S"
+
+
+def format_clock_time(
+        start_time: datetime.datetime,
+        seconds_from_start: float,
+        fmt: str = CLOCK_TIME_FORMAT,
+) -> str:
+    """Возвращает время `start_time + seconds_from_start` в формате `fmt`.
+
+    Используется всеми виджетами, чтобы подписи оси сигнала,
+    временной шкалы и текущего времени совпадали, включая переход через полночь.
+    """
+    return (start_time + datetime.timedelta(seconds=seconds_from_start)).strftime(fmt)
+
+
 def get_total_sleep_time(stages: dict[str, list[tuple[float, float]]]) -> float:
     """ расчёт полного времени сна"""
     exclude_stages = ["WAKE", "ART", "UNS"]

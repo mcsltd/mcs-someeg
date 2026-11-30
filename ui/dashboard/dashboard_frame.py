@@ -12,6 +12,7 @@ from ui.dashboard.timescale import TimeScaleWidget
 from ui.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
 from utils.activity_metrics import get_activity_counts
+from utils.sleep_metrics import format_clock_time
 
 def to_hhmmss(value: int) -> str:
     hh = value // 3600
@@ -23,15 +24,18 @@ def to_hhmmss(value: int) -> str:
 class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     """ Панель метрик сна """
     def __init__(self, signal_display: Display, *args, **kwargs):
+        """Создаёт дашборд и связывает слайдер с графиком сигнала."""
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
+        self._signal_display = signal_display  # график, который двигает слайдер
         self._start_time: datetime.datetime | None = None
+        self._syncing_view = False  # защита от петли setValue -> sigRangeChanged
 
         self._overlay = LineOverlay(slider=self.horizontalSlider, parent=self)
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.horizontalSlider.valueChanged.connect(signal_display.on_current_time_changed)
+        self.horizontalSlider.valueChanged.connect(self._signal_display.on_current_time_changed)
         self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
 
         self._activity_plot = None
@@ -56,11 +60,19 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     ):
         """ выгрузка данных в дашборд """
         row, column = 1, 1
+        duration_s = (
+            record_info.duration.total_seconds()
+            if record_info.duration is not None else None
+        )
 
         if self._sleep_plot is None:
             self._sleep_plot = SleepStageWidget()
             self.gridLayoutGraph.addWidget(self._sleep_plot, row, column)
-        self._sleep_plot.load(sleep_data=sleepdata)
+        self._sleep_plot.load(
+            sleep_data=sleepdata,
+            start_time=record_info.start_time,
+            duration_s=duration_s,
+        )
 
         if pulse is not None:
             self._setup_pulse(pulse)
@@ -79,7 +91,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 self._resp_plot.hide()
 
         if activity is not None:
-            self._setup_activity(activity, record_info.duration.total_seconds())
+            self._setup_activity(activity, duration_s or 0.0)
         else:
             self.labelActivity.hide()
             if self._activity_plot is not None:
@@ -88,18 +100,26 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
         self._start_time = record_info.start_time
 
-        self._setup_timescale(sleep_data=sleepdata, start_time=record_info.start_time)
+        self._setup_timescale(
+            sleep_data=sleepdata,
+            start_time=record_info.start_time,
+            duration_s=duration_s,
+        )
         self._setup_slider(record_info)
         self._overlay.raise_()
 
     def _setup_slider(self, info: RecordInfo):
-        """ настройка слайдера для просмотра времени """
-        st = info.start_time.timestamp()
-        ft = info.end_time.timestamp()
+        """Настраивает слайдер в секундах от начала записи.
 
-        self.horizontalSlider.setRange(0, ft - st)
+        Диапазон берётся из `RecordInfo.duration`, а не из календарных
+        timestamp'ов, чтобы он совпадал с осью графика и временной шкалой.
+        """
+        duration_s = info.duration.total_seconds() if info.duration is not None else 0.0
+        maximum = max(0, int(round(duration_s)))
+
+        self.horizontalSlider.setRange(0, maximum)
         self.horizontalSlider.setSingleStep(10)
-        self.horizontalSlider.setValue(10)
+        self.horizontalSlider.setValue(min(10, maximum))
 
     def _setup_respiratory(self, respiratory: np.ndarray):
         """ настройка виджет отображения дыхания """
@@ -133,29 +153,64 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._activity_plot.show()
         self._activity_plot.set_data(cnt_activity, color="green")
 
-    def _setup_timescale(self, sleep_data: dict, start_time: datetime.datetime):
-        """ установка временной шкалы в самый низ дашборда """
+    def _setup_timescale(
+            self,
+            sleep_data: dict,
+            start_time: datetime.datetime | None,
+            duration_s: float | None,
+    ):
+        """Устанавливает общую временную шкалу в нижней части дашборда.
+
+        :param duration_s: та же длительность, что у графика и слайдера,
+            чтобы подписи шкалы совпадали с осью `Display`.
+        """
         row, column = 6,1
 
         if self._timescale_widget is None:
             self._timescale_widget = TimeScaleWidget(parent=self)
             self.gridLayoutGraph.addWidget(self._timescale_widget, row, column)
-        self._timescale_widget.load(sleep_data=sleep_data, start_time=start_time)
+        self._timescale_widget.load(
+            sleep_data=sleep_data,
+            start_time=start_time,
+            duration_s=duration_s,
+        )
 
     def on_current_time_changed(self, value: int):
-        """ отображение текущего времени """
+        """Показывает время `start_time + value` в формате `H:M:S`.
+
+        Если время начала неизвестно, отображается смещение от начала записи.
+        """
         if self._start_time is None:
             self.labelCurrentTime.setText(to_hhmmss(value))
             return
-        crnt_time = (
-            self._start_time + datetime.timedelta(seconds=value)
-        ).strftime('%H:%M:%S')
-        self.labelCurrentTime.setText(crnt_time)
+        self.labelCurrentTime.setText(format_clock_time(self._start_time, value))
 
     def set_current_time(self, _, view_range):
+        """Синхронизирует слайдер с центром видимого диапазона графика.
+
+        Координаты X графика абсолютные (секунды от полуночи), поэтому перед
+        записью в слайдер вычитается `time_offset`. Флаг `_syncing_view`
+        предотвращает повторный вызов этого слота из-за `sigRangeChanged`,
+        который возникнет при ответе графика на `setValue`.
+        """
+        if self._syncing_view:
+            return
+
         x_range = view_range[0]
-        current_time = np.average(x_range)
-        self.horizontalSlider.setValue(current_time)
+        current_time = round(
+            np.average(x_range) - self._signal_display.time_offset
+        )
+        value = int(np.clip(
+            current_time,
+            self.horizontalSlider.minimum(),
+            self.horizontalSlider.maximum(),
+        ))
+
+        self._syncing_view = True
+        try:
+            self.horizontalSlider.setValue(value)
+        finally:
+            self._syncing_view = False
 
     def _measure_slider_insets(self):
         """ отступы центра ручки от краёв виджета слайдера """
