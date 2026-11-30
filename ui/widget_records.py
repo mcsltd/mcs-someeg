@@ -2,7 +2,6 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
 from config import AppData
-from domain.models import EDF_SUFFIXES
 from resources.frm_list_records import Ui_FrmListRecords
 
 

@@ -21,9 +21,8 @@ from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.dlg_record_history import DlgRecordHistory
-from ui.dock_display import DisplayDockWidget
 from ui.info_frame import FrmSleepParams, FrmGeneralInfo
-from ui.plot_widget import Display
+from ui.native_signal import DisplayDockWidget, Display
 from ui.waiting_dialog import DlgWaiting
 from utils.export import load_cache
 
@@ -89,19 +88,29 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # menu
         self.actionRecords = QAction("Записи")
+        self.actionSignal = QAction("Сигнал")
         self.actionAbout = QAction("О программе")
 
         self.menubar.addAction(self.actionRecords)
+        self.menubar.addAction(self.actionSignal)
         self.menubar.addAction(self.actionAbout)
+        self.actionSignal.setVisible(False)
+
         self.actionExit.triggered.connect(self.close)
         self.actionAbout.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
         self.actionRecords.triggered.connect(self._on_show_record_clicked)
         self.actionImportHandle.triggered.connect(self.on_upload_clicked)
+        self.actionSignal.triggered.connect(self._dock_display.set_visible)
+        self._dock_display.visibilityChanged.connect(self._switch_state_signal_action)
 
         self.actionRecords.trigger()
 
+
+    def _switch_state_signal_action(self, is_visible):
+        """ Показать/Скрыть кнопку Сигнал в зависимости от видимости DockWidget """
+        self.actionSignal.setVisible(not is_visible)
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(

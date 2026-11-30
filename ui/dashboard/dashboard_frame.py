@@ -9,7 +9,7 @@ from resources.frm_dashboard import Ui_FrmDashboard
 from ui.dashboard.overlay import LineOverlay
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.dashboard.timescale import TimeScaleWidget
-from ui.plot_widget import Display
+from ui.native_signal.plot_widget import Display
 from ui.dashboard.plot_widget import SignalPlotWidget
 from utils.activity_metrics import get_activity_counts
 from utils.sleep_metrics import format_clock_time
