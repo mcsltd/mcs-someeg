@@ -2,14 +2,15 @@ import logging
 import os.path
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
 from domain.hrv import heart_rate
+from domain.models import Patient, RecordInfo, Record, SmsEvents
 from domain.respiratory import respiratory_rate
-from infrastructure.bdf_reader import BdfReader
+from infrastructure.bdf_reader import BdfReader, BdfReaderWorker
 from infrastructure.converter.sms_converter import SmsToBdfConverter
 from infrastructure.pdf_report import PdfExporter
 from resources.main_window import Ui_MainWindow
@@ -32,6 +33,8 @@ __version__ = "v0.1.0"
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     """ Главное окно приложения SomEEG """
+    signal_read_requested = Signal(object)
+
     def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
@@ -49,19 +52,28 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._tray.setIcon(self.windowIcon())
         self._tray.show()
 
+        # поток для чтения
+        self._read_thread = QThread(self)
+        self._bdf_reader_worker = BdfReaderWorker()
+        self._bdf_reader_worker.moveToThread(self._read_thread)
+        self.signal_read_requested.connect(self._bdf_reader_worker.read, Qt.ConnectionType.QueuedConnection)
+        self._bdf_reader_worker.finished.connect(self._on_bdf_read)
+        self._bdf_reader_worker.failed.connect(self._on_bdf_read_failed)
+        self._read_thread.start()
+
         # конвейеры для обнаружения, копирования и обработки sms файлов
         self._record_service = RecordService(self._app_data)
         self._watcher = UsbWatcher()
         self._importer = FlashImporter(self._app_data)
         self._converter = SmsToBdfConverter(self._app_data)  # конвертация из нативного SMS файла в BDF
         self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
-        self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
+        # self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
 
         self._watcher.signal_drive_connected.connect(self._importer.scan_drive) # копирование sms файлов с флешки
         self._importer.signal_import_done.connect(self._on_drive_state_changed)
         self._importer.signal_file_imported.connect(self._converter.convert)
-        self._converter.signal_sms_converted.connect(self._file_reader.load)
-        self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
+        # self._converter.signal_sms_converted.connect(self._file_reader.load)
+        # self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
 
         self._pdf_report = PdfExporter()
 
@@ -107,6 +119,81 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.actionRecords.trigger()
 
+    def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: list[SmsEvents]):
+        """ bdf прочитан """
+        if events is not None:
+            battery = events.battery
+            self._dlg_battery.load(battery)
+            self.actionShowBatteryPlot.setEnabled(True)
+
+        # общая длительность записи для графика, слайдера и временной шкалы
+        self._display.load(
+            start_time=record_info.start_time,
+            records=records,
+            duration_s=(
+                record_info.duration.total_seconds()
+                if record_info.duration is not None else None
+            ),
+        )
+
+        tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
+        ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
+        # get respiratory rate
+        resp = respiratory_rate(tr_sens_rec)
+        pulse = heart_rate(ecg_m_rec)
+
+        if self._frm_general_info is None:
+            self._frm_general_info = FrmGeneralInfo(self)
+            self._frm_general_info.load_data(patient, record_info)
+            self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
+        else:
+            self._frm_general_info.load_data(patient, record_info)
+
+        path_to_cache = self._app_data.path_to_records / self._last_selected_bdf / f"{self._last_selected_bdf}.json"
+
+        if os.path.exists(path_to_cache):
+            hypno = load_cache(path_to_cache)
+            logger.debug(f"Загружено из кеша {hypno=}")
+        else:
+            hypno = self._sleep_classifier.classify(records=records)
+            logger.debug(f"YASA применена {hypno=}")
+
+        self._frm_metrics = FrmSleepParams()
+        self._frm_metrics.load(hypno)
+
+        self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
+        self._dashboard.load(
+            sleepdata=hypno,
+            record_info=record_info,
+            pulse=pulse,
+            respiratory=resp,
+            activity=events.activity
+        )
+        self._dashboard.setVisible(True)
+        self._dock_display.setVisible(True)
+
+        self._set_state_enable()
+        self._dlg_waiting.close()
+
+
+    def on_record_selected_v1(self, record_dir: str | Path):
+        """ обработка выбора записи """
+        self._label_record.setText(record_dir)
+        if self._last_selected_bdf == record_dir:  # выбран тот же файл
+            logger.debug(f"{record_dir} уже выбрана...")
+            return
+        else:
+            logger.debug(f"Выбран новый {record_dir}...")
+            self._last_selected_bdf = record_dir
+
+        path_to_bdf = self._app_data.path_to_records / self._last_selected_bdf / f"{self._last_selected_bdf}.bdf"
+        self.signal_read_requested.emit(path_to_bdf)
+
+    def _on_bdf_read_failed(self, err):
+        """ во время чтения bdf возникла ошибка """
+        QMessageBox.warning(self, "Ошибка чтения BDF", f"При чтении BDF возникла ошибка: {err}")
+        self._dlg_waiting.close()
+        pass
 
     def _switch_state_signal_action(self, is_visible):
         """ Показать/Скрыть кнопку Сигнал в зависимости от видимости DockWidget """
@@ -136,7 +223,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         logger.debug("Обработка нажатия на меню Записи")
         dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
 
-        dlg.signal_record_selected.connect(self.on_record_selected)
+        # dlg.signal_record_selected.connect(self.on_record_selected)
+        dlg.signal_record_selected.connect(self.on_record_selected_v1)
         dlg.signal_record_add.connect(self.on_upload_clicked)
         dlg.signal_record_delete.connect(self._record_service.delete_record)
 
@@ -148,7 +236,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         dlg.show()
 
     def on_record_selected(self, record_dir: str):
-        """ метод для обработки выбранной записи """
+        """ метод открытия выбранной записи """
         logger.debug(f"Выбран просмотр записи - {record_dir}")
 
         self._label_record.setText(record_dir)
@@ -175,7 +263,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._dlg_battery.load(battery)
             self.actionShowBatteryPlot.setEnabled(True)
 
-        # Общая длительность записи для графика, слайдера и временной шкалы.
+        # общая длительность записи для графика, слайдера и временной шкалы
         self._display.load(
             start_time=record_info.start_time,
             records=records,

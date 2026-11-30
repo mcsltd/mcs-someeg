@@ -2,7 +2,7 @@ import datetime
 import re
 from pathlib import Path
 
-from PySide6.QtCore import Signal, QObject
+from PySide6.QtCore import Signal, QObject, Slot
 from pyedflib import EdfReader
 
 from domain.models import RecordInfo, Patient, Record, SmsEvents, BatteryEvents
@@ -219,3 +219,17 @@ class BdfReader(QObject):
         if seconds <= 0:
             return None
         return datetime.timedelta(seconds=seconds)
+
+class BdfReaderWorker(QObject):
+
+    finished = Signal(object, object, object, object)
+    failed = Signal(str)
+
+    @Slot(object)
+    def read(self, path_to_bdf: Path):
+        try:
+            reader = BdfReader()
+            patient, info, records, events = reader.load(path_to_bdf)
+            self.finished.emit(patient, info, records, events)
+        except Exception as err:
+            self.failed.emit(err)
