@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dock_displayxeKhAT.ui'
+## Form generated from reading UI file 'dock_displayYBMtNd.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,23 +15,47 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDockWidget, QSizePolicy, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QApplication, QDockWidget, QHBoxLayout, QPushButton,
+    QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
+import resources.resources_rc
 
 class Ui_DockWidgetDisplay(object):
     def setupUi(self, DockWidgetDisplay):
         if not DockWidgetDisplay.objectName():
             DockWidgetDisplay.setObjectName(u"DockWidgetDisplay")
-        DockWidgetDisplay.resize(718, 382)
+        DockWidgetDisplay.resize(712, 369)
         DockWidgetDisplay.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         self.dockWidgetContents = QWidget()
         self.dockWidgetContents.setObjectName(u"dockWidgetContents")
-        self.verticalLayout_2 = QVBoxLayout(self.dockWidgetContents)
-        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.horizontalLayout = QHBoxLayout(self.dockWidgetContents)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.verticalLayoutConfig = QVBoxLayout()
+        self.verticalLayoutConfig.setObjectName(u"verticalLayoutConfig")
+        self.pushButtonConfig = QPushButton(self.dockWidgetContents)
+        self.pushButtonConfig.setObjectName(u"pushButtonConfig")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.pushButtonConfig.sizePolicy().hasHeightForWidth())
+        self.pushButtonConfig.setSizePolicy(sizePolicy)
+        icon = QIcon()
+        icon.addFile(u":/images/config.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.pushButtonConfig.setIcon(icon)
+        self.pushButtonConfig.setIconSize(QSize(30, 30))
+
+        self.verticalLayoutConfig.addWidget(self.pushButtonConfig)
+
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayoutConfig.addItem(self.verticalSpacer)
+
+
+        self.horizontalLayout.addLayout(self.verticalLayoutConfig)
+
         self.verticalLayoutDisplay = QVBoxLayout()
         self.verticalLayoutDisplay.setObjectName(u"verticalLayoutDisplay")
 
-        self.verticalLayout_2.addLayout(self.verticalLayoutDisplay)
+        self.horizontalLayout.addLayout(self.verticalLayoutDisplay)
 
         DockWidgetDisplay.setWidget(self.dockWidgetContents)
 
@@ -42,5 +66,6 @@ class Ui_DockWidgetDisplay(object):
 
     def retranslateUi(self, DockWidgetDisplay):
         DockWidgetDisplay.setWindowTitle(QCoreApplication.translate("DockWidgetDisplay", u"\u0421\u0438\u0433\u043d\u0430\u043b", None))
+        self.pushButtonConfig.setText("")
     # retranslateUi
 

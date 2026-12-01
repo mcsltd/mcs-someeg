@@ -1,9 +1,8 @@
 import datetime
 import logging
 
-import pyqtgraph as pg
-
 import numpy as np
+import pyqtgraph as pg
 from PySide6.QtGui import QFont
 
 from domain.models import Record

@@ -38,6 +38,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.valueChanged.connect(self._signal_display.on_current_time_changed)
         self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
 
+
         self._activity_plot = None
         self._timescale_widget = None
         self._sleep_plot = None
@@ -50,6 +51,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._stretched_slider_geometry = QRect()
 
         self.horizontalSlider.installEventFilter(self)
+        self.pushButtonConfig.hide()
 
     def load(
             self, sleepdata: dict,

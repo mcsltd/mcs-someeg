@@ -83,20 +83,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._process_worker.failed.connect(self._on_process_failed)
         self._process_thread.start()
 
-        # конвейеры для обнаружения, копирования и обработки sms файлов
+
         self._record_service = RecordService(self._app_data)
-        self._watcher = UsbWatcher()
-        self._importer = FlashImporter(self._app_data)
-        self._converter = SmsToBdfConverter(self._app_data)  # конвертация из нативного SMS файла в BDF
-        self._sleep_classifier = SleepClassifier()  # классификатор стадий сна
-        # self._file_reader = BdfReader()     # чтение сомнограммы из BDF/EDF файла
-
-        self._watcher.signal_drive_connected.connect(self._importer.scan_drive) # копирование sms файлов с флешки
-        self._importer.signal_import_done.connect(self._on_drive_state_changed)
-        self._importer.signal_file_imported.connect(self._converter.convert)
-        # self._converter.signal_sms_converted.connect(self._file_reader.load)
-        # self._file_reader.signal_loaded.connect(self._sleep_classifier.process_data)
-
         self._pdf_report = PdfExporter()
 
         # metrics, signal
@@ -109,7 +97,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # ui
         self._frm_general_info = None
-        self._frm_metrics = None
         self._dlg_waiting = DlgWaiting(self)
         self._dlg_battery = DlgBatteryPlot(self)
 
@@ -135,7 +122,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
         self.actionRecords.triggered.connect(self._on_show_record_clicked)
-        # self.actionImportHandle.triggered.connect(self.on_upload_clicked)
         self.actionSignal.triggered.connect(self._dock_display.set_visible)
         self._dock_display.visibilityChanged.connect(self._switch_state_signal_action)
 
@@ -161,6 +147,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def _on_process_done(self):
         self.signal_update_ui.emit()
+        self._dlg_waiting.close()
+        QMessageBox.information(
+            self, "Информация",
+            f"Запись успешно загружена в приложение!",
+            QMessageBox.StandardButton.Ok
+        )
 
     def _on_process_failed(self, err_msg: str):
         QMessageBox.warning(
@@ -168,6 +160,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             f"Ошибка: {err_msg}",
             QMessageBox.StandardButton.Ok
         )
+        self._dlg_waiting.close()
 
     def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: list[SmsEvents]):
         """ bdf прочитан """
@@ -229,6 +222,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_record_selected(self, record_dir: str | Path):
         """ обработка выбора записи """
+        self._dlg_waiting.show()
+
         self._label_record.setText(record_dir)
         if self._last_selected_bdf == record_dir:  # выбран тот же файл
             logger.debug(f"{record_dir} уже выбрана...")
@@ -261,6 +256,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_upload_clicked(self, pathes: list[Path]):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
         self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
+        self._dlg_waiting.show()
         for p in pathes:
             self.signal_convert_requested.emit(p)
             # try:
@@ -290,85 +286,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         dlg = DlgAboutApp(parent=self, version=__version__)
         dlg.show()
 
-    # def on_record_selected(self, record_dir: str):
-    #     """ метод открытия выбранной записи """
-    #     logger.debug(f"Выбран просмотр записи - {record_dir}")
-    #
-    #     self._label_record.setText(record_dir)
-    #     if self._last_selected_bdf == record_dir:   # выбран тот же файл
-    #         return
-    #     else:
-    #         self._last_selected_bdf = record_dir
-    #
-    #     self._display.clear()
-    #     self._dlg_waiting.show()
-    #
-    #     path_to_bdf = self._app_data.path_to_records / record_dir / f"{record_dir}.bdf"
-    #     path_to_cache = self._app_data.path_to_records / record_dir / f"{record_dir}.json"
-    #
-    #     try:
-    #         patient, record_info, records, events = self._file_reader.load(path_to_bdf)
-    #     except Exception as err:
-    #         self._dlg_waiting.close()
-    #         QMessageBox.warning(self, "Ошибка загрузки", f"{err}")
-    #         return
-    #
-    #     if events is not None:
-    #         battery = events.battery
-    #         self._dlg_battery.load(battery)
-    #         self.actionShowBatteryPlot.setEnabled(True)
-    #
-    #     # общая длительность записи для графика, слайдера и временной шкалы
-    #     self._display.load(
-    #         start_time=record_info.start_time,
-    #         records=records,
-    #         duration_s=(
-    #             record_info.duration.total_seconds()
-    #             if record_info.duration is not None else None
-    #         ),
-    #     )
-    #
-    #     tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
-    #     ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
-    #     # get respiratory rate
-    #     resp = respiratory_rate(tr_sens_rec)
-    #     pulse = heart_rate(ecg_m_rec)
-    #
-    #     if self._frm_general_info is None:
-    #         self._frm_general_info = FrmGeneralInfo(self)
-    #         self._frm_general_info.load_data(patient, record_info)
-    #         self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
-    #     else:
-    #         self._frm_general_info.load_data(patient, record_info)
-    #
-    #     if os.path.exists(path_to_cache):
-    #         hypno = load_cache(path_to_cache)
-    #         logger.debug(f"Загружено из кеша {hypno=}")
-    #     else:
-    #         hypno = self._sleep_classifier.classify(records=records)
-    #         logger.debug(f"YASA применена {hypno=}")
-    #
-    #     self._frm_metrics = FrmSleepParams()
-    #     self._frm_metrics.load(hypno)
-    #
-    #     self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
-    #     self._dashboard.load(
-    #         sleepdata=hypno,
-    #         record_info=record_info,
-    #         pulse=pulse,
-    #         respiratory=resp,
-    #         activity=events.activity
-    #     )
-    #     self._dashboard.setVisible(True)
-    #     self._dock_display.setVisible(True)
-    #
-    #     self._dlg_waiting.close()
-    #     self._set_state_enable()
-
     def _set_state_enable(self):
         """ перевод ui в режим активации (загружены метрики и отображается дашбоард) """
         self.actionBattery.setEnabled(True)
         self.actionPdfReport.setEnabled(True)
 
     def closeEvent(self, event, /):
-        self._watcher.stop()
+        self._read_thread.quit()
+        self._process_thread.quit()
+        self._convert_thread.quit()
