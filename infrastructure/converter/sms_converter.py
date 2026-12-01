@@ -5,9 +5,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Signal, Slot
 
 from config import AppData
+from infrastructure.bdf_reader import BdfReader
 from utils.export import export_to_bdf
 from utils.preprocessing import preprocessing
 
@@ -27,7 +28,7 @@ class SmsToBdfConverter(QObject):
 
         self._app_data: AppData = app_data
 
-    def convert(self, path_to_sms: Path):
+    def convert(self, path_to_sms: Path) -> Path:
         """ перенос и конвертация sms файла в bdf файл """
         logger.debug(f"Выбран файл для конвертации: {path_to_sms} {type(path_to_sms)=}")
 
@@ -72,3 +73,29 @@ class SmsToBdfConverter(QObject):
         self.signal_sms_converted.emit(str(processed_bdf))
 
         return processed_bdf
+
+class SmsConverterWorker(QObject):
+    """ Отдельный поток для выполнения операции конвертации """
+
+    finished = Signal(object, object, object, object)
+    failed = Signal(str)
+
+    def __init__(self, app_data: AppData, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._app_data = app_data
+
+    @Slot(object)
+    def convert(self, path_to_sms: str | Path) -> None:
+        try:
+            reader = BdfReader()
+
+            logger.debug("Начало конвертации sms в bfd")
+            converter = SmsToBdfConverter(self._app_data)
+            path_to_bdf = converter.convert(path_to_sms)
+            logger.debug(f"sms сконвертирован в {path_to_sms}")
+
+            patient, info, records, events = reader.load(path_to_bdf)
+            self.finished.emit(patient, info, records, events)
+            # self.finished.emit(path_to_bdf)
+        except Exception as err:
+            self.failed.emit(err)

@@ -189,6 +189,9 @@ class DlgRecordHistory(QDialog, Ui_DlgRecordHistory):
             item.setData(Qt.ItemDataRole.UserRole, path)
             self.listRecordWidget.addItem(item)
 
+    def update_data(self):
+        self._get_records()
+
     def _set_count_label(self, count: int):
         text = f"Записей (всего: {count})"
         self.labelRecords.setText(text)

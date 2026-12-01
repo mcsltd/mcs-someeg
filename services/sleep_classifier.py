@@ -6,9 +6,10 @@ from dataclasses import asdict
 import mne
 import numpy as np
 import pandas as pd
+from PySide6.QtCore import QObject, Slot, Signal
 from yasa import SleepStaging, Hypnogram
 
-from domain.models import Record, Patient, RecordInfo
+from domain.models import Record, Patient, RecordInfo, SmsEvents
 from infrastructure.bdf_reader import BdfReader
 
 logger = logging.getLogger(__name__)
@@ -66,3 +67,29 @@ class SleepClassifier:
         with open(f"{filename}.json", "w", encoding="utf-8") as file:
             json.dump(cache, file, ensure_ascii=False, indent=4)
             logger.debug(f"Сформирован кеш: {file.name}")
+
+class ClassifierWorker(QObject):
+    finished = Signal()
+    failed = Signal(str)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    @Slot(object, object, object, object)
+    def process(
+            self,
+            patient: Patient,
+            info: RecordInfo,
+            records: list[Record],
+            events: list[SmsEvents]
+    ):
+        try:
+            classifier = SleepClassifier()
+            classifier.process_data(
+                patient=patient,
+                record_info=info,
+                records=records
+            )
+            self.finished.emit()
+        except Exception as err:
+            self.failed.emit(err)
