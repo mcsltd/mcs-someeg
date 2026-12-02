@@ -81,7 +81,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._process_worker.failed.connect(self._on_process_failed)
         self._process_thread.start()
 
-
         self._record_service = RecordService(self._app_data)
         self._pdf_report = PdfExporter()
 

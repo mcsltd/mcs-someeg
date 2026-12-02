@@ -13,10 +13,21 @@ from resources.frm_general_info import Ui_FrmGeneralInfo as Ui_FrmGeneralInfo_ol
 from resources.frm_sleep_params import Ui_FrmSleepParams
 from utils.sleep_metrics import get_stage_total_time, to_hhmmss, get_total_sleep_time, get_sleep_efficiency
 
+_MONTHS_RU = [
+    "янв", "фев", "мар", "апр", "май", "июн",
+    "июл", "авг", "сен", "окт", "ноя", "дек",
+]
 
 def _format_datetime(value: datetime.datetime) -> str:
     return value.strftime("%d.%m.%Y %H:%M")
 
+def to_start_datetime(start_time: datetime.datetime) -> str:
+    """ преобразование start_time в формат {dd} {month_name} {yyyy} {hh:mm:ss}"""
+    month_name = _MONTHS_RU[start_time.month - 1]
+    return (
+        f"{start_time.day:02d} {month_name} {start_time.year} "
+        f"{start_time.strftime('%H:%M:%S')}"
+    )
 
 def _format_duration(value: datetime.timedelta) -> str:
     total_seconds = max(int(value.total_seconds()), 0)
@@ -222,21 +233,64 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
 
     def load_data(self, patient: Patient, record_info: RecordInfo):
         """ загрузка данных о записи из структур """
-        text_patient = patient.name if patient.name is not None else "Неизвестно"
-        self.labelPatientValue.setText(text_patient)
+        self._clear()
+        self._set_patient_info(patient)
+        self._set_record_info(record_info)
 
-        text_age = f"{patient.age} лет;"
-        self.labelAgeValue.setText(text_age)
+    def _set_patient_info(self, patient: Patient):
+        """ установка данных о пациенте (имя, возраст, пол) """
+        if not patient.name:
+            return
 
-        text_gender = patient.gender if patient.gender is not None else "Неизвестно"
+        patient_info = patient.name
+        if patient.age:
+            patient_info += f" {patient.age} лет"
+        self.labelPatientInfoValue.setText(patient_info)
+        self.labelPatientInfoValue.setVisible(True)
+
+        text_gender = f"{patient.gender}"
         if text_gender:
             self.labelGenderValue.setText(text_gender)
+            self.labelGender.setVisible(True)
+            self.labelGenderValue.setVisible(True)
         else:
-            self.labelGenderValue.setText("Неизвестно")
+            self.labelGender.hide()
+            self.labelGenderValue.hide()
 
-        start_date = f"{record_info.start_time.date()};"
-        self.labelStartDateValue.setText(start_date)
+    def _set_record_info(self, record_info: RecordInfo | None):
+        """ установка данных о записи (начало записи, длительность) """
+        if record_info is None:
+            return
 
-        start_time = f"{record_info.duration};"
-        self.labelDurValue.setText(start_time)
+        self.labelStartDatetime.setVisible(True)
+        self.labelStartDatetimeValue.setVisible(True)
+        try:
+            self.labelStartDatetimeValue.setText(f"{to_start_datetime(record_info.start_time)}")
+        except Exception as err:
+            pass
+        else:
+            self.labelStartDatetime.setVisible(True)
+            self.labelStartDatetimeValue.setVisible(True)
+
+        try:
+            self.labelDurValue.setText(f"{to_hhmmss(record_info.duration.total_seconds())}")
+        except Exception as err:
+            pass
+        else:
+            self.labelDur.setVisible(True)
+            self.labelDurValue.setVisible(True)
+
+
+    def _clear(self):
+        """ очистка текста в лейблах """
+        # clear patient info
+        self.labelPatientInfoValue.hide()
+        self.labelGender.hide()
+        self.labelGenderValue.hide()
+        self.labelStartDatetime.hide()
+        self.labelStartDatetimeValue.hide()
+
+        # clear record info
+        self.labelDur.hide()
+        self.labelDurValue.hide()
 

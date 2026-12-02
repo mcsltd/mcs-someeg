@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>893</width>
-    <height>54</height>
+    <width>899</width>
+    <height>67</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -20,7 +20,7 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QLabel" name="labelPatientValue">
+      <widget class="QLabel" name="labelPatientInfoValue">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -37,32 +37,7 @@
         <string notr="true">color: rgb(255, 255, 255)</string>
        </property>
        <property name="text">
-        <string>Andrey</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelAgeValue">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-         <bold>true</bold>
-        </font>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">color: rgb(255, 255, 255)</string>
-       </property>
-       <property name="text">
-        <string>26 лет;</string>
+        <string>Andrey 26 лет;</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -104,7 +79,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="labelStartDate">
+      <widget class="QLabel" name="labelStartDatetime">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -115,12 +90,12 @@
         <string notr="true">color: rgb(255, 255, 255)</string>
        </property>
        <property name="text">
-        <string>Дата:</string>
+        <string>Дата записи:</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="labelStartDateValue">
+      <widget class="QLabel" name="labelStartDatetimeValue">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -130,38 +105,7 @@
         <string notr="true">color: rgb(255, 255, 255)</string>
        </property>
        <property name="text">
-        <string>26 окт 2026;</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelStartTime">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-         <bold>true</bold>
-        </font>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">color: rgb(255, 255, 255)</string>
-       </property>
-       <property name="text">
-        <string>Начало записи:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelStartTimeValue">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">color: rgb(255, 255, 255)</string>
-       </property>
-       <property name="text">
-        <string>00:20:00;</string>
+        <string>26 окт 2026 00:20:00;</string>
        </property>
       </widget>
      </item>

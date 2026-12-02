@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1RkHkYQ.ui'
+## Form generated from reading UI file 'frm_general_info_v1KESumA.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -22,37 +22,27 @@ class Ui_FrmGeneralInfo(object):
     def setupUi(self, FrmGeneralInfo):
         if not FrmGeneralInfo.objectName():
             FrmGeneralInfo.setObjectName(u"FrmGeneralInfo")
-        FrmGeneralInfo.resize(893, 54)
+        FrmGeneralInfo.resize(899, 67)
         FrmGeneralInfo.setStyleSheet(u"background-color: rgb(52, 179, 171)")
         self.horizontalLayout_2 = QHBoxLayout(FrmGeneralInfo)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.labelPatientValue = QLabel(FrmGeneralInfo)
-        self.labelPatientValue.setObjectName(u"labelPatientValue")
+        self.labelPatientInfoValue = QLabel(FrmGeneralInfo)
+        self.labelPatientInfoValue.setObjectName(u"labelPatientInfoValue")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.labelPatientValue.sizePolicy().hasHeightForWidth())
-        self.labelPatientValue.setSizePolicy(sizePolicy)
+        sizePolicy.setHeightForWidth(self.labelPatientInfoValue.sizePolicy().hasHeightForWidth())
+        self.labelPatientInfoValue.setSizePolicy(sizePolicy)
         font = QFont()
         font.setPointSize(12)
         font.setBold(True)
-        self.labelPatientValue.setFont(font)
-        self.labelPatientValue.setStyleSheet(u"color: rgb(255, 255, 255)")
-        self.labelPatientValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelPatientInfoValue.setFont(font)
+        self.labelPatientInfoValue.setStyleSheet(u"color: rgb(255, 255, 255)")
+        self.labelPatientInfoValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.labelPatientValue)
-
-        self.labelAgeValue = QLabel(FrmGeneralInfo)
-        self.labelAgeValue.setObjectName(u"labelAgeValue")
-        sizePolicy.setHeightForWidth(self.labelAgeValue.sizePolicy().hasHeightForWidth())
-        self.labelAgeValue.setSizePolicy(sizePolicy)
-        self.labelAgeValue.setFont(font)
-        self.labelAgeValue.setStyleSheet(u"color: rgb(255, 255, 255)")
-        self.labelAgeValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.horizontalLayout.addWidget(self.labelAgeValue)
+        self.horizontalLayout.addWidget(self.labelPatientInfoValue)
 
         self.labelGender = QLabel(FrmGeneralInfo)
         self.labelGender.setObjectName(u"labelGender")
@@ -71,33 +61,19 @@ class Ui_FrmGeneralInfo(object):
 
         self.horizontalLayout.addWidget(self.labelGenderValue)
 
-        self.labelStartDate = QLabel(FrmGeneralInfo)
-        self.labelStartDate.setObjectName(u"labelStartDate")
-        self.labelStartDate.setFont(font)
-        self.labelStartDate.setStyleSheet(u"color: rgb(255, 255, 255)")
+        self.labelStartDatetime = QLabel(FrmGeneralInfo)
+        self.labelStartDatetime.setObjectName(u"labelStartDatetime")
+        self.labelStartDatetime.setFont(font)
+        self.labelStartDatetime.setStyleSheet(u"color: rgb(255, 255, 255)")
 
-        self.horizontalLayout.addWidget(self.labelStartDate)
+        self.horizontalLayout.addWidget(self.labelStartDatetime)
 
-        self.labelStartDateValue = QLabel(FrmGeneralInfo)
-        self.labelStartDateValue.setObjectName(u"labelStartDateValue")
-        self.labelStartDateValue.setFont(font1)
-        self.labelStartDateValue.setStyleSheet(u"color: rgb(255, 255, 255)")
+        self.labelStartDatetimeValue = QLabel(FrmGeneralInfo)
+        self.labelStartDatetimeValue.setObjectName(u"labelStartDatetimeValue")
+        self.labelStartDatetimeValue.setFont(font1)
+        self.labelStartDatetimeValue.setStyleSheet(u"color: rgb(255, 255, 255)")
 
-        self.horizontalLayout.addWidget(self.labelStartDateValue)
-
-        self.labelStartTime = QLabel(FrmGeneralInfo)
-        self.labelStartTime.setObjectName(u"labelStartTime")
-        self.labelStartTime.setFont(font)
-        self.labelStartTime.setStyleSheet(u"color: rgb(255, 255, 255)")
-
-        self.horizontalLayout.addWidget(self.labelStartTime)
-
-        self.labelStartTimeValue = QLabel(FrmGeneralInfo)
-        self.labelStartTimeValue.setObjectName(u"labelStartTimeValue")
-        self.labelStartTimeValue.setFont(font1)
-        self.labelStartTimeValue.setStyleSheet(u"color: rgb(255, 255, 255)")
-
-        self.horizontalLayout.addWidget(self.labelStartTimeValue)
+        self.horizontalLayout.addWidget(self.labelStartDatetimeValue)
 
         self.labelDur = QLabel(FrmGeneralInfo)
         self.labelDur.setObjectName(u"labelDur")
@@ -128,14 +104,11 @@ class Ui_FrmGeneralInfo(object):
 
     def retranslateUi(self, FrmGeneralInfo):
         FrmGeneralInfo.setWindowTitle(QCoreApplication.translate("FrmGeneralInfo", u"Frame", None))
-        self.labelPatientValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"Andrey", None))
-        self.labelAgeValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043b\u0435\u0442;", None))
+        self.labelPatientInfoValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"Andrey 26 \u043b\u0435\u0442;", None))
         self.labelGender.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041f\u043e\u043b:", None))
         self.labelGenderValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041c;", None))
-        self.labelStartDate.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0414\u0430\u0442\u0430:", None))
-        self.labelStartDateValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043e\u043a\u0442 2026;", None))
-        self.labelStartTime.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041d\u0430\u0447\u0430\u043b\u043e \u0437\u0430\u043f\u0438\u0441\u0438:", None))
-        self.labelStartTimeValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"00:20:00;", None))
+        self.labelStartDatetime.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0414\u0430\u0442\u0430 \u0437\u0430\u043f\u0438\u0441\u0438:", None))
+        self.labelStartDatetimeValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043e\u043a\u0442 2026 00:20:00;", None))
         self.labelDur.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0414\u043b\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c: ", None))
         self.labelDurValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"07:17:30", None))
     # retranslateUi
