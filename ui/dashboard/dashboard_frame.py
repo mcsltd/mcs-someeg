@@ -38,7 +38,6 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.valueChanged.connect(self._signal_display.on_current_time_changed)
         self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
 
-
         self._activity_plot = None
         self._timescale_widget = None
         self._sleep_plot = None
@@ -92,7 +91,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 self._resp_plot.clear()
                 self._resp_plot.hide()
 
-        if activity is not None:
+        if activity is not None and len(activity.activity) != 0:
             self._setup_activity(activity, duration_s or 0.0)
         else:
             self.labelActivity.hide()

@@ -4,9 +4,9 @@ import neurokit2 as nk
 from domain.models import Record
 
 
-def respiratory_rate(record: Record) -> np.ndarray | None:
+def respiratory_rate(record: Record | None) -> np.ndarray | None:
     """ расчёт кол-ва дыханий в минуту """
-    if record and record.channel_name != "TrSens":
+    if record is None or record.channel_name != "TrSens":
         return None
 
     sig = record.signal

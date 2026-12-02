@@ -11,13 +11,11 @@ from domain.hrv import heart_rate
 from domain.models import Patient, RecordInfo, Record, SmsEvents
 from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReaderWorker
-from infrastructure.converter.sms_converter import SmsToBdfConverter, SmsConverterWorker
+from infrastructure.converter.sms_converter import SmsConverterWorker
 from infrastructure.pdf_report import PdfExporter
 from resources.main_window import Ui_MainWindow
-from services.flash_importer import FlashImporter
 from services.record_service import RecordService
-from services.sleep_classifier import SleepClassifier, ClassifierWorker
-from services.usb_watcher import UsbWatcher
+from services.sleep_classifier import ClassifierWorker
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
@@ -202,9 +200,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 "Пожалуйста, пересчитайте метрики",
                 QMessageBox.StandardButton.Ok
             )
-
-        # self._frm_metrics = FrmSleepParams()
-        # self._frm_metrics.load(hypno)
 
         self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
         self._dashboard.load(

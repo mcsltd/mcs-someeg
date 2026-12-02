@@ -6,6 +6,7 @@ import pyqtgraph as pg
 from PySide6.QtGui import QFont
 
 from domain.models import Record
+from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
 
 # LABEL_SECONDS = "Время, с"
@@ -189,9 +190,9 @@ class Display(pg.PlotWidget):
 
             self._traces.append(plot)
 
-        self.getAxis("left").setTicks([
-            [(idx_row * ROW_HEIGHT, rec.channel_name) for idx_row, rec in enumerate(records)]
-        ])
+        self.getAxis("left").setTicks(
+            [[(idx_row * ROW_HEIGHT, rec.channel_name) for idx_row, rec in enumerate(records)]]
+        )
 
         y_min = -ROW_GAIN - Y_MARGIN
         y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN

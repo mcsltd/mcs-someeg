@@ -4,9 +4,9 @@ import neurokit2 as nk
 from domain.models import Record
 
 
-def heart_rate(record: Record) -> np.ndarray | None:
+def heart_rate(record: Record | None) -> np.ndarray | None:
     """ расчёт кол-ва ударов сердца в минуту """
-    if record and record.channel_name != "ECG-M1":
+    if record is None or record.channel_name != "ECG-M1":
         return None
 
     sig = record.signal
