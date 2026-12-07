@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QPen
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 
@@ -151,10 +151,20 @@ class EnvelopePlotter(pg.PlotWidget):
         self.setMenuEnabled(False)
         self.setMouseEnabled(x=False, y=False)
 
-        self.getAxis("left").setVisible(False)
-        self.getAxis("bottom").setVisible(False)
+        self.setup_axis(axis="left", pen=pg.mkPen(color='black'), font=QFont("Arial", 9))
+        self.setup_axis(axis="bottom", is_visible=False)
 
         self.window_size_sec = window_size_sec
+
+    def setup_axis(self, axis: str, is_visible:bool=True, pen:QPen|None=None, font:QFont|None=None):
+        axis = self.getAxis(axis)
+        if not is_visible:
+            axis.setVisible(is_visible)
+            return
+        axis.setPen(pen)
+        axis.setTickPen(pen)
+        axis.setTextPen(pen)
+        axis.setTickFont(font)
 
     @property
     def window_size_sec(self) -> float:
@@ -222,16 +232,12 @@ class EnvelopePlotter(pg.PlotWidget):
             self,
             signal: np.ndarray,
             color: str | None = None,
-            references: Sequence[float] | None = None,
-            limit_y: bool = False,
             fs: float | None = None,
     ) -> None:
         """Принимает сигнал и рисует envelope (mean/min/max) с заданным окном."""
         signal = np.asarray(signal, dtype=float).ravel()
         self._signal = signal
         self._color = "k" if color is None else color
-        self._references = [] if references is None else [float(value) for value in references]
-        self._limit_y = limit_y
         if fs is not None:
             fs = float(fs)
             if not np.isfinite(fs) or fs <= 0:
@@ -246,13 +252,14 @@ class EnvelopePlotter(pg.PlotWidget):
         self._refresh()
 
     def _refresh(self) -> None:
+        """ Обновление/установка параметров в графике огибающей """
         x, mean, low, high = self.calculate_statistic()
         if x.size == 0:
             self.clear()
             return
 
         mean_pen = pg.mkPen(self._color, width=2)
-        edge_pen = pg.mkPen(self._color, width=1, style=Qt.PenStyle.DashLine)
+        edge_pen = pg.mkPen(self._color, width=1, style=Qt.PenStyle.SolidLine)
         brush_color = pg.mkColor(self._color)
         brush_color.setAlpha(60)
         brush = pg.mkBrush(brush_color)
@@ -273,52 +280,10 @@ class EnvelopePlotter(pg.PlotWidget):
             self._fill.setBrush(brush)
 
         x_offset = 0.02 * (x[-1] - x[0]) if x.size > 1 else 0.0
-        self._set_references(self._references, x_offset)
 
         if x.size > 1:
             self.setXRange(float(x[0]), float(x[-1]), padding=0)
 
-        if self._limit_y and self._references:
-            self.setYRange(min(self._references), max(self._references), padding=0)
-
-    def _set_references(self, values: Sequence[float], x_offset: float) -> None:
-        for item in (self._ruler, self._top_label, self._bottom_label):
-            if item is not None:
-                self.removeItem(item)
-        self._ruler = None
-        self._top_label = None
-        self._bottom_label = None
-
-        if not values:
-            return
-
-        low = min(values)
-        high = max(values)
-        center = (low + high) / 2
-        ref_span = high - low
-        bar_span = 0.6 * ref_span if ref_span > 0 else 1.0
-        y_low = center - bar_span / 2
-        y_high = center + bar_span / 2
-
-        self._ruler = self.plot([0, 0], [y_low, y_high], pen=pg.mkPen(color="gray", width=16))
-
-        font = QFont()
-        font.setBold(True)
-        label_opts = {
-            "color": "black",
-            "anchor": (0, 0.5),
-            "fill": (255, 255, 255, 200),
-        }
-        self._top_label = pg.TextItem(f"{high:g}", **label_opts)
-        self._top_label.setFont(font)
-        self._top_label.setPos(x_offset, y_high)
-
-        self._bottom_label = pg.TextItem(f"{low:g}", **label_opts)
-        self._bottom_label.setFont(font)
-        self._bottom_label.setPos(x_offset, y_low)
-
-        self.addItem(self._top_label)
-        self.addItem(self._bottom_label)
 
     def clear(self) -> None:
         super().clear()
@@ -326,9 +291,6 @@ class EnvelopePlotter(pg.PlotWidget):
         self._min_curve = None
         self._max_curve = None
         self._fill = None
-        self._ruler = None
-        self._top_label = None
-        self._bottom_label = None
         self._x = np.array([])
         self._mean = np.array([])
         self._min = np.array([])
