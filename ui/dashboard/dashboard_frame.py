@@ -50,7 +50,6 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._stretched_slider_geometry = QRect()
 
         self.horizontalSlider.installEventFilter(self)
-        self.pushButtonConfig.hide()
 
     def load(
             self, sleepdata: dict,

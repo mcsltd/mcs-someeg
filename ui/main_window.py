@@ -105,11 +105,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.verticalLayoutDashboard.addWidget(self._dashboard)
 
         # menu
-        self.actionRecords = QAction("Записи")
         self.actionSignal = QAction("Сигнал")
         self.actionAbout = QAction("О программе")
 
-        self.menubar.addAction(self.actionRecords)
         self.menubar.addAction(self.actionSignal)
         self.menubar.addAction(self.actionAbout)
         self.actionSignal.setVisible(False)
@@ -118,11 +116,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionAbout.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
-        self.actionRecords.triggered.connect(self._on_show_record_clicked)
+        self.actionArchive.triggered.connect(self._on_show_record_clicked)
         self.actionSignal.triggered.connect(self._dock_display.set_visible)
         self._dock_display.visibilityChanged.connect(self._switch_state_signal_action)
 
-        self.actionRecords.trigger()
+        self.actionArchive.trigger()
 
     def _on_convert_done(
             self,

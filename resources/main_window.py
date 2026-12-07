@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowRLYTdn.ui'
+## Form generated from reading UI file 'main_windowRNeadO.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -52,6 +52,8 @@ class Ui_MainWindow(object):
         self.actionImportHandle.setObjectName(u"actionImportHandle")
         self.actionImportFlash = QAction(MainWindow)
         self.actionImportFlash.setObjectName(u"actionImportFlash")
+        self.actionArchive = QAction(MainWindow)
+        self.actionArchive.setObjectName(u"actionArchive")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -95,6 +97,7 @@ class Ui_MainWindow(object):
         self.menubar.addAction(self.menu.menuAction())
         self.menubar.addAction(self.menu_2.menuAction())
         self.menu.addSeparator()
+        self.menu.addAction(self.actionArchive)
         self.menu.addAction(self.actionExit)
         self.menu_2.addAction(self.actionBattery)
         self.menu_2.addAction(self.actionPdfReport)
@@ -116,6 +119,7 @@ class Ui_MainWindow(object):
         self.actionPdfReport.setText(QCoreApplication.translate("MainWindow", u"\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u0432 PDF", None))
         self.actionImportHandle.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0437\u0430\u043f\u0438\u0441\u044c", None))
         self.actionImportFlash.setText(QCoreApplication.translate("MainWindow", u"\u0421 \u043a\u0430\u0440\u0442\u044b \u043f\u0430\u043c\u044f\u0442\u0438", None))
+        self.actionArchive.setText(QCoreApplication.translate("MainWindow", u"\u0410\u0440\u0445\u0438\u0432 \u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
         self.menu_2.setTitle(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u0447\u0451\u0442", None))
     # retranslateUi

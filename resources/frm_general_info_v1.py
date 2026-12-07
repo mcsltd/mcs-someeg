@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1KESumA.ui'
+## Form generated from reading UI file 'frm_general_info_v1JgICAT.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -17,12 +17,13 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
     QSizePolicy, QSpacerItem, QWidget)
+import resources.resources_rc
 
 class Ui_FrmGeneralInfo(object):
     def setupUi(self, FrmGeneralInfo):
         if not FrmGeneralInfo.objectName():
             FrmGeneralInfo.setObjectName(u"FrmGeneralInfo")
-        FrmGeneralInfo.resize(899, 67)
+        FrmGeneralInfo.resize(837, 71)
         FrmGeneralInfo.setStyleSheet(u"background-color: rgb(52, 179, 171)")
         self.horizontalLayout_2 = QHBoxLayout(FrmGeneralInfo)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")

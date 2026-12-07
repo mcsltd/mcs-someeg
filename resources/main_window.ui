@@ -59,6 +59,7 @@
      <string>Файл</string>
     </property>
     <addaction name="separator"/>
+    <addaction name="actionArchive"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menu_2">
@@ -128,6 +129,11 @@
   <action name="actionImportFlash">
    <property name="text">
     <string>С карты памяти</string>
+   </property>
+  </action>
+  <action name="actionArchive">
+   <property name="text">
+    <string>Архив записей</string>
    </property>
   </action>
  </widget>

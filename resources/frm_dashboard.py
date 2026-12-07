@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardzJbvqY.ui'
+## Form generated from reading UI file 'frm_dashboardaGxjuJ.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -16,15 +16,15 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QPushButton, QSizePolicy, QSlider,
-    QVBoxLayout, QWidget)
+    QLabel, QSizePolicy, QSlider, QVBoxLayout,
+    QWidget)
 import resources.resources_rc
 
 class Ui_FrmDashboard(object):
     def setupUi(self, FrmDashboard):
         if not FrmDashboard.objectName():
             FrmDashboard.setObjectName(u"FrmDashboard")
-        FrmDashboard.resize(760, 346)
+        FrmDashboard.resize(754, 333)
         self.verticalLayout_2 = QVBoxLayout(FrmDashboard)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
@@ -126,21 +126,6 @@ class Ui_FrmDashboard(object):
 
         self.horizontalLayout_3 = QHBoxLayout()
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
-        self.pushButtonConfig = QPushButton(FrmDashboard)
-        self.pushButtonConfig.setObjectName(u"pushButtonConfig")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.pushButtonConfig.sizePolicy().hasHeightForWidth())
-        self.pushButtonConfig.setSizePolicy(sizePolicy1)
-        self.pushButtonConfig.setFont(font)
-        icon = QIcon()
-        icon.addFile(u":/images/config.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.pushButtonConfig.setIcon(icon)
-        self.pushButtonConfig.setIconSize(QSize(30, 30))
-
-        self.horizontalLayout_3.addWidget(self.pushButtonConfig)
-
 
         self.gridLayoutGraph.addLayout(self.horizontalLayout_3, 0, 0, 1, 1)
 
@@ -159,11 +144,10 @@ class Ui_FrmDashboard(object):
     def retranslateUi(self, FrmDashboard):
         FrmDashboard.setWindowTitle(QCoreApplication.translate("FrmDashboard", u"Frame", None))
         self.labelCurrentTime.setText(QCoreApplication.translate("FrmDashboard", u"00:00:00", None))
-        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c", None))
+        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
         self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438\n"
 "\u0441\u043d\u0430", None))
         self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\"><span style=\" font-size:11pt;\">\u0414\u044b\u0445\u0430\u043d\u0438\u0435,</span></p><p align=\"center\"><span style=\" font-size:11pt;\">\u043c\u0438\u043d</span><span style=\" font-size:11pt; vertical-align:super;\">-1</span></p></body></html>", None))
         self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0427\u0421\u0421,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
-        self.pushButtonConfig.setText("")
     # retranslateUi
 
