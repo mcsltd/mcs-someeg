@@ -10,7 +10,7 @@ from ui.dashboard.overlay import LineOverlay
 from ui.dashboard.sleep_stage_widget import SleepStageWidget
 from ui.dashboard.timescale import TimeScaleWidget
 from ui.native_signal.plot_widget import Display
-from ui.dashboard.plot_widget import SignalPlotWidget
+from ui.dashboard.plot_widget import SignalPlotWidget, EnvelopePlotter
 from utils.activity_metrics import get_activity_counts
 from utils.sleep_metrics import format_clock_time
 
@@ -126,20 +126,25 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelResp.show()
         row, column = 3, 1
         if self._resp_plot is None:
-            self._resp_plot = SignalPlotWidget()
+            # self._resp_plot = SignalPlotWidget()
+            self._resp_plot = EnvelopePlotter()
+
             self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
         self._resp_plot.show()
-        self._resp_plot.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
+        # self._resp_plot.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
+        self._resp_plot.set_data(respiratory, color="blue", fs=250)
 
     def _setup_pulse(self, pulse: np.ndarray):
         """ настройка виджет отображения чсс """
         self.labelPulse.show()
         row, column = 4,1
         if self._hr_plot is None:
-            self._hr_plot = SignalPlotWidget()
+            # self._hr_plot = SignalPlotWidget()
+            self._hr_plot = EnvelopePlotter()
+
             self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
         self._hr_plot.show()
-        self._hr_plot.set_data(pulse, color="red", references=[40, 90], limit_y=True)
+        self._hr_plot.set_data(pulse, color="red", fs=250)
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
         """ метод установки виджета активности """
