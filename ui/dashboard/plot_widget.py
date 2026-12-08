@@ -123,11 +123,21 @@ class EnvelopePlotter(pg.PlotWidget):
         увидеть общий тренд сигнала и амплитуду его колебаний (разброс),
         игнорируя высокочастотный шум.
     """
-    def __init__(self, window_size_sec: float = 60.0, fs: float = 1.0, *args, **kwargs):
+    MAX_LEVEL_LABELS = 6
+
+    def __init__(
+            self,
+            window_size_sec: float = 60.0,
+            fs: float = 1.0,
+            level_step: float | None = None,
+            *args,
+            **kwargs,
+    ):
         super().__init__(*args, **kwargs)
 
         self._window_size_sec: float = float(window_size_sec)
         self._fs: float = float(fs)
+        self._level_step = self._validate_level_step(level_step)
         self._signal: np.ndarray | None = None
         self._color: str = "k"
         self._references: list[float] = []
@@ -137,9 +147,10 @@ class EnvelopePlotter(pg.PlotWidget):
         self._min_curve: pg.PlotDataItem | None = None
         self._max_curve: pg.PlotDataItem | None = None
         self._fill: pg.FillBetweenItem | None = None
-        self._ruler: pg.PlotDataItem | None = None
-        self._top_label: pg.TextItem | None = None
-        self._bottom_label: pg.TextItem | None = None
+
+        self._level_labels: list[pg.TextItem] = []
+        self._level_font = QFont("Arial", 9)
+        self._level_font.setBold(True)
 
         self._x: np.ndarray = np.array([])
         self._mean: np.ndarray = np.array([])
@@ -151,20 +162,112 @@ class EnvelopePlotter(pg.PlotWidget):
         self.setMenuEnabled(False)
         self.setMouseEnabled(x=False, y=False)
 
-        self.setup_axis(axis="left", pen=pg.mkPen(color='black'), font=QFont("Arial", 9))
+        axis_pen = pg.mkPen(color="black")
+        axis_font = QFont("Arial", 9)
+        self.setup_axis(axis="left", is_visible=True, pen=axis_pen, font=axis_font)
+        self.setup_axis(axis="right", is_visible=False)
         self.setup_axis(axis="bottom", is_visible=False)
+
+        self.getViewBox().sigRangeChanged.connect(self._update_level_labels)
+        self.getViewBox().sigResized.connect(self._update_level_labels)
+
+        # PlotWidget в __init__ подменяет clear на PlotItem.clear,
+        # поэтому возвращаем собственный сброс состояния.
+        self.clear = self._clear_plot
 
         self.window_size_sec = window_size_sec
 
+    @staticmethod
+    def _validate_level_step(value: float | None) -> float | None:
+        """Проверяет фиксированный шаг числовых уровней."""
+        if value is None:
+            return None
+        value = float(value)
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError("level_step должен быть положительным числом")
+        return value
+
     def setup_axis(self, axis: str, is_visible:bool=True, pen:QPen|None=None, font:QFont|None=None):
-        axis = self.getAxis(axis)
+        self.showAxis(axis, is_visible)
         if not is_visible:
-            axis.setVisible(is_visible)
             return
-        axis.setPen(pen)
-        axis.setTickPen(pen)
-        axis.setTextPen(pen)
-        axis.setTickFont(font)
+
+        axis_item = self.getAxis(axis)
+        axis_item.setPen(pen)
+        axis_item.setTickPen(pen)
+        axis_item.setTextPen(pen)
+        axis_item.setTickFont(font)
+        # showValues=False — значения рисуем сами через TextItem.
+        # maxTickLevel=0 — только крупные тики, без мелких.
+        # tickLength=-7 — тики направлены внутрь области графика.
+        axis_item.setStyle(showValues=False, maxTickLevel=0, tickLength=-7)
+
+        if axis == "left" and self._level_step is not None:
+            axis_item.setTickSpacing(levels=[(self._level_step, 0.0)])
+
+    def _major_tick_values(self, y_min: float, y_max: float) -> list[float]:
+        """Возвращает значения только крупных тиков левой оси."""
+        axis = self.getAxis("left")
+        levels = axis.tickSpacing(y_min, y_max, max(int(axis.height()), 1))
+        if not levels:
+            return []
+
+        spacing, offset = levels[0]
+        if spacing <= 0:
+            return []
+
+        # Для автоматического режима ограничиваем количество меток,
+        # а заданный вручную шаг оставляем неизменным.
+        if self._level_step is None:
+            while (y_max - y_min) / spacing > self.MAX_LEVEL_LABELS:
+                spacing *= 2
+
+        start = np.ceil((y_min - offset) / spacing) * spacing + offset
+        values = np.arange(start, y_max + spacing * 1e-9, spacing)
+        return [float(value) for value in values if y_min <= value <= y_max]
+
+    def _clear_level_labels(self) -> None:
+        """Удаляет подписи числовых уровней с графика."""
+        for label in self._level_labels:
+            self.removeItem(label)
+        self._level_labels.clear()
+
+    def _update_level_labels(self, *_args) -> None:
+        """Перерисовывает числовые уровни у левого края области графика."""
+        self._clear_level_labels()
+
+        if self._mean_curve is None:
+            return
+
+        (x_min, x_max), (y_min, y_max) = self.getViewBox().viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        values = self._major_tick_values(y_min, y_max)
+        if not values:
+            return
+
+        # Синхронизируем крупные тики левой оси с подписями.
+        self.getAxis("left").setTicks([[(value, "") for value in values]])
+
+        # Отступ 8 px от левого края, чтобы подписи не наезжали на тики.
+        width = max(self.getViewBox().width(), 1)
+        left_x = x_min + 8.0 * (x_max - x_min) / width
+
+        for value in values:
+            label = pg.TextItem(
+                f"{value:g}",
+                color="black",
+                anchor=(0, 0.5),
+                fill=(255, 255, 255, 200),
+            )
+            label.setFont(self._level_font)
+            label.setZValue(100)
+            label.setPos(left_x, value)
+            self.addItem(label, ignoreBounds=True)
+            self._level_labels.append(label)
 
     @property
     def window_size_sec(self) -> float:
@@ -193,6 +296,23 @@ class EnvelopePlotter(pg.PlotWidget):
         self._fs = value
         if self._signal is not None:
             self._refresh()
+
+    @property
+    def level_step(self) -> float | None:
+        """Фиксированный шаг числовых уровней по оси Y."""
+        return self._level_step
+
+    @level_step.setter
+    def level_step(self, value: float | None) -> None:
+        self._level_step = self._validate_level_step(value)
+
+        axis = self.getAxis("left")
+        if self._level_step is None:
+            axis.setTickSpacing()
+        else:
+            axis.setTickSpacing(levels=[(self._level_step, 0.0)])
+
+        self._update_level_labels()
 
     def calculate_statistic(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Расчёт статистик сигнала (mean/min/max) по окнам window_size_sec."""
@@ -284,13 +404,17 @@ class EnvelopePlotter(pg.PlotWidget):
         if x.size > 1:
             self.setXRange(float(x[0]), float(x[-1]), padding=0)
 
+        self._update_level_labels()
 
-    def clear(self) -> None:
-        super().clear()
+    def _clear_plot(self) -> None:
+        """Очищает график и сбрасывает ссылки на его элементы."""
+        self.getPlotItem().clear()
         self._mean_curve = None
         self._min_curve = None
         self._max_curve = None
         self._fill = None
+        self._level_labels.clear()
+        self.getAxis("left").setTicks(None)
         self._x = np.array([])
         self._mean = np.array([])
         self._min = np.array([])

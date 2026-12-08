@@ -60,6 +60,7 @@
     </property>
     <addaction name="separator"/>
     <addaction name="actionArchive"/>
+    <addaction name="actionSettings"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menu_2">
@@ -134,6 +135,14 @@
   <action name="actionArchive">
    <property name="text">
     <string>Архив записей</string>
+   </property>
+  </action>
+  <action name="actionSettings">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Настройки</string>
    </property>
   </action>
  </widget>

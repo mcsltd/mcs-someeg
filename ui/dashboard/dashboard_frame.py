@@ -127,7 +127,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         row, column = 3, 1
         if self._resp_plot is None:
             # self._resp_plot = SignalPlotWidget()
-            self._resp_plot = EnvelopePlotter()
+            self._resp_plot = EnvelopePlotter(level_step=10)
 
             self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
         self._resp_plot.show()
