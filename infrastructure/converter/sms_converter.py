@@ -1,8 +1,6 @@
-import ctypes
 import logging
 import os
 import shutil
-import subprocess
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal, Slot
@@ -12,23 +10,41 @@ from infrastructure.bdf_reader import BdfReader
 from utils.export import export_to_bdf
 from utils.preprocessing import preprocessing
 
+from .sms2bdf import (
+    ConversionError,
+    DllNotFoundError,
+    UnsupportedPlatformError,
+    convert_sms_to_bdf,
+)
+
 logger = logging.getLogger(__name__)
 
-PATH_TO_CONVERTER = Path(r"C:\Program Files\MCS\NeoRec\ConverterStandalone.exe")
+# Разделитель между типом события и значением в аннотациях BDF.
+# Один пробел соответствует формату ConverterStandalone.
+BDF_DELIMITER = " "
+
+
+def _unprocessed_bdf_path(path_to_save: Path, stem: str) -> Path:
+    """ Промежуточный BDF, который создаёт встроенный конвертер. """
+    return path_to_save / f"unprocess_{stem}.bdf"
+
+
+def _processed_bdf_path(unprocessed_bdf: Path) -> Path:
+    """ Итоговый BDF; имя совпадает с тем, что строит utils.export.export_to_bdf. """
+    name = unprocessed_bdf.name.replace("unprocess", "").replace("_", "")
+    return unprocessed_bdf.parent / name
+
 
 class SmsToBdfConverter(QObject):
-    """ Конвертер бинарных SMS файлов в EDF """
+    """ Конвертер бинарных SMS файлов в BDF """
     signal_sms_converted = Signal(str)
 
     def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._path_to_converter: Path | str = PATH_TO_CONVERTER
-        self._lib = ctypes.CDLL(self._path_to_converter)
-
         self._app_data: AppData = app_data
 
-    def convert(self, path_to_sms: Path) -> Path:
+    def convert(self, path_to_sms: Path) -> Path | None:
         """ перенос и конвертация sms файла в bdf файл """
         logger.debug(f"Выбран файл для конвертации: {path_to_sms} {type(path_to_sms)=}")
 
@@ -39,40 +55,63 @@ class SmsToBdfConverter(QObject):
         # создание директории хранения по названию sms файла
         path_to_save = self._app_data.path_to_records / path_to_sms.stem
         copy_path = path_to_save / path_to_sms.name
-        if copy_path.exists():
-            logger.warning("Запись уже существует, пропуск: %s", path_to_sms.name)
-            return None
 
         try:
             os.makedirs(path_to_save, exist_ok=True)
-        except Exception as err:
+        except OSError as err:
             logger.error(f"ошибка создания директории хранения: {err}")
+            raise
 
-        # скопировать sms файл в records
-        shutil.copy2(path_to_sms, copy_path)
-        path_to_sms = copy_path
+        unprocessed_bdf = _unprocessed_bdf_path(path_to_save, path_to_sms.stem)
+        processed_bdf = _processed_bdf_path(unprocessed_bdf)
 
-        # преобразование sms в bdf
-        process = subprocess.Popen([self._path_to_converter, "-s", "-f", "bdf", str(path_to_sms)], shell=True)
-        process.communicate()
-        unprocessed_bdf = path_to_sms.with_suffix(".bdf")
-        unprocessed_bdf = unprocessed_bdf.rename(unprocessed_bdf.with_name(f"unprocess_{unprocessed_bdf.name}"))
+        if copy_path.exists():
+            if processed_bdf.exists():
+                logger.warning("Запись уже существует, пропуск: %s", path_to_sms.name)
+                self.signal_sms_converted.emit(str(processed_bdf))
+                return processed_bdf
+            logger.warning(
+                "Найден исходный SMS без готового BDF, повторная конвертация: %s",
+                path_to_sms.name,
+            )
 
-        # обработка конвертированного bdf файла
-        processed_raw = preprocessing(unprocessed_bdf)
+        # скопировать sms файл в records, если он ещё не лежит там
+        if copy_path.resolve() != path_to_sms.resolve():
+            shutil.copy2(path_to_sms, copy_path)
+        else:
+            copy_path = path_to_sms
 
-        # создание нового обработанного bdf
-        processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
+        # преобразование sms в bdf встроенным конвертером (без внешнего exe)
+        try:
+            result = convert_sms_to_bdf(
+                copy_path,
+                unprocessed_bdf,
+                delimiter=BDF_DELIMITER,
+            )
+            logger.debug(
+                "SMS сконвертирован: %s (%.2f c)", result.output, result.total_seconds
+            )
+        except (ConversionError, DllNotFoundError, UnsupportedPlatformError, OSError):
+            logger.exception("Ошибка конвертации SMS: %s", copy_path)
+            raise
 
         try:
-            os.remove(unprocessed_bdf)  # удаление сырого преобразованного bdf
-            path_to_sm = path_to_sms.with_suffix(".sm")
-            os.remove(path_to_sm)  # удаление сырого преобразованного bdf
-        except Exception as err:
-            pass
-        self.signal_sms_converted.emit(str(processed_bdf))
+            # обработка конвертированного bdf файла
+            processed_raw = preprocessing(unprocessed_bdf)
+            # создание нового обработанного bdf
+            processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
+        finally:
+            try:
+                os.remove(unprocessed_bdf)  # удаление сырого преобразованного bdf
+            except OSError:
+                pass
 
+        if processed_bdf is None or not Path(processed_bdf).exists():
+            raise RuntimeError(f"Не удалось сохранить обработанный BDF для {path_to_sms.name}")
+
+        self.signal_sms_converted.emit(str(processed_bdf))
         return processed_bdf
+
 
 class SmsConverterWorker(QObject):
     """ Отдельный поток для выполнения операции конвертации """
@@ -92,10 +131,13 @@ class SmsConverterWorker(QObject):
             logger.debug("Начало конвертации sms в bfd")
             converter = SmsToBdfConverter(self._app_data)
             path_to_bdf = converter.convert(path_to_sms)
-            logger.debug(f"sms сконвертирован в {path_to_sms}")
+            if path_to_bdf is None:
+                raise RuntimeError(f"Не удалось получить BDF из {path_to_sms}")
+            logger.debug(f"sms сконвертирован в {path_to_bdf}")
 
             patient, info, records, events = reader.load(path_to_bdf)
             self.finished.emit(patient, info, records, events)
             # self.finished.emit(path_to_bdf)
         except Exception as err:
-            self.failed.emit(err)
+            logger.exception("Ошибка конвертации SMS: %s", path_to_sms)
+            self.failed.emit(str(err))
