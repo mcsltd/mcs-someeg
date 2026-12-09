@@ -1,7 +1,6 @@
-import copy
-import json
 import logging
 from dataclasses import asdict
+from pathlib import Path
 
 import mne
 import numpy as np
@@ -11,6 +10,7 @@ from yasa import SleepStaging, Hypnogram
 
 from domain.models import Record, Patient, RecordInfo, SmsEvents
 from infrastructure.bdf_reader import BdfReader
+from utils.export import save_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -54,19 +54,24 @@ class SleepClassifier:
         if self._cache:
             self._save_cache_to_json(patient, record_info, hypno_stage)
 
-    def _save_cache_to_json(self, patient: Patient, record_info: RecordInfo, hypno_stage: dict):
-        """ кеширование результата обработки в json """
-        cache = copy.copy(hypno_stage)
-        patient_name = patient.name
-        filename = record_info.filename
+    def _save_cache_to_json(
+            self,
+            patient: Patient,
+            record_info: RecordInfo,
+            hypno_stage: dict | None,
+    ):
+        """ кеширование результата обработки в records/<record_name>/metrics.json """
+        if hypno_stage is None:
+            logger.warning("Гипнограмма не рассчитана, metrics.json не сохраняется")
+            return
 
-        cache["patient"] = patient_name
+        record_dir = Path(record_info.filename).parent
+        cache = dict(hypno_stage)
+        cache["patient"] = patient.name
         cache["start_time"] = str(record_info.start_time)
         cache["duration"] = str(record_info.duration)
 
-        with open(f"{filename}.json", "w", encoding="utf-8") as file:
-            json.dump(cache, file, ensure_ascii=False, indent=4)
-            logger.debug(f"Сформирован кеш: {file.name}")
+        save_metrics(record_dir, cache)
 
 class ClassifierWorker(QObject):
     finished = Signal()

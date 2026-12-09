@@ -1,4 +1,5 @@
 import json
+import logging
 
 import numpy as np
 
@@ -8,6 +9,10 @@ from mne.io.edf.edf import RawBDF
 
 from utils.bdf_tools import get_general_bdf_params
 from utils.code_metrics import calc_execution_time
+
+logger = logging.getLogger(__name__)
+
+METRICS_FILENAME = "metrics.json"
 
 
 def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
@@ -55,12 +60,29 @@ def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
     return Path(path_to_write)
 
 
+def save_metrics(record_dir: Path, metrics: dict) -> Path:
+    """ сохранение рассчитанных метрик в records/<record_name>/metrics.json """
+    record_dir = Path(record_dir)
+    record_dir.mkdir(parents=True, exist_ok=True)
+
+    target = record_dir / METRICS_FILENAME
+    tmp = target.with_name(f"{target.name}.tmp")
+
+    with tmp.open("w", encoding="utf-8") as file:
+        json.dump(metrics, file, ensure_ascii=False, indent=4)
+
+    tmp.replace(target)
+    logger.debug("Метрики сохранены: %s", target)
+    return target
+
+
 @calc_execution_time
 def load_cache(path_to_json) -> dict:
     """ загрузка кешированных данных (гипнограмма) """
     with open(path_to_json, "r", encoding="utf-8") as file:
         data = json.load(file)
-    del data["patient"]
-    del data["start_time"]
-    del data["duration"]
+
+    for key in ("patient", "start_time", "duration"):
+        data.pop(key, None)
+
     return data

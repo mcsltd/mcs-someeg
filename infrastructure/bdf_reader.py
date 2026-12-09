@@ -166,6 +166,7 @@ class BdfReader(QObject):
             code=_clean(_read_value(reader, "getPatientCode")),
             name=_clean(_read_value(reader, "getPatientName")),
             gender=_parse_gender(_read_value(reader, "getSex")),
+            birthday=_parse_date(birthdate),
             age=_parse_age(birthdate, start),
             bmi=None,
         )
