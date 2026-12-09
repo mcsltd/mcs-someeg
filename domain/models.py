@@ -26,6 +26,78 @@ class RecordInfo:
     duration: datetime.timedelta | None
 
 
+def _parse_iso_date(value) -> datetime.date | None:
+    """ разбор даты из ISO-строки """
+    if not value:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, datetime.date):
+        return value
+    try:
+        return datetime.date.fromisoformat(str(value))
+    except ValueError:
+        try:
+            return datetime.datetime.fromisoformat(str(value)).date()
+        except ValueError:
+            return None
+
+
+def _parse_iso_datetime(value) -> datetime.datetime | None:
+    """ разбор даты-времени из ISO-строки """
+    if not value:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value
+    if isinstance(value, datetime.date):
+        return datetime.datetime.combine(value, datetime.time())
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = f"{text[:-1]}+00:00"
+    try:
+        return datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _parse_duration_seconds(value) -> datetime.timedelta | None:
+    """ разбор длительности, заданной в секундах """
+    if value is None or value == "":
+        return None
+    if isinstance(value, datetime.timedelta):
+        return value
+    try:
+        return datetime.timedelta(seconds=float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass
+class RecordArchiveInfo:
+    """ Метаданные записи для архива """
+    patient_fio: str
+    birthday: datetime.date | None
+    record_started_at: datetime.datetime | None
+    duration: datetime.timedelta | None
+
+    def to_json_dict(self) -> dict:
+        return {
+            "patient_fio": self.patient_fio,
+            "birthday": self.birthday.isoformat() if self.birthday else None,
+            "record_started_at": self.record_started_at.isoformat() if self.record_started_at else None,
+            "duration": self.duration.total_seconds() if self.duration else None
+        }
+
+    @classmethod
+    def from_json_dict(cls, data: dict) -> "RecordArchiveInfo":
+        return cls(
+            patient_fio=data.get("patient_fio") or "",
+            birthday=_parse_iso_date(data.get("birthday")),
+            record_started_at=_parse_iso_datetime(data.get("record_started_at")),
+            duration=_parse_duration_seconds(data.get("duration")),
+        )
+
+
 @dataclass
 class Record:
     """ Сигнал с метаданными """

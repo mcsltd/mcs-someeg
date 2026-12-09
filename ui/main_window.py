@@ -14,16 +14,17 @@ from infrastructure.bdf_reader import BdfReaderWorker
 from infrastructure.converter.sms_converter import SmsConverterWorker
 from infrastructure.pdf_report import PdfExporter
 from resources.main_window import Ui_MainWindow
+from services.record_info_exporter import export_record_to_json
 from services.record_service import RecordService
 from services.sleep_classifier import ClassifierWorker
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
-from ui.dlg_record_history import DlgRecordHistory
+from ui.dlg_archive import DlgRecordArchive
 from ui.info_frame import FrmGeneralInfo
 from ui.native_signal import DisplayDockWidget, Display
 from ui.waiting_dialog import DlgWaiting
-from utils.export import load_cache
+from utils.export import METRICS_FILENAME, load_cache
 
 logger = logging.getLogger(__name__)
 
@@ -130,14 +131,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             events: list[SmsEvents]
     ) -> None:
         """ конвертация файла прошла успешно """
+        try:
+            path_to_json = export_record_to_json(patient, info, record_dir=self._app_data.path_to_records)
+            logger.info(f"Сохранение данных о с конвертированной записи: {path_to_json}")
+        except Exception as err:
+            logger.error(f"Ошибка сохранения данных в JSON: {err}")
         self.signal_process_requested.emit(patient, info, records, events)
 
     def _on_convert_failed(self, err_msg: str):
         """ ошибка конвертации """
         QMessageBox.warning(
-            self, "Ошибка конвертации файла sms!",
-            f"Ошибка: {err_msg}",
-            QMessageBox.StandardButton.Ok
+            self, "Ошибка конвертации файла sms!",f"Ошибка: {err_msg}", QMessageBox.StandardButton.Ok
         )
 
     def _on_process_done(self):
@@ -187,7 +191,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self._frm_general_info.load_data(patient, record_info)
 
-        path_to_cache = self._app_data.path_to_records / self._last_selected_bdf / f"{self._last_selected_bdf}.json"
+        path_to_cache = (
+            self._app_data.path_to_records
+            / self._last_selected_bdf
+            / METRICS_FILENAME
+        )
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)
             logger.debug(f"Загружено из кеша {hypno=}")
@@ -262,7 +270,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def _on_show_record_clicked(self):
         """ обработка нажатия на кнопку Записи """
         logger.debug("Обработка нажатия на меню Записи")
-        dlg = DlgRecordHistory(parent=self, app_data=self._app_data)
+        dlg = DlgRecordArchive(parent=self, app_data=self._app_data)
 
         # dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_selected.connect(self.on_record_selected)

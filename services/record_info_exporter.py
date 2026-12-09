@@ -1,27 +1,10 @@
-import datetime
 import json
 import logging
-from dataclasses import dataclass
 from pathlib import Path
 
-from domain.models import Patient, RecordInfo
+from domain.models import Patient, RecordArchiveInfo, RecordInfo
 
 logger = logging.getLogger(__name__)
-
-@dataclass
-class RecordArchiveInfo:
-    patient_fio: str
-    birthday: datetime.date | None
-    record_started_at: datetime.datetime | None
-    duration: datetime.timedelta | None
-
-    def to_json_dict(self) -> dict:
-        return {
-            "patient_fio": self.patient_fio,
-            "birthday": self.birthday.isoformat() if self.birthday else None,
-            "record_started_at": self.record_started_at.isoformat() if self.record_started_at else None,
-            "duration": self.duration.total_seconds() if self.duration else None
-        }
 
 
 def export_record_to_json(
@@ -36,7 +19,11 @@ def export_record_to_json(
         duration=record_info.duration
     )
 
-    target = Path(record_dir) / f"{record_info.filename}.json"
+    record_name = Path(record_info.filename).stem
+    target_dir = Path(record_dir) / record_name
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    target = target_dir / f"{record_name}.json"
     tmp = target.with_suffix(".json.tmp")
     with tmp.open("w", encoding="utf-8") as file:
         json.dump(info.to_json_dict(), file, ensure_ascii=False, indent=2)
