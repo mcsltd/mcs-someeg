@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_about_apprRJbmv.ui'
+## Form generated from reading UI file 'dlg_about_appHytOCz.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -112,7 +112,7 @@ class Ui_DlgAboutApp(object):
 
     def retranslateUi(self, DlgAboutApp):
         DlgAboutApp.setWindowTitle(QCoreApplication.translate("DlgAboutApp", u"\u041e \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0435...", None))
-        self.labelAppName.setText(QCoreApplication.translate("DlgAboutApp", u"somEEG", None))
+        self.labelAppName.setText(QCoreApplication.translate("DlgAboutApp", u"SomEEG", None))
         self.label_2.setText(QCoreApplication.translate("DlgAboutApp", u"\u041f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u0434\u043b\u044f \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0430 \u0437\u0430\u043f\u0438\u0441\u0435\u0439 \u0441\u043e\u043c\u043d\u043e\u0433\u0440\u0430\u043c\u043c\n"
 "\u0441 \u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e\u0441\u0442\u044c\u044e \u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u0438 \u043e\u0442\u0447\u0451\u0442\u043e\u0432\n"
 "\u0432 \u0444\u043e\u0440\u043c\u0430\u0442\u0435 PDF.", None))
