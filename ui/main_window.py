@@ -21,6 +21,7 @@ from ui.dashboard.dashboard_frame import DashboardSleepMetrics
 from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.dlg_archive import DlgRecordArchive
+from ui.dlg_conclusion import DlgConclusion
 from ui.info_frame import FrmGeneralInfo
 from ui.native_signal import DisplayDockWidget, Display
 from ui.waiting_dialog import DlgWaiting
@@ -54,6 +55,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._tray = QSystemTrayIcon(self)
         self._tray.setIcon(self.windowIcon())
         self._tray.show()
+
+        self._dlg_conclusion = None
 
         # поток для чтения bdf файлов
         self._read_thread = QThread(self)
@@ -123,6 +126,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.actionArchive.trigger()
 
+
     def _on_convert_done(
             self,
             patient: Patient,
@@ -188,6 +192,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._frm_general_info = FrmGeneralInfo(self)
             self._frm_general_info.load_data(patient, record_info)
             self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
+
+            self._frm_general_info.pushButtonConclusion.clicked.connect(self.on_conclusion_clicked)
+            self._frm_general_info.pushButtonReport.clicked.connect(self._pdf_report.export)
         else:
             self._frm_general_info.load_data(patient, record_info)
 
@@ -284,6 +291,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_about_app_clicked(self):
         """ открытие диалогового окна 'О программе...'"""
         dlg = DlgAboutApp(parent=self, version=__version__)
+        dlg.show()
+
+    def on_conclusion_clicked(self):
+        """ обработка нажатия на кнопку Заключение """
+        if not self._last_selected_bdf:
+            QMessageBox.warning(self, "Ошибка", "Сначала выберите запись.")
+            return
+
+        if self._dlg_conclusion is not None and self._dlg_conclusion.isVisible():
+            if self._dlg_conclusion.record_name == self._last_selected_bdf:
+                self._dlg_conclusion.raise_()
+                self._dlg_conclusion.activateWindow()
+                return
+            self._dlg_conclusion.close()
+
+        dlg = DlgConclusion(self._app_data, record_name=self._last_selected_bdf, parent=self)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        dlg.destroyed.connect(lambda *_: setattr(self, "_dlg_conclusion", None))
+        self._dlg_conclusion = dlg
         dlg.show()
 
     def _set_state_enable(self):

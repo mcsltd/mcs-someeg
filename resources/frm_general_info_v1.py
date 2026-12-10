@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1FFGWew.ui'
+## Form generated from reading UI file 'frm_general_info_v1NPODrq.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -94,33 +94,33 @@ class Ui_FrmGeneralInfo(object):
 
         self.horizontalLayout.addItem(self.horizontalSpacer)
 
-        self.pushButton = QPushButton(FrmGeneralInfo)
-        self.pushButton.setObjectName(u"pushButton")
+        self.pushButtonReport = QPushButton(FrmGeneralInfo)
+        self.pushButtonReport.setObjectName(u"pushButtonReport")
         sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.pushButton.sizePolicy().hasHeightForWidth())
-        self.pushButton.setSizePolicy(sizePolicy1)
-        self.pushButton.setMaximumSize(QSize(100, 16777215))
+        sizePolicy1.setHeightForWidth(self.pushButtonReport.sizePolicy().hasHeightForWidth())
+        self.pushButtonReport.setSizePolicy(sizePolicy1)
+        self.pushButtonReport.setMaximumSize(QSize(100, 16777215))
         font2 = QFont()
         font2.setPointSize(10)
         font2.setBold(True)
-        self.pushButton.setFont(font2)
-        self.pushButton.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+        self.pushButtonReport.setFont(font2)
+        self.pushButtonReport.setStyleSheet(u"color: rgb(0, 0, 0);\n"
 "background-color: rgb(255, 255, 255)")
 
-        self.horizontalLayout.addWidget(self.pushButton)
+        self.horizontalLayout.addWidget(self.pushButtonReport)
 
-        self.pushButton_2 = QPushButton(FrmGeneralInfo)
-        self.pushButton_2.setObjectName(u"pushButton_2")
-        sizePolicy1.setHeightForWidth(self.pushButton_2.sizePolicy().hasHeightForWidth())
-        self.pushButton_2.setSizePolicy(sizePolicy1)
-        self.pushButton_2.setMaximumSize(QSize(100, 16777215))
-        self.pushButton_2.setFont(font2)
-        self.pushButton_2.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+        self.pushButtonConclusion = QPushButton(FrmGeneralInfo)
+        self.pushButtonConclusion.setObjectName(u"pushButtonConclusion")
+        sizePolicy1.setHeightForWidth(self.pushButtonConclusion.sizePolicy().hasHeightForWidth())
+        self.pushButtonConclusion.setSizePolicy(sizePolicy1)
+        self.pushButtonConclusion.setMaximumSize(QSize(100, 16777215))
+        self.pushButtonConclusion.setFont(font2)
+        self.pushButtonConclusion.setStyleSheet(u"color: rgb(0, 0, 0);\n"
 "background-color: rgb(255, 255, 255)")
 
-        self.horizontalLayout.addWidget(self.pushButton_2)
+        self.horizontalLayout.addWidget(self.pushButtonConclusion)
 
 
         self.horizontalLayout_2.addLayout(self.horizontalLayout)
@@ -140,7 +140,7 @@ class Ui_FrmGeneralInfo(object):
         self.labelStartDatetimeValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"26 \u043e\u043a\u0442 2026 00:20:00;", None))
         self.labelDur.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0414\u043b\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c: ", None))
         self.labelDurValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"07:17:30", None))
-        self.pushButton.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041e\u0442\u0447\u0451\u0442", None))
-        self.pushButton_2.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0417\u0430\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", None))
+        self.pushButtonReport.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041e\u0442\u0447\u0451\u0442", None))
+        self.pushButtonConclusion.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0417\u0430\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", None))
     # retranslateUi
 
