@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1CNWwOJ.ui'
+## Form generated from reading UI file 'frm_general_info_v1bZseIY.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -96,7 +96,7 @@ class Ui_FrmGeneralInfo(object):
 
         self.pushButtonReport = QPushButton(FrmGeneralInfo)
         self.pushButtonReport.setObjectName(u"pushButtonReport")
-        self.pushButtonReport.setEnabled(False)
+        self.pushButtonReport.setEnabled(True)
         sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(0)

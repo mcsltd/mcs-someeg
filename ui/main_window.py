@@ -22,6 +22,7 @@ from ui.dlg_about_app import DlgAboutApp
 from ui.dlg_battery_plot import DlgBatteryPlot
 from ui.dlg_archive import DlgRecordArchive
 from ui.dlg_conclusion import DlgConclusion
+from ui.dlg_report import DlgReport
 from ui.info_frame import FrmGeneralInfo
 from ui.native_signal import DisplayDockWidget, Display
 from ui.waiting_dialog import DlgWaiting
@@ -57,6 +58,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._tray.show()
 
         self._dlg_conclusion = None
+        self._dlg_report = None
 
         # поток для чтения bdf файлов
         self._read_thread = QThread(self)
@@ -194,7 +196,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.horizontalLayoutInfo.insertWidget(0, self._frm_general_info)
 
             self._frm_general_info.pushButtonConclusion.clicked.connect(self.on_conclusion_clicked)
-            self._frm_general_info.pushButtonReport.clicked.connect(self._pdf_report.export)
+            self._frm_general_info.pushButtonReport.clicked.connect(self.on_report_clicked)
         else:
             self._frm_general_info.load_data(patient, record_info)
 
@@ -203,6 +205,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             / self._last_selected_bdf
             / METRICS_FILENAME
         )
+        hypno = None
         if os.path.exists(path_to_cache):
             hypno = load_cache(path_to_cache)
             logger.debug(f"Загружено из кеша {hypno=}")
@@ -311,6 +314,49 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         dlg.destroyed.connect(lambda *_: setattr(self, "_dlg_conclusion", None))
         self._dlg_conclusion = dlg
         dlg.show()
+
+    def on_report_clicked(self):
+        """ обработка нажатия на кнопку Отчёт: просмотр pdf внутри приложения """
+        if not self._last_selected_bdf:
+            QMessageBox.warning(self, "Ошибка", "Сначала выберите запись.")
+            return
+
+        reuse = (
+            self._dlg_report is not None
+            and self._dlg_report.isVisible()
+            and self._dlg_report.record_name == self._last_selected_bdf
+        )
+        if not reuse and self._dlg_report is not None and self._dlg_report.isVisible():
+            self._dlg_report.close()
+
+        try:
+            path_to_pdf = self._pdf_report.build_cached()
+            pdf_data = path_to_pdf.read_bytes()
+        except Exception as err:
+            logger.exception("Не удалось сформировать отчёт")
+            QMessageBox.critical(self, "Ошибка отчёта", f"Не удалось сформировать отчёт:\n{err}")
+            return
+
+        if reuse:
+            self._dlg_report.reload(pdf_data)
+            self._dlg_report.raise_()
+            self._dlg_report.activateWindow()
+            return
+
+        dlg = DlgReport(pdf_data, record_name=self._last_selected_bdf, parent=self)
+        if not dlg.is_valid:
+            dlg.deleteLater()
+            return
+
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        dlg.destroyed.connect(lambda *_, dialog=dlg: self._clear_report_dialog(dialog))
+        self._dlg_report = dlg
+        dlg.show()
+
+    def _clear_report_dialog(self, dialog):
+        """ сбрасывает ссылку на окно отчёта, если удаляется именно оно """
+        if self._dlg_report is dialog:
+            self._dlg_report = None
 
     def _set_state_enable(self):
         """ перевод ui в режим активации (загружены метрики и отображается дашбоард) """

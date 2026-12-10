@@ -44,6 +44,7 @@ from utils.sleep_metrics import get_total_sleep_time, get_sleep_efficiency, get_
 matplotlib.use("Agg")
 
 CONCLUSION_FILENAME = "conclusion.txt"
+PDF_REPORT_FILENAME = "report.pdf"
 
 
 class PdfExporter:
@@ -174,6 +175,8 @@ class PdfExporter:
 
     def _build_metric_table(self, rows: list[tuple[str, str]]) -> Table:
         """Строит одну таблицу метрик (2 колонки) с единым стилем."""
+        if not rows:
+            rows = [("-", "-")]
         data = [[Paragraph(a, self.style_field_label),
                  Paragraph(b, self.style_field_value)] for a, b in rows]
 
@@ -344,7 +347,7 @@ class PdfExporter:
         return Image(buf, width=170 * mm, height=45 * mm)
 
     def _block_sleep_stages(self) -> list:
-        stages: dict = self._sleep_stage
+        stages: dict = self._sleep_stage or {}
 
         left_metrics = get_general_sleep_metrics(stages)
         right_metrics = get_stage_metrics(stages)
@@ -377,6 +380,56 @@ class PdfExporter:
         self._sleep_stage = sleep_stage
         self._record_name = record_name
 
+    @property
+    def report_path(self) -> Path | None:
+        """ путь к кэшу отчёта текущей записи """
+        if not self._record_name:
+            return None
+        return self._app_data.path_to_records / self._record_name / PDF_REPORT_FILENAME
+
+    def build(self, path: str | Path) -> Path:
+        """ строит pdf-отчёт по указанному пути """
+        if self._patient is None:
+            raise RuntimeError("Данные пациента не загружены")
+
+        path = Path(path)
+
+        doc = SimpleDocTemplate(
+            str(path),
+            pagesize=A4,
+            leftMargin=20 * mm, rightMargin=20 * mm,
+            topMargin=20 * mm, bottomMargin=20 * mm,
+            title="Medical Computer System Report",
+        )
+
+        story = []
+        story.extend(self._header())
+        story.append(self._patient_box())
+        story.extend(self._block_sleep_stages())
+        story.extend(self._block_conclusion())
+
+        doc.build(story)
+        logger.debug("Отчёт сформирован: %s", path)
+        return path
+
+    def build_cached(self) -> Path:
+        """ строит отчёт в кэш текущей записи (атомарная замена файла) """
+        target = self.report_path
+        if target is None:
+            raise RuntimeError("Запись не выбрана")
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(f"{target.name}.tmp")
+
+        try:
+            self.build(tmp)
+            tmp.replace(target)
+        finally:
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+
+        return target
+
     def export(self):
         if self._patient is None:
             return
@@ -398,23 +451,10 @@ class PdfExporter:
         if not filename.lower().endswith(".pdf"):
             filename += ".pdf"
 
-        doc = SimpleDocTemplate(
-            filename,
-            pagesize=A4,
-            leftMargin=20 * mm, rightMargin=20 * mm,
-            topMargin=20 * mm, bottomMargin=20 * mm,
-            title="Medical Computer System Report",
-        )
-
-        story = []
-        story.extend(self._header())
-        story.append(self._patient_box())
-        story.extend(self._block_sleep_stages())
-        story.extend(self._block_conclusion())
-
         try:
-            doc.build(story)
+            self.build(filename)
         except Exception as e:
+            logger.exception("Не удалось сохранить отчёт")
             QMessageBox.critical(None, "Ошибка сохранения", f"Не удалось сохранить отчёт:\n{e}")
             return
 
