@@ -1,6 +1,9 @@
+import html
 import io
+import logging
 import os
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -16,11 +19,17 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
 )
+
+from config import AppData
 from domain.models import Patient, RecordInfo
 from utils.sleep_metrics import get_general_sleep_metrics, get_stage_metrics
+
+logger = logging.getLogger(__name__)
 
 STAGE_Y = {
     "WAKE": 4, "REM": 3, "N1": 2, "N2": 1, "N3": 0,
@@ -34,21 +43,26 @@ from utils.sleep_metrics import get_total_sleep_time, get_sleep_efficiency, get_
 
 matplotlib.use("Agg")
 
+CONCLUSION_FILENAME = "conclusion.txt"
+
+
 class PdfExporter:
 
-    PATH_TO_LOGO = r"C:\Users\andmo\OneDrive\Desktop\my-dev-work\mcs\mcs-sonya\resources\images\logo.png"
-
-    def __init__(
-            self,
-    ):
+    def __init__(self, app_data: AppData):
         self.filename = None
+        self._app_data = app_data
 
         self._patient: Patient | None = None
         self._record_info: RecordInfo | None = None
         self._sleep_stage: dict | None = None
+        self._record_name: str | None = None
+
+        self._logo_path = Path(__file__).resolve().parent.parent / "resources" / "images" / "logo.png"
 
         self.font_regular = "Helvetica"
         self.font_bold = "Helvetica-Bold"
+        self.font_conclusion = "Helvetica"
+        self._register_fonts()
 
         self.style_company = ParagraphStyle(
             "Company", fontName=self.font_bold, fontSize=20, leading=24, textColor=colors.HexColor("#003399"),
@@ -67,6 +81,34 @@ class PdfExporter:
             "Title", fontName=self.font_bold, fontSize=15, leading=18, textColor=colors.black,
             alignment=TA_LEFT, spaceBefore=2, spaceAfter=6,
         )
+        self.style_conclusion = ParagraphStyle(
+            "ConclusionText", fontName=self.font_conclusion, fontSize=10, leading=14, textColor=colors.black,
+            alignment=TA_LEFT, spaceAfter=4,
+        )
+
+    def _register_fonts(self) -> None:
+        """Регистрирует шрифт с поддержкой кириллицы для блока заключения."""
+        candidates = [
+            (Path(r"C:\Windows\Fonts\arial.ttf"), Path(r"C:\Windows\Fonts\arialbd.ttf"), "PdfArial", "PdfArial-Bold"),
+            (Path(r"C:\Windows\Fonts\DejaVuSans.ttf"), Path(r"C:\Windows\Fonts\DejaVuSans-Bold.ttf"), "PdfDejaVu", "PdfDejaVu-Bold"),
+            (Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"), "PdfDejaVu", "PdfDejaVu-Bold"),
+        ]
+        for regular_path, bold_path, regular_name, bold_name in candidates:
+            if not regular_path.exists():
+                continue
+            try:
+                if regular_name not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont(regular_name, str(regular_path)))
+                if bold_path.exists() and bold_name not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont(bold_name, str(bold_path)))
+                    # keep existing report fonts as-is; use unicode font for conclusion
+                self.font_conclusion = regular_name
+                logger.debug("Шрифт для заключения зарегистрирован: %s", regular_path)
+                return
+            except Exception as err:
+                logger.warning("Не удалось зарегистрировать шрифт %s: %s", regular_path, err)
+
+        logger.warning("Unicode-шрифт для заключения не найден, используется Helvetica")
 
     def _header(self) -> list:
         """Верхняя часть: название компании слева, эмблема справа."""
@@ -76,8 +118,8 @@ class PdfExporter:
             Paragraph("System", self.style_company),
         ]
 
-        if self.PATH_TO_LOGO and os.path.exists(self.PATH_TO_LOGO):
-            logo = Image(self.PATH_TO_LOGO, width=30 * mm, height=30 * mm)
+        if self._logo_path.exists():
+            logo = Image(str(self._logo_path), width=30 * mm, height=30 * mm)
             logo.hAlign = "RIGHT"
             logo_block = [logo]
         else:
@@ -148,6 +190,39 @@ class PdfExporter:
             ("ALIGN", (1, 0), (1, -1), "RIGHT"),
         ]))
         return table
+
+    def _load_conclusion_text(self) -> str | None:
+        """Читает текст заключения для текущей записи."""
+        if not self._record_name:
+            return None
+
+        path = self._app_data.path_to_records / self._record_name / CONCLUSION_FILENAME
+        if not path.is_file():
+            return None
+
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as err:
+            logger.warning("Не удалось прочитать заключение %s: %s", path, err)
+            return None
+
+        if not text.strip():
+            return None
+        return text
+
+    def _block_conclusion(self) -> list:
+        """Добавляет заключение на отдельную страницу при наличии conclusion.txt."""
+        text = self._load_conclusion_text()
+        if text is None:
+            return []
+
+        story: list = [PageBreak(), Paragraph("Conclusion", self.style_title)]
+        for line in text.splitlines():
+            if line.strip():
+                story.append(Paragraph(html.escape(line).replace("  ", "&nbsp;&nbsp;"), self.style_conclusion))
+            else:
+                story.append(Spacer(1, 4 * mm))
+        return story
 
     def _empty_plot(self, message: str) -> Image:
         fig, ax = plt.subplots(figsize=(9, 2.0), dpi=150)
@@ -296,27 +371,11 @@ class PdfExporter:
 
         return stage_block
 
-    def load(self, patient: Patient, record_info: RecordInfo, sleep_stage: dict):
+    def load(self, patient: Patient, record_info: RecordInfo, sleep_stage: dict, record_name: str | None = None):
         self._patient = patient
         self._record_info = record_info
         self._sleep_stage = sleep_stage
-
-    # def export(self):
-    #     if self._patient is None:
-    #         return
-    #
-    #     filename = f"report_{self._patient.name}.pdf"
-    #     doc = SimpleDocTemplate(
-    #         filename, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=20 * mm, bottomMargin=20 * mm,
-    #         title="Medical Computer System Report",
-    #     )
-    #
-    #     story = []
-    #     story.extend(self._header())
-    #     story.append(self._patient_box())
-    #     story.extend(self._block_sleep_stages())
-    #
-    #     doc.build(story)
+        self._record_name = record_name
 
     def export(self):
         if self._patient is None:
@@ -351,6 +410,7 @@ class PdfExporter:
         story.extend(self._header())
         story.append(self._patient_box())
         story.extend(self._block_sleep_stages())
+        story.extend(self._block_conclusion())
 
         try:
             doc.build(story)

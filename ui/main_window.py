@@ -86,7 +86,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._process_thread.start()
 
         self._record_service = RecordService(self._app_data)
-        self._pdf_report = PdfExporter()
+        self._pdf_report = PdfExporter(self._app_data)
 
         # metrics, signal
         self._display = Display()   # класс для нативного отображения сигнала
@@ -213,7 +213,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 QMessageBox.StandardButton.Ok
             )
 
-        self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno)
+        self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno, record_name=self._last_selected_bdf)
         self._dashboard.load(
             sleepdata=hypno,
             record_info=record_info,

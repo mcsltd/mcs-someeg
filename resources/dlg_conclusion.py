@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_conclusionrJssmU.ui'
+## Form generated from reading UI file 'dlg_conclusionhXRjAF.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -24,6 +24,9 @@ class Ui_DlgConclusion(object):
         if not DlgConclusion.objectName():
             DlgConclusion.setObjectName(u"DlgConclusion")
         DlgConclusion.resize(705, 509)
+        font = QFont()
+        font.setPointSize(11)
+        DlgConclusion.setFont(font)
         self.verticalLayout_2 = QVBoxLayout(DlgConclusion)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()

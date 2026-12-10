@@ -381,7 +381,7 @@ class EnvelopePlotter(pg.PlotWidget):
         mean_pen = pg.mkPen(self._color, width=2)
         edge_pen = pg.mkPen(self._color, width=1, style=Qt.PenStyle.SolidLine)
         brush_color = pg.mkColor(self._color)
-        brush_color.setAlpha(60)
+        brush_color.setAlpha(30)
         brush = pg.mkBrush(brush_color)
 
         if self._mean_curve is None:
