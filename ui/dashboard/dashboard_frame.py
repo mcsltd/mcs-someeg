@@ -68,6 +68,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
         if self._sleep_plot is None:
             self._sleep_plot = SleepStageWidget()
+            self._sleep_plot.time_selected.connect(self.on_time_selected)
             self.gridLayoutGraph.addWidget(self._sleep_plot, row, column)
         self._sleep_plot.load(
             sleep_data=sleepdata,
@@ -127,6 +128,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if self._resp_plot is None:
             # self._resp_plot = SignalPlotWidget()
             self._resp_plot = EnvelopePlotter(level_step=10)
+            self._resp_plot.time_selected.connect(self.on_time_selected)
 
             self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
         self._resp_plot.show()
@@ -146,6 +148,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if self._hr_plot is None:
             # self._hr_plot = SignalPlotWidget()
             self._hr_plot = EnvelopePlotter()
+            self._hr_plot.time_selected.connect(self.on_time_selected)
 
             self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
         self._hr_plot.show()
@@ -164,6 +167,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.labelActivity.show()
         if self._activity_plot is None:
             self._activity_plot = SignalPlotWidget(height=80)
+            self._activity_plot.time_selected.connect(self.on_time_selected)
             self.gridLayoutGraph.addWidget(self._activity_plot, row, column)
         times, cnt_activity = get_activity_counts(activity, duration_s)
         self._activity_plot.show()
@@ -196,6 +200,15 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             start_time=start_time,
             duration_s=duration_s,
         )
+
+    def on_time_selected(self, seconds: float) -> None:
+        """Перемещает слайдер (и оверлей) к времени, выбранному кликом по графику."""
+        value = int(round(np.clip(
+            seconds,
+            self.horizontalSlider.minimum(),
+            self.horizontalSlider.maximum(),
+        )))
+        self.horizontalSlider.setValue(value)
 
     def on_current_time_changed(self, value: int):
         """Показывает время `start_time + value` в формате `H:M:S`.

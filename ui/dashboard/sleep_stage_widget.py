@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Dict, List, Tuple, Optional
 
-from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtCore import Qt, QPointF, QRectF, Signal
 from PySide6.QtGui import QPainter, QPen, QFont, QFontMetrics, QColor, QPalette, QBrush
 from PySide6.QtWidgets import QWidget, QSizePolicy
 
@@ -54,6 +54,8 @@ class SleepStageWidget(QWidget):
     MARGIN_TOP = 15
     MARGIN_BOTTOM = 0
 
+    time_selected = Signal(float)
+
     def __init__(
             self,
             sleep_data: Optional[Dict[str, List[Tuple[float, float]]]] = None,
@@ -71,6 +73,21 @@ class SleepStageWidget(QWidget):
         self._rebuild()
         self.setMinimumSize(600, 100)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def mousePressEvent(self, event):
+        """Переводит клик по гипнограмме во время от начала записи."""
+        plot_left = self.MARGIN_LEFT
+        plot_right = self.width() - self.MARGIN_RIGHT
+        plot_width = plot_right - plot_left
+        if plot_width <= 0 or self._total_seconds <= 0:
+            return
+
+        click_x = event.position().x()
+        if click_x < plot_left or click_x > plot_right:
+            return
+
+        seconds = (click_x - plot_left) / plot_width * self._total_seconds
+        self.time_selected.emit(max(0.0, min(float(seconds), self._total_seconds)))
 
     def load(self,
              sleep_data: Dict[str, List[Tuple[float, float]]],

@@ -3,13 +3,16 @@ import datetime
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QEvent, Signal
 from PySide6.QtGui import QFont, QPen
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 
 class SignalPlotWidget(QWidget):
     """Виджет для отображения одного сигнала без осей и подписей."""
+
+    time_selected = Signal(float)
+
     def __init__(self, width:int=150, height:int=100, parent=None):
         super().__init__(parent)
 
@@ -23,6 +26,7 @@ class SignalPlotWidget(QWidget):
 
         self._plot.setMenuEnabled(False)
         self._plot.setMouseEnabled(x=False, y=False)
+        self._plot.installEventFilter(self)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -38,6 +42,25 @@ class SignalPlotWidget(QWidget):
 
         self.setMinimumSize(width, height)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def eventFilter(self, watched, event, /):
+        if watched is self._plot and event.type() == QEvent.Type.MouseButtonPress:
+            self._handle_plot_click(event.position())
+        return super().eventFilter(watched, event)
+
+    def _handle_plot_click(self, position) -> None:
+        """Переводит клик по графику во время от начала записи."""
+        if self._duration_s is None or self._duration_s <= 0:
+            return
+
+        view_box = self._plot.getViewBox()
+        scene_pos = self._plot.mapToScene(position.toPoint())
+        view_pos = view_box.mapSceneToView(scene_pos)
+        seconds = view_pos.x()
+        if not np.isfinite(seconds):
+            return
+
+        self.time_selected.emit(max(0.0, min(float(seconds), self._duration_s)))
 
     def set_data(
         self, signal: np.ndarray, color: str | None = None, references: Sequence[float] | None = None,
@@ -175,6 +198,8 @@ class EnvelopePlotter(pg.PlotWidget):
     """
     MAX_LEVEL_LABELS = 6
 
+    time_selected = Signal(float)
+
     def __init__(
             self,
             window_size_sec: float = 60.0,
@@ -229,6 +254,26 @@ class EnvelopePlotter(pg.PlotWidget):
         self.clear = self._clear_plot
 
         self.window_size_sec = window_size_sec
+
+    def mousePressEvent(self, event):
+        """Переводит клик по графику во время от начала записи."""
+        super().mousePressEvent(event)
+
+        duration_s = self._duration_s
+        if duration_s is None or duration_s <= 0:
+            if self._x.size == 0:
+                return
+            duration_s = float(self._x[-1])
+        if duration_s <= 0:
+            return
+
+        scene_pos = self.mapToScene(event.position().toPoint())
+        view_pos = self.getViewBox().mapSceneToView(scene_pos)
+        seconds = view_pos.x()
+        if not np.isfinite(seconds):
+            return
+
+        self.time_selected.emit(max(0.0, min(float(seconds), duration_s)))
 
     @staticmethod
     def _validate_level_step(value: float | None) -> float | None:
