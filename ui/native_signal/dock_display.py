@@ -13,8 +13,6 @@ class DisplayDockWidget(QDockWidget, Ui_DockWidgetDisplay):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
-        self.pushButtonConfig.hide()
-
         self._display = display
         self.verticalLayoutDisplay.addWidget(self._display)
 

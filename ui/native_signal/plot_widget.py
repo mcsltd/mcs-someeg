@@ -83,6 +83,7 @@ class Display(pg.PlotWidget):
         self.setBackground((64, 64, 64))
 
         self._traces = []
+        self._channel_labels: list[tuple[pg.TextItem, float]] = []
         self._window_sec: float | int = 10
         self._duration_sec: float | None = None
         self._current_time: float | int = 10
@@ -90,6 +91,7 @@ class Display(pg.PlotWidget):
 
         pen = pg.mkPen("w")
         font = QFont("Arial", 9)
+        self._channel_label_font = QFont("Arial", 9)
         self.setLabel("left", color="white")
         self.setLabel("bottom", LABEL_SECONDS, color="white")  # "mm:ss",
         for ax in ["bottom", "left"]:
@@ -98,11 +100,14 @@ class Display(pg.PlotWidget):
             self.getAxis(ax).setTickPen(pen)
             self.getAxis(ax).setTextPen(pen)
             self.getAxis(ax).setTickFont(font)
+        self.getAxis("left").setStyle(showValues=False)
 
         view_box = self.getViewBox()
         view_box.setAutoVisible(y=False)
         view_box.setMouseEnabled(x=False, y=False)
         view_box.setMenuEnabled(enableMenu=False)
+        view_box.sigRangeChanged.connect(self._update_channel_labels)
+        view_box.sigResized.connect(self._update_channel_labels)
 
     @property
     def current_time(self):
@@ -190,9 +195,16 @@ class Display(pg.PlotWidget):
 
             self._traces.append(plot)
 
-        self.getAxis("left").setTicks(
-            [[(idx_row * ROW_HEIGHT, rec.channel_name) for idx_row, rec in enumerate(records)]]
-        )
+            label = pg.TextItem(
+                rec.channel_name,
+                color=(230, 230, 230),
+                anchor=(0, 0.5),
+                fill=(64, 64, 64, 180),
+            )
+            label.setFont(self._channel_label_font)
+            label.setZValue(100)
+            self.addItem(label, ignoreBounds=True)
+            self._channel_labels.append((label, idx_row * ROW_HEIGHT))
 
         y_min = -ROW_GAIN - Y_MARGIN
         y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN
@@ -200,6 +212,7 @@ class Display(pg.PlotWidget):
         self.getViewBox().setYRange(y_min, y_max, padding=0)
 
         self._apply_x_range()
+        self._update_channel_labels()
 
     def clear(self):
         """ Очистка полотна графика. """
@@ -210,6 +223,31 @@ class Display(pg.PlotWidget):
         self.getPlotItem().clearPlots()
         self.getAxis("left").setTicks(None)
         self._traces.clear()
+        self._clear_channel_labels()
+
+    def _clear_channel_labels(self) -> None:
+        """Удаляет подписи каналов с графика."""
+        for label, _ in self._channel_labels:
+            self.removeItem(label)
+        self._channel_labels.clear()
+
+    def _update_channel_labels(self, *_args) -> None:
+        """Перерисовывает подписи каналов у левого края области графика."""
+        if not self._channel_labels:
+            return
+
+        view_box = self.getViewBox()
+        (x_min, x_max), (y_min, y_max) = view_box.viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        width = max(view_box.width(), 1)
+        left_x = x_min + 8.0 * (x_max - x_min) / width
+
+        for label, y in self._channel_labels:
+            label.setPos(left_x, y)
 
     @staticmethod
     def _normalize_signal(signal: np.ndarray) -> np.ndarray:
