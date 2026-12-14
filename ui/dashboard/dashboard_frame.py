@@ -2,7 +2,8 @@ import datetime
 
 import numpy as np
 from PySide6.QtCore import QEvent, QRect
-from PySide6.QtWidgets import QFrame, QSizePolicy, QStyle, QStyleOptionSlider
+from PySide6.QtGui import Qt
+from PySide6.QtWidgets import QApplication, QFrame, QSizePolicy, QStyle, QStyleOptionSlider
 
 from domain.models import RecordInfo, ActivityEvents
 from resources.frm_dashboard import Ui_FrmDashboard
@@ -49,7 +50,14 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._slider_insets_measured = False
         self._stretched_slider_geometry = QRect()
 
+        self._overlay_dragging = False
+        self._overlay_drag_source = None
+        self._overlay_cursor_widget = None
+
         self.horizontalSlider.installEventFilter(self)
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
 
     def load(
             self, sleepdata: dict,
@@ -69,6 +77,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if self._sleep_plot is None:
             self._sleep_plot = SleepStageWidget()
             self._sleep_plot.time_selected.connect(self.on_time_selected)
+            self._sleep_plot.installEventFilter(self)
             self.gridLayoutGraph.addWidget(self._sleep_plot, row, column)
         self._sleep_plot.load(
             sleep_data=sleepdata,
@@ -129,6 +138,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             # self._resp_plot = SignalPlotWidget()
             self._resp_plot = EnvelopePlotter(level_step=10)
             self._resp_plot.time_selected.connect(self.on_time_selected)
+            self._resp_plot.installEventFilter(self)
 
             self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
         self._resp_plot.show()
@@ -149,6 +159,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             # self._hr_plot = SignalPlotWidget()
             self._hr_plot = EnvelopePlotter()
             self._hr_plot.time_selected.connect(self.on_time_selected)
+            self._hr_plot.installEventFilter(self)
 
             self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
         self._hr_plot.show()
@@ -168,6 +179,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if self._activity_plot is None:
             self._activity_plot = SignalPlotWidget(height=80)
             self._activity_plot.time_selected.connect(self.on_time_selected)
+            self._activity_plot.installEventFilter(self)
+            self._activity_plot._plot.installEventFilter(self)
             self.gridLayoutGraph.addWidget(self._activity_plot, row, column)
         times, cnt_activity = get_activity_counts(activity, duration_s)
         self._activity_plot.show()
@@ -289,9 +302,68 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             slider.setGeometry(stretched)
             self._overlay.update()
 
+    def _is_dashboard_event(self, watched) -> bool:
+        """True, если событие сигнала пришло от этого дашборда или его потомка."""
+        obj = watched
+        while obj is not None:
+            if obj is self:
+                return True
+            obj = obj.parent()
+        return False
+
+    def _overlay_x_for_event(self, event) -> float:
+        """Переводит глобальный X события в локальные координаты оверлея."""
+        global_pos = event.globalPosition()
+        return float(self._overlay.mapFromGlobal(global_pos.toPoint()).x())
+
+    def _clear_overlay_cursor(self) -> None:
+        if self._overlay_cursor_widget is not None:
+            self._overlay_cursor_widget.unsetCursor()
+            self._overlay_cursor_widget = None
+
     def eventFilter(self, watched, event, /):
         if watched is self.horizontalSlider and event.type() == QEvent.Type.Resize:
             self._stretch_slider_to_graphs()
+
+        if self._overlay_dragging:
+            if event.type() == QEvent.Type.MouseMove:
+                self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
+                return True
+            if event.type() == QEvent.Type.MouseButtonRelease:
+                self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
+                source = self._overlay_drag_source
+                if source is not None:
+                    source.unsetCursor()
+                    source.releaseMouse()
+                self._clear_overlay_cursor()
+                self._overlay_dragging = False
+                self._overlay_drag_source = None
+                return True
+
+        if not self._is_dashboard_event(watched):
+            return super().eventFilter(watched, event)
+
+        if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            overlay_x = self._overlay_x_for_event(event)
+            if self._overlay.is_near_line(overlay_x):
+                self._clear_overlay_cursor()
+                self._overlay_dragging = True
+                self._overlay_drag_source = watched
+                watched.setCursor(Qt.CursorShape.ClosedHandCursor)
+                watched.grabMouse()
+                self._overlay.set_slider_value_from_x(overlay_x)
+                return True
+
+        if event.type() == QEvent.Type.MouseMove and not self._overlay_dragging:
+            overlay_x = self._overlay_x_for_event(event)
+            if self._overlay.is_near_line(overlay_x):
+                if self._overlay_cursor_widget is not watched:
+                    self._clear_overlay_cursor()
+                    self._overlay_cursor_widget = watched
+                watched.setCursor(Qt.CursorShape.SizeHorCursor)
+            else:
+                self._clear_overlay_cursor()
+
         return super().eventFilter(watched, event)
 
     def showEvent(self, event):

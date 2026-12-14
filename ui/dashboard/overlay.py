@@ -6,6 +6,8 @@ from PySide6.QtWidgets import QWidget, QSlider, QStyle, QStyleOptionSlider
 class LineOverlay(QWidget):
     """ Оверлей поверх панели метрик сна для визуальной навигации """
 
+    DRAG_TOLERANCE_PX = 8
+
     def __init__(self, slider: QSlider, parent: QWidget | None = None):
         super().__init__(parent)
 
@@ -55,6 +57,43 @@ class LineOverlay(QWidget):
             self._slider.height() // 2,
         )
         return self._slider.mapTo(self.parent(), local_center)
+
+    def line_x(self) -> float:
+        """X линии в локальных координатах оверлея."""
+        parent_pos = self._get_slider_coord()
+        return float(self.mapFromParent(parent_pos).x())
+
+    def is_near_line(self, overlay_x: float) -> bool:
+        return abs(overlay_x - self.line_x()) <= self.DRAG_TOLERANCE_PX
+
+    def set_slider_value_from_x(self, overlay_x: float) -> None:
+        """Перемещает слайдер в значение, соответствующее X оверлея."""
+        opt = QStyleOptionSlider()
+        self._slider.initStyleOption(opt)
+
+        style = self._slider.style()
+        groove_rect = style.subControlRect(
+            QStyle.ComplexControl.CC_Slider, opt,
+            QStyle.SubControl.SC_SliderGroove, self._slider,
+        )
+        handle_rect = style.subControlRect(
+            QStyle.ComplexControl.CC_Slider, opt,
+            QStyle.SubControl.SC_SliderHandle, self._slider,
+        )
+
+        slider_min = groove_rect.x()
+        slider_max = groove_rect.right() - handle_rect.width() + 1
+        span = slider_max - slider_min
+        if span <= 0:
+            return
+
+        parent_point = self.mapToParent(QPoint(int(round(overlay_x)), 0))
+        slider_point = self._slider.mapFromParent(parent_point)
+        value = QStyle.sliderValueFromPosition(
+            self._slider.minimum(), self._slider.maximum(),
+            slider_point.x() - slider_min, span, opt.upsideDown,
+        )
+        self._slider.setValue(int(value))
 
     def paintEvent(self, event, /):
         painter = QPainter(self)
