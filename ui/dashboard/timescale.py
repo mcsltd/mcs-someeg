@@ -10,7 +10,7 @@ from utils.sleep_metrics import format_clock_time
 
 TIME_LABEL_COLOR = QColor(0, 0, 0)
 GRID_COLOR = QColor(225, 225, 225)
-N_TICKS = 10
+HOUR_STEPS = (1, 2, 3, 4, 6, 8, 12, 24)
 
 
 class TimeScaleWidget(QWidget):
@@ -33,10 +33,12 @@ class TimeScaleWidget(QWidget):
         self.setFixedHeight(40)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-    def load(self,
-             sleep_data: Dict[str, List[Tuple[float, float]]],
-             start_time: Optional[datetime.datetime] = None,
-             duration_s: Optional[float] = None) -> None:
+    def load(
+            self,
+            sleep_data: Dict[str, List[Tuple[float, float]]],
+            start_time: Optional[datetime.datetime] = None,
+            duration_s: Optional[float] = None
+    ) -> None:
         """Загружает гипнограмму и перерисовывает временную шкалу.
 
         :param duration_s: длительность записи из `RecordInfo`; используется
@@ -70,6 +72,29 @@ class TimeScaleWidget(QWidget):
         """Форматирует подпись шкалы через общий формат времени дашборда."""
         return format_clock_time(start_time, seconds_from_start)
 
+    def _tick_step_seconds(self, plot_width: float, label_width: float) -> int:
+        """Возвращает шаг меток в секундах, кратный часу, чтобы подписи не накладывались."""
+        min_spacing_px = label_width + 16
+        for hours in HOUR_STEPS:
+            step_sec = hours * 3600
+            spacing_px = (step_sec / self._total_seconds) * plot_width
+            if spacing_px >= min_spacing_px:
+                return step_sec
+        return HOUR_STEPS[-1] * 3600
+
+    def _iter_hour_ticks(self, step_sec: int):
+        """Итератор по меткам времени, выровненным на целые часы."""
+        hour0 = self.start_time.replace(minute=0, second=0, microsecond=0)
+        if hour0 < self.start_time:
+            hour0 += datetime.timedelta(hours=1)
+
+        sec = (hour0 - self.start_time).total_seconds()
+        eps = 1e-6
+        while sec <= self._total_seconds + eps:
+            if sec >= -eps:
+                yield sec
+            sec += step_sec
+
     def paintEvent(self, event, /):
         """ Отрисовка временной шкалы """
         painter = QPainter(self)
@@ -100,8 +125,21 @@ class TimeScaleWidget(QWidget):
         grid_pen = QPen(GRID_COLOR)
         grid_pen.setWidth(1)
 
-        for i in range(N_TICKS + 1):
-            sec = self._total_seconds * i / N_TICKS
+        sample_label = self._format_time(0, self.start_time.replace(minute=0, second=0, microsecond=0))
+        label_width = fm.horizontalAdvance(sample_label)
+        step_sec = self._tick_step_seconds(plot_width, label_width)
+
+        start_label = self._format_time(0, self.start_time)
+        end_label = self._format_time(self._total_seconds, self.start_time)
+        start_tw = fm.horizontalAdvance(start_label)
+        end_tw = fm.horizontalAdvance(end_label)
+        start_x = plot_left
+        end_x = plot_right - end_tw
+        edge_pad = 6
+        start_right = start_x + start_tw + edge_pad
+        end_left = end_x - edge_pad
+
+        for sec in self._iter_hour_ticks(step_sec):
             x = plot_left + (sec / self._total_seconds) * plot_width
 
             painter.setPen(grid_pen)
@@ -112,8 +150,19 @@ class TimeScaleWidget(QWidget):
             tw = fm.horizontalAdvance(label)
             label_x = x - tw / 2.0
             label_x = max(plot_left, min(label_x, plot_right - tw))
+            label_right = label_x + tw
+
+            if label_x < start_right or label_right > end_left:
+                continue
+
             painter.drawText(
                 QPointF(label_x, plot_bottom + fm.height() + 4), label
             )
+
+        # Точное время начала и конца записи по краям шкалы.
+        painter.setPen(QPen(TIME_LABEL_COLOR))
+        painter.drawText(QPointF(start_x, plot_bottom + fm.height() + 4), start_label)
+        if end_x >= start_right:
+            painter.drawText(QPointF(end_x, plot_bottom + fm.height() + 4), end_label)
 
         painter.end()

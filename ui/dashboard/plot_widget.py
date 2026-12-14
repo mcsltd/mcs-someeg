@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+import datetime
 
 import numpy as np
 import pyqtgraph as pg
@@ -31,6 +32,9 @@ class SignalPlotWidget(QWidget):
         self._ruler: pg.PlotDataItem | None = None
         self._top_label: pg.TextItem | None = None
         self._bottom_label: pg.TextItem | None = None
+        self._hour_lines: list[pg.InfiniteLine] = []
+        self._start_time: datetime.datetime | None = None
+        self._duration_s: float | None = None
 
         self.setMinimumSize(width, height)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -38,30 +42,50 @@ class SignalPlotWidget(QWidget):
     def set_data(
         self, signal: np.ndarray, color: str | None = None, references: Sequence[float] | None = None,
             limit_y: bool = False,
+            x: np.ndarray | None = None,
+            start_time: datetime.datetime | None = None,
+            duration_s: float | None = None,
     ) -> None:
         """Принимает одномерный сигнал и рисует его заданным цветом."""
         signal = np.asarray(signal, dtype=float)
+        self._start_time = start_time
+        self._duration_s = float(duration_s) if duration_s is not None else None
         if color is None:
             color = "k"
 
         pen = pg.mkPen(color, width=1)
+        x_data = None if x is None else np.asarray(x, dtype=float)
         if self._curve is None:
-            self._curve = self._plot.plot(signal, pen=pen)
+            if x_data is None:
+                self._curve = self._plot.plot(signal, pen=pen)
+            else:
+                self._curve = self._plot.plot(x_data, signal, pen=pen)
             self._curve.setDownsampling(auto=True, method="peak")
             self._curve.setClipToView(True)
         else:
             self._curve.setPen(pen)
-            self._curve.setData(signal)
+            if x_data is None:
+                self._curve.setData(signal)
+            else:
+                self._curve.setData(x_data, signal)
 
         values = [] if references is None else [float(value) for value in references]
-        x_offset = 0.02 * (signal.size - 1) if signal.size > 1 else 0.0
+        if x_data is not None and x_data.size > 1:
+            x_offset = float(x_data[0]) + 0.02 * float(x_data[-1] - x_data[0])
+            x_min, x_max = float(x_data[0]), float(x_data[-1])
+            if self._duration_s is not None and self._duration_s > 0:
+                x_min, x_max = 0.0, self._duration_s
+            self._plot.setXRange(x_min, x_max, padding=0)
+        else:
+            x_offset = 0.02 * (signal.size - 1) if signal.size > 1 else 0.0
+            if signal.size > 1:
+                self._plot.setXRange(0, signal.size - 1, padding=0)
         self._set_references(values, x_offset)
-
-        if signal.size > 1:
-            self._plot.setXRange(0, signal.size - 1, padding=0)
 
         if limit_y and values:
             self._plot.setYRange(min(values), max(values), padding=0)
+
+        self._update_hour_lines()
 
     def _set_references(self, values: Sequence[float], x_offset: float) -> None:
         for item in (self._ruler, self._top_label, self._bottom_label):
@@ -106,12 +130,38 @@ class SignalPlotWidget(QWidget):
         self._plot.addItem(self._top_label)
         self._plot.addItem(self._bottom_label)
 
+    def _clear_hour_lines(self) -> None:
+        for line in self._hour_lines:
+            self._plot.removeItem(line)
+        self._hour_lines.clear()
+
+    def _update_hour_lines(self) -> None:
+        self._clear_hour_lines()
+        if self._start_time is None or self._duration_s is None or self._duration_s <= 0:
+            return
+
+        hour0 = self._start_time.replace(minute=0, second=0, microsecond=0)
+        if hour0 < self._start_time:
+            hour0 = hour0 + datetime.timedelta(hours=1)
+
+        sec = (hour0 - self._start_time).total_seconds()
+        eps = 1e-6
+        pen = pg.mkPen(color=(170, 170, 170), width=1)
+        while sec <= self._duration_s + eps:
+            if sec >= -eps:
+                line = pg.InfiniteLine(pos=sec, angle=90, movable=False, pen=pen)
+                line.setZValue(-10)
+                self._plot.addItem(line, ignoreBounds=True)
+                self._hour_lines.append(line)
+            sec += 3600
+
     def clear(self) -> None:
         self._plot.clear()
         self._curve = None
         self._ruler = None
         self._top_label = None
         self._bottom_label = None
+        self._hour_lines.clear()
 
 class EnvelopePlotter(pg.PlotWidget):
     """
@@ -151,6 +201,9 @@ class EnvelopePlotter(pg.PlotWidget):
         self._level_labels: list[pg.TextItem] = []
         self._level_font = QFont("Arial", 9)
         self._level_font.setBold(True)
+        self._hour_lines: list[pg.InfiniteLine] = []
+        self._start_time: datetime.datetime | None = None
+        self._duration_s: float | None = None
 
         self._x: np.ndarray = np.array([])
         self._mean: np.ndarray = np.array([])
@@ -231,6 +284,37 @@ class EnvelopePlotter(pg.PlotWidget):
         for label in self._level_labels:
             self.removeItem(label)
         self._level_labels.clear()
+
+    def _clear_hour_lines(self) -> None:
+        for line in self._hour_lines:
+            self.removeItem(line)
+        self._hour_lines.clear()
+
+    def _update_hour_lines(self) -> None:
+        self._clear_hour_lines()
+        if self._start_time is None:
+            return
+        if self._x.size == 0:
+            return
+
+        duration_s = self._duration_s
+        if duration_s is None or duration_s <= 0:
+            duration_s = float(self._x[-1])
+
+        hour0 = self._start_time.replace(minute=0, second=0, microsecond=0)
+        if hour0 < self._start_time:
+            hour0 = hour0 + datetime.timedelta(hours=1)
+
+        sec = (hour0 - self._start_time).total_seconds()
+        eps = 1e-6
+        pen = pg.mkPen(color=(170, 170, 170), width=1)
+        while sec <= duration_s + eps:
+            if sec >= -eps:
+                line = pg.InfiniteLine(pos=sec, angle=90, movable=False, pen=pen)
+                line.setZValue(-10)
+                self.addItem(line, ignoreBounds=True)
+                self._hour_lines.append(line)
+            sec += 3600
 
     def _update_level_labels(self, *_args) -> None:
         """Перерисовывает числовые уровни у левого края области графика."""
@@ -353,11 +437,15 @@ class EnvelopePlotter(pg.PlotWidget):
             signal: np.ndarray,
             color: str | None = None,
             fs: float | None = None,
+            start_time: datetime.datetime | None = None,
+            duration_s: float | None = None,
     ) -> None:
         """Принимает сигнал и рисует envelope (mean/min/max) с заданным окном."""
         signal = np.asarray(signal, dtype=float).ravel()
         self._signal = signal
         self._color = "k" if color is None else color
+        self._start_time = start_time
+        self._duration_s = float(duration_s) if duration_s is not None else None
         if fs is not None:
             fs = float(fs)
             if not np.isfinite(fs) or fs <= 0:
@@ -405,6 +493,7 @@ class EnvelopePlotter(pg.PlotWidget):
             self.setXRange(float(x[0]), float(x[-1]), padding=0)
 
         self._update_level_labels()
+        self._update_hour_lines()
 
     def _clear_plot(self) -> None:
         """Очищает график и сбрасывает ссылки на его элементы."""
@@ -414,6 +503,7 @@ class EnvelopePlotter(pg.PlotWidget):
         self._max_curve = None
         self._fill = None
         self._level_labels.clear()
+        self._hour_lines.clear()
         self.getAxis("left").setTicks(None)
         self._x = np.array([])
         self._mean = np.array([])

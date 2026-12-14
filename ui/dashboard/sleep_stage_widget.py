@@ -29,7 +29,6 @@ STAGE_LABEL_COLOR = QColor(0, 0, 0)
 
 STAGE_LABEL_PADDING = 8
 
-
 class SleepStageWidget(QWidget):
     """
     Виджет для отображения гипнограммы стадий сна.
@@ -73,7 +72,6 @@ class SleepStageWidget(QWidget):
         self.setMinimumSize(600, 100)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
-
     def load(self,
              sleep_data: Dict[str, List[Tuple[float, float]]],
              start_time: Optional[datetime] = None,
@@ -106,7 +104,6 @@ class SleepStageWidget(QWidget):
                 (end for _, end, _ in self._segments), default=0.0
             )
 
-
     def _collect_segments(self) -> List[Tuple[float, float, str]]:
         segments = []
         for stage, intervals in self.sleep_data.items():
@@ -121,6 +118,22 @@ class SleepStageWidget(QWidget):
     def _format_time(seconds_from_start: float, start_time: datetime) -> str:
         """Форматирует подпись времени через общий формат `H:M:S`."""
         return format_clock_time(start_time, seconds_from_start)
+
+    def _iter_hour_offsets(self):
+        """Возвращает смещения (сек от начала записи) для границ целых часов."""
+        if self.start_time is None or self._total_seconds <= 0:
+            return
+        from datetime import timedelta
+
+        hour0 = self.start_time.replace(minute=0, second=0, microsecond=0)
+        if hour0 < self.start_time:
+            hour0 = hour0 + timedelta(hours=1)
+        sec = (hour0 - self.start_time).total_seconds()
+        eps = 1e-6
+        while sec <= self._total_seconds + eps:
+            if sec >= -eps:
+                yield sec
+            sec += 3600
 
     def paintEvent(self, event):
         """ отрисовка стадий сна """
@@ -154,6 +167,8 @@ class SleepStageWidget(QWidget):
         # сетка
         grid_pen = QPen(QColor(225, 225, 225))
         grid_pen.setWidth(1)
+        hour_pen = QPen(QColor(170, 170, 170))
+        hour_pen.setWidth(1)
         axis_pen = QPen(QColor(80, 80, 80))
         axis_pen.setWidth(1)
 
@@ -168,23 +183,11 @@ class SleepStageWidget(QWidget):
             painter.setPen(grid_pen)
             painter.drawLine(QPointF(plot_left, y), QPointF(plot_right, y))
 
-        # Вертикальные линии сетки + чёрные подписи времени
-        # n_ticks = 8
-        # for i in range(n_ticks + 1):
-        #     sec = self._total_seconds * i / n_ticks
-        #     x = plot_left + (sec / self._total_seconds) * plot_width
-        #     painter.setPen(grid_pen)
-        #     painter.drawLine(QPointF(x, plot_top), QPointF(x, plot_bottom))
-        #
-        #     painter.setPen(QPen(TIME_LABEL_COLOR))
-        #     label = self._format_time(sec, self.start_time)
-        #     tw = fm.horizontalAdvance(label)
-        #
-        #     label_x = x - tw / 2.0
-        #     label_x = max(plot_left, min(label_x, plot_right - tw))
-        #     painter.drawText(
-        #         QPointF(label_x, plot_bottom + fm.height() + 4), label
-        #     )
+        # Вертикальные линии на границах целых часов.
+        painter.setPen(hour_pen)
+        for sec in self._iter_hour_offsets():
+            x = plot_left + (sec / self._total_seconds) * plot_width
+            painter.drawLine(QPointF(x, plot_top), QPointF(x, plot_bottom))
 
         # Оси
         painter.setPen(axis_pen)

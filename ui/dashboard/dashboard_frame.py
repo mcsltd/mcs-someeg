@@ -64,6 +64,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             record_info.duration.total_seconds()
             if record_info.duration is not None else None
         )
+        self._start_time = record_info.start_time
 
         if self._sleep_plot is None:
             self._sleep_plot = SleepStageWidget()
@@ -75,7 +76,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         )
 
         if pulse is not None:
-            self._setup_pulse(pulse)
+            self._setup_pulse(pulse, duration_s)
         else:
             self.labelPulse.hide()
             if self._hr_plot is not None:
@@ -83,7 +84,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 self._hr_plot.hide()
 
         if respiratory is not None:
-            self._setup_respiratory(respiratory)
+            self._setup_respiratory(respiratory, duration_s)
         else:
             self.labelResp.hide()
             if self._resp_plot is not None:
@@ -97,8 +98,6 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             if self._activity_plot is not None:
                 self._activity_plot.clear()
                 self._activity_plot.hide()
-
-        self._start_time = record_info.start_time
 
         self._setup_timescale(
             sleep_data=sleepdata,
@@ -121,7 +120,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.setSingleStep(10)
         self.horizontalSlider.setValue(min(10, maximum))
 
-    def _setup_respiratory(self, respiratory: np.ndarray):
+    def _setup_respiratory(self, respiratory: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения дыхания """
         self.labelResp.show()
         row, column = 3, 1
@@ -132,9 +131,15 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
         self._resp_plot.show()
         # self._resp_plot.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
-        self._resp_plot.set_data(respiratory, color="blue", fs=250)
+        self._resp_plot.set_data(
+            respiratory,
+            color="blue",
+            fs=250,
+            start_time=self._start_time,
+            duration_s=duration_s,
+        )
 
-    def _setup_pulse(self, pulse: np.ndarray):
+    def _setup_pulse(self, pulse: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения чсс """
         self.labelPulse.show()
         row, column = 4,1
@@ -144,7 +149,13 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
             self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
         self._hr_plot.show()
-        self._hr_plot.set_data(pulse, color="red", fs=250)
+        self._hr_plot.set_data(
+            pulse,
+            color="red",
+            fs=250,
+            start_time=self._start_time,
+            duration_s=duration_s,
+        )
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
         """ метод установки виджета активности """
@@ -156,7 +167,13 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.gridLayoutGraph.addWidget(self._activity_plot, row, column)
         times, cnt_activity = get_activity_counts(activity, duration_s)
         self._activity_plot.show()
-        self._activity_plot.set_data(cnt_activity, color="green")
+        self._activity_plot.set_data(
+            cnt_activity,
+            color="green",
+            x=times,
+            start_time=self._start_time,
+            duration_s=duration_s,
+        )
 
     def _setup_timescale(
             self,
