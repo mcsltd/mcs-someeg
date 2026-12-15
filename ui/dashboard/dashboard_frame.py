@@ -186,6 +186,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._activity_plot.show()
         self._activity_plot.set_data(
             cnt_activity,
+            limit_y=True,
+            limit_x=True,
             color="green",
             x=times,
             start_time=self._start_time,

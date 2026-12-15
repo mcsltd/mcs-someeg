@@ -64,7 +64,7 @@ class SignalPlotWidget(QWidget):
 
     def set_data(
         self, signal: np.ndarray, color: str | None = None, references: Sequence[float] | None = None,
-            limit_y: bool = False,
+            limit_y: bool = False, limit_x: bool = True,
             x: np.ndarray | None = None,
             start_time: datetime.datetime | None = None,
             duration_s: float | None = None,
@@ -107,6 +107,9 @@ class SignalPlotWidget(QWidget):
 
         if limit_y and values:
             self._plot.setYRange(min(values), max(values), padding=0)
+
+        if limit_x:
+            self._plot.setXRange(min(x_data), max(x_data), padding=0)
 
         self._update_hour_lines()
 
