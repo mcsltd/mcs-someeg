@@ -14,7 +14,6 @@ from infrastructure.bdf_reader import BdfReaderWorker
 from infrastructure.converter.sms_converter import SmsConverterWorker
 from infrastructure.pdf_report import PdfExporter
 from resources.main_window import Ui_MainWindow
-from services.record_info_exporter import export_record_to_json
 from services.record_service import RecordService
 from services.sleep_classifier import ClassifierWorker
 from ui.dashboard.dashboard_frame import DashboardSleepMetrics
@@ -137,11 +136,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             events: list[SmsEvents]
     ) -> None:
         """ конвертация файла прошла успешно """
-        try:
-            path_to_json = export_record_to_json(patient, info, record_dir=self._app_data.path_to_records)
-            logger.info(f"Сохранение данных о с конвертированной записи: {path_to_json}")
-        except Exception as err:
-            logger.error(f"Ошибка сохранения данных в JSON: {err}")
         try:
             self._record_service.save_record(patient, info)
         except Exception as err:

@@ -245,7 +245,7 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
 
     def _get_records(self):
         """ получение списка всех записей и заполнение таблицы """
-        records = load_archive_records(self._app_data.path_to_records)
+        records = load_archive_records(self._app_data.path_to_records, self._app_data)
         self._populate_list(records)
         self._populate_table(records)
         self._set_count_label(len(records))

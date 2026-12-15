@@ -98,5 +98,33 @@ def upsert_record(
     connection.commit()
 
 
+def get_all_records(connection: Connection) -> dict[str, dict]:
+    """ получение всех записей из базы данных """
+    cur = connection.execute(
+        """
+        SELECT dir_name, source_filename, patient_fio, patient_birthday, started_at, duration_sec
+        FROM records
+        ORDER BY dir_name ASC
+        """
+    )
+    rows: dict[str, dict] = {}
+    for (
+        dir_name,
+        source_filename,
+        patient_fio,
+        patient_birthday,
+        started_at,
+        duration_sec,
+    ) in cur.fetchall():
+        rows[str(dir_name)] = {
+            "patient_fio": patient_fio,
+            "birthday": patient_birthday,
+            "record_started_at": started_at,
+            "duration": duration_sec,
+            "source_filename": source_filename,
+        }
+    return rows
+
+
 def init_db(conn):
     create_table_record(conn)

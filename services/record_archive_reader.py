@@ -3,7 +3,10 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+from config import AppData
 from domain.models import RecordArchiveInfo
+from infrastructure.db import create_connection
+from infrastructure.query import get_all_records
 from utils.sleep_metrics import get_total_sleep_time
 
 logger = logging.getLogger(__name__)
@@ -104,13 +107,43 @@ def _has_bdf(record_dir: Path) -> bool:
         return False
 
 
-def load_archive_record(record_dir: Path) -> ArchiveRecord:
+def _load_db_records(app_data: AppData | None) -> dict[str, dict]:
+    """ загрузка метаданных записей из базы данных """
+    if app_data is None:
+        return {}
+
+    try:
+        with create_connection(app_data) as conn:
+            return get_all_records(conn)
+    except Exception as err:
+        logger.warning("Не удалось прочитать записи из БД: %s", err)
+        return {}
+
+
+def _info_from_db_row(row: dict) -> RecordArchiveInfo | None:
+    """ преобразование строки БД в метаданные записи """
+    try:
+        return RecordArchiveInfo.from_json_dict(row)
+    except (TypeError, ValueError) as err:
+        logger.warning("Не удалось разобрать данные записи из БД: %s", err)
+        return None
+
+
+def load_archive_record(
+    record_dir: Path,
+    db_records: dict[str, dict] | None = None,
+) -> ArchiveRecord:
     """ загрузка одной записи архива """
     record_dir = Path(record_dir)
-    json_path = find_record_json(record_dir)
-    info = _load_archive_info(json_path) if json_path is not None else None
-    if json_path is None:
-        logger.debug("Для записи %s не найден JSON с метаданными", record_dir.name)
+    db_records = db_records or {}
+    db_row = db_records.get(record_dir.name)
+
+    info = _info_from_db_row(db_row) if db_row is not None else None
+    if info is None:
+        json_path = find_record_json(record_dir)
+        info = _load_archive_info(json_path) if json_path is not None else None
+        if json_path is None and db_row is None:
+            logger.debug("Для записи %s не найдены метаданные в БД и JSON", record_dir.name)
 
     has_metrics, metrics_total_sleep_s = _load_metrics(record_dir)
 
@@ -124,9 +157,13 @@ def load_archive_record(record_dir: Path) -> ArchiveRecord:
     )
 
 
-def load_archive_records(records_dir: Path) -> list[ArchiveRecord]:
+def load_archive_records(
+    records_dir: Path,
+    app_data: AppData | None = None,
+) -> list[ArchiveRecord]:
     """ загрузка всех записей архива, отсортированных по имени """
     records_dir = Path(records_dir)
+    db_records = _load_db_records(app_data)
     try:
         record_dirs = sorted(
             (path for path in records_dir.iterdir() if path.is_dir()),
@@ -136,4 +173,4 @@ def load_archive_records(records_dir: Path) -> list[ArchiveRecord]:
         logger.warning("Не удалось прочитать директорию записей %s: %s", records_dir, err)
         return []
 
-    return [load_archive_record(path) for path in record_dirs]
+    return [load_archive_record(path, db_records=db_records) for path in record_dirs]
