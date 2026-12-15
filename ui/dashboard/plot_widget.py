@@ -9,11 +9,19 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 
 
 class SignalPlotWidget(QWidget):
-    """Виджет для отображения одного сигнала без осей и подписей."""
+    """Виджет для отображения одного сигнала с числовыми метками слева."""
+
+    MAX_LEVEL_LABELS = 6
 
     time_selected = Signal(float)
 
-    def __init__(self, width:int=150, height:int=100, parent=None):
+    def __init__(
+            self,
+            width:int=150,
+            height:int=100,
+            level_step: float | None = None,
+            parent=None,
+    ):
         super().__init__(parent)
 
         self._plot = pg.PlotWidget()
@@ -21,7 +29,13 @@ class SignalPlotWidget(QWidget):
         self._plot.hideButtons()
         self._plot.setMenuEnabled(False)
 
-        self._plot.getAxis("left").setVisible(False)
+        self._level_step = self._validate_level_step(level_step)
+        self._level_labels: list[pg.TextItem] = []
+        self._level_font = QFont("Arial", 9)
+        self._level_font.setBold(True)
+
+        self._setup_left_axis()
+
         self._plot.getAxis("bottom").setVisible(False)
 
         self._plot.setMenuEnabled(False)
@@ -40,8 +54,35 @@ class SignalPlotWidget(QWidget):
         self._start_time: datetime.datetime | None = None
         self._duration_s: float | None = None
 
+        view_box = self._plot.getViewBox()
+        view_box.sigRangeChanged.connect(self._update_level_labels)
+        view_box.sigResized.connect(self._update_level_labels)
+
         self.setMinimumSize(width, height)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    @staticmethod
+    def _validate_level_step(value: float | None) -> float | None:
+        """Проверяет фиксированный шаг числовых уровней."""
+        if value is None:
+            return None
+        value = float(value)
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError("level_step должен быть положительным числом")
+        return value
+
+    def _setup_left_axis(self) -> None:
+        axis = self._plot.getAxis("left")
+        axis.setVisible(True)
+        pen = pg.mkPen(color="black")
+        font = QFont("Arial", 9)
+        axis.setPen(pen)
+        axis.setTickPen(pen)
+        axis.setTextPen(pen)
+        axis.setTickFont(font)
+        axis.setStyle(showValues=False, maxTickLevel=0, tickLength=-7)
+        if self._level_step is not None:
+            axis.setTickSpacing(levels=[(self._level_step, 0.0)])
 
     def eventFilter(self, watched, event, /):
         if watched is self._plot and event.type() == QEvent.Type.MouseButtonPress:
@@ -61,6 +102,66 @@ class SignalPlotWidget(QWidget):
             return
 
         self.time_selected.emit(max(0.0, min(float(seconds), self._duration_s)))
+
+    def _major_tick_values(self, y_min: float, y_max: float) -> list[float]:
+        """Возвращает значения только крупных тиков левой оси."""
+        axis = self._plot.getAxis("left")
+        levels = axis.tickSpacing(y_min, y_max, max(int(axis.height()), 1))
+        if not levels:
+            return []
+
+        spacing, offset = levels[0]
+        if spacing <= 0:
+            return []
+
+        if self._level_step is None:
+            while (y_max - y_min) / spacing > self.MAX_LEVEL_LABELS:
+                spacing *= 2
+
+        start = np.ceil((y_min - offset) / spacing) * spacing + offset
+        values = np.arange(start, y_max + spacing * 1e-9, spacing)
+        return [float(value) for value in values if y_min <= value <= y_max]
+
+    def _clear_level_labels(self) -> None:
+        """Удаляет подписи числовых уровней с графика."""
+        for label in self._level_labels:
+            self._plot.removeItem(label)
+        self._level_labels.clear()
+
+    def _update_level_labels(self, *_args) -> None:
+        """Перерисовывает числовые уровни у левого края области графика."""
+        self._clear_level_labels()
+
+        if self._curve is None:
+            return
+
+        (x_min, x_max), (y_min, y_max) = self._plot.getViewBox().viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        values = self._major_tick_values(y_min, y_max)
+        if not values:
+            return
+
+        self._plot.getAxis("left").setTicks([[(value, "") for value in values]])
+
+        width = max(self._plot.getViewBox().width(), 1)
+        left_x = x_min + 8.0 * (x_max - x_min) / width
+
+        for value in values:
+            label = pg.TextItem(
+                f"{value:g}",
+                color="black",
+                anchor=(0, 0.5),
+                fill=(255, 255, 255, 200),
+            )
+            label.setFont(self._level_font)
+            label.setZValue(100)
+            label.setPos(left_x, value)
+            self._plot.addItem(label, ignoreBounds=True)
+            self._level_labels.append(label)
 
     def set_data(
         self, signal: np.ndarray, color: str | None = None, references: Sequence[float] | None = None,
@@ -111,6 +212,7 @@ class SignalPlotWidget(QWidget):
         if limit_x:
             self._plot.setXRange(min(x_data), max(x_data), padding=0)
 
+        self._update_level_labels()
         self._update_hour_lines()
 
     def _set_references(self, values: Sequence[float], x_offset: float) -> None:
@@ -187,6 +289,8 @@ class SignalPlotWidget(QWidget):
         self._ruler = None
         self._top_label = None
         self._bottom_label = None
+        self._clear_level_labels()
+        self._plot.getAxis("left").setTicks(None)
         self._hour_lines.clear()
 
 class EnvelopePlotter(pg.PlotWidget):
