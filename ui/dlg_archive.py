@@ -3,7 +3,7 @@ import shutil
 from pathlib import Path
 
 from PySide6.QtCore import Signal, Qt
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -65,12 +65,17 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
         self._table.setSortingEnabled(False)
         self._table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
+        font = QFont()
+        font.setPointSize(10)
+        font.setWeight(QFont.Weight.DemiBold)
+
         header = self._table.horizontalHeader()
         header.setSectionsMovable(False)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         header.setMinimumSectionSize(40)
         header.setHighlightSections(False)
+        header.setFont(font)
         self._table.setColumnWidth(0, 44)
 
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

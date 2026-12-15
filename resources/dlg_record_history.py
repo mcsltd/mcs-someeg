@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_record_historyDoDunH.ui'
+## Form generated from reading UI file 'dlg_record_historyJSfNwx.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -23,7 +23,7 @@ class Ui_DlgRecordHistory(object):
     def setupUi(self, DlgRecordHistory):
         if not DlgRecordHistory.objectName():
             DlgRecordHistory.setObjectName(u"DlgRecordHistory")
-        DlgRecordHistory.resize(598, 453)
+        DlgRecordHistory.resize(772, 451)
         self.verticalLayout_2 = QVBoxLayout(DlgRecordHistory)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
