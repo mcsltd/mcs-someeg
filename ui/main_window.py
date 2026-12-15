@@ -142,6 +142,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             logger.info(f"Сохранение данных о с конвертированной записи: {path_to_json}")
         except Exception as err:
             logger.error(f"Ошибка сохранения данных в JSON: {err}")
+        try:
+            self._record_service.save_record(patient, info)
+        except Exception as err:
+            logger.error("Ошибка сохранения записи в БД: %s", err)
         self.signal_process_requested.emit(patient, info, records, events)
 
     def _on_convert_failed(self, err_msg: str):
@@ -167,7 +171,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
         self._dlg_waiting.close()
 
-    def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: list[SmsEvents]):
+    def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: SmsEvents):
         """ bdf прочитан """
         if events is not None:
             battery = events.battery

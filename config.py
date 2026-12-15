@@ -16,4 +16,4 @@ class AppData:
         self.path_to_records.mkdir(exist_ok=True)
         logger.debug("%s: директория с записями: %s", self.__class__, self.path_to_records)
 
-        self.db_name = self.app_dir / "test.db"
+        self.db_name = self.app_dir / "someeg.db"

@@ -1,7 +1,7 @@
 import logging
 from sqlite3 import Connection
 
-from domain.models import Patient
+from domain.models import Patient, RecordInfo
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +53,50 @@ def create_table_record(connection: Connection):
             updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
         );
     """)
+
+
+def upsert_record(
+    connection: Connection,
+    *,
+    dir_name: str,
+    source_filename: str | None,
+    patient: Patient,
+    record_info: RecordInfo,
+) -> None:
+    stmt = """
+        INSERT INTO records (
+            dir_name,
+            source_filename,
+            patient_fio,
+            patient_birthday,
+            started_at,
+            duration_sec
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(dir_name) DO UPDATE SET
+            source_filename = COALESCE(excluded.source_filename, records.source_filename),
+            patient_fio = excluded.patient_fio,
+            patient_birthday = excluded.patient_birthday,
+            started_at = excluded.started_at,
+            duration_sec = excluded.duration_sec,
+            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    """
+    birthday = patient.birthday.isoformat() if patient.birthday else None
+    started_at = record_info.start_time.isoformat() if record_info.start_time else None
+    duration_sec = record_info.duration.total_seconds() if record_info.duration else None
+    connection.execute(
+        stmt,
+        (
+            dir_name,
+            source_filename,
+            patient.name,
+            birthday,
+            started_at,
+            duration_sec,
+        ),
+    )
+    connection.commit()
+
 
 def init_db(conn):
     create_table_record(conn)
