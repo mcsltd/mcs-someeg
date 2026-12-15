@@ -43,18 +43,16 @@ def create_table_record(connection: Connection):
     cur.execute("""
         CREATE TABLE IF NOT EXISTS records(
             id INTEGER PRIMARY KEY,
-            filename TEXT,
-            patient_id INTEGER
+            dir_name TEXT NOT NULL UNIQUE,
+            source_filename TEXT,
+            patient_fio TEXT,
+            patient_birthday TEXT,
+            started_at TEXT,
+            duration_sec REAL,
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
         );
     """)
 
 def init_db(conn):
-    create_table_patient(conn)
     create_table_record(conn)
-
-def test_insert_patient(conn: Connection):
-    p = Patient(
-        name="Andrey", gender="1", age=26, birthday="17 aug 2000", bmi=40
-    )
-    # insert_patient(conn, patient=p)
-    logger.debug("Patient=%s", get_all_patients(connection=conn))
