@@ -144,18 +144,21 @@ class PdfExporter:
     def _patient_box(self) -> Table:
         """Прямоугольник с полями ФИО / Дата рождения / Пол."""
         patient = self._patient
+        print(f"{patient=}")
+
+        name = "Неизвестно" if patient.name is None else patient.name
+        sex = "Неуказан" if patient.gender is None else patient.gender
+        birthday = "Неуказано" if str(patient.birthday) is None else str(patient.birthday)
+
         rows = [
             [
-                Paragraph("Name:", self.style_field_label),
-                Paragraph(patient.name, self.style_field_value),
+                Paragraph("Name:", self.style_field_label), Paragraph(name, self.style_field_value),
             ],
             [
-                Paragraph("Birthday:", self.style_field_label),
-                Paragraph(str(patient.birthday), self.style_field_value),
+                Paragraph("Birthday:", self.style_field_label), Paragraph(birthday, self.style_field_value),
             ],
             [
-                Paragraph("Sex:", self.style_field_label),
-                Paragraph(patient.gender, self.style_field_value),
+                Paragraph("Sex:", self.style_field_label), Paragraph(sex, self.style_field_value),
             ],
         ]
 
@@ -348,6 +351,9 @@ class PdfExporter:
 
     def _block_sleep_stages(self) -> list:
         stages: dict = self._sleep_stage or {}
+
+        if "channels" in self._sleep_stage:
+            stages.pop("channels")
 
         left_metrics = get_general_sleep_metrics(stages)
         right_metrics = get_stage_metrics(stages)

@@ -216,7 +216,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 QMessageBox.StandardButton.Ok
             )
 
-        self._pdf_report.load(patient=patient, record_info=record_info, sleep_stage=hypno, record_name=self._last_selected_bdf)
+        self._pdf_report.load(
+            patient=patient,
+            record_info=record_info,
+            sleep_stage=hypno,
+            record_name=self._last_selected_bdf
+        )
         self._dashboard.load(
             sleepdata=hypno,
             record_info=record_info,
