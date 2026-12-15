@@ -182,6 +182,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 record_info.duration.total_seconds()
                 if record_info.duration is not None else None
             ),
+            events=events
         )
 
         tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)

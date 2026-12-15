@@ -3,9 +3,10 @@ import logging
 
 import numpy as np
 import pyqtgraph as pg
+from PySide6 import QtCore
 from PySide6.QtGui import QFont
 
-from domain.models import Record
+from domain.models import Record, SmsEvents
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
 
@@ -15,6 +16,7 @@ ROW_HEIGHT = 1.0
 ROW_GAIN = 0.6
 Y_MARGIN = 0.2
 CLIP_PERCENTILES = (1, 99)
+EVENT_LABEL_AREA = 0.5  # запас сверху под подписи событий (в единицах Y)
 
 logger = logging.getLogger(__name__)
 
@@ -82,16 +84,19 @@ class Display(pg.PlotWidget):
         self.showGrid(x=True, y=False)
         self.setBackground((64, 64, 64))
 
+        self._event_items: list[dict] = []
         self._traces = []
         self._channel_labels: list[tuple[pg.TextItem, float]] = []
         self._window_sec: float | int = 10
         self._duration_sec: float | None = None
         self._current_time: float | int = 10
         self._offset_seconds = 0  # секунды от полуночи до начала записи
+        self._start_time: datetime.datetime | None = None
 
         pen = pg.mkPen("w")
         font = QFont("Arial", 9)
         self._channel_label_font = QFont("Arial", 9)
+        self._event_label_font = QFont("Arial", 8)
         self.setLabel("left", color="white")
         self.setLabel("bottom", LABEL_SECONDS, color="white")  # "mm:ss",
         for ax in ["bottom", "left"]:
@@ -108,6 +113,8 @@ class Display(pg.PlotWidget):
         view_box.setMenuEnabled(enableMenu=False)
         view_box.sigRangeChanged.connect(self._update_channel_labels)
         view_box.sigResized.connect(self._update_channel_labels)
+        view_box.sigRangeChanged.connect(self._layout_event_labels)
+        view_box.sigResized.connect(self._layout_event_labels)
 
     @property
     def current_time(self):
@@ -157,12 +164,14 @@ class Display(pg.PlotWidget):
             self,
             start_time: datetime.datetime | None,
             records: list[Record],
+            events: SmsEvents,
             duration_s: float | None = None,
     ):
         """Загружает сигналы и подготавливает временную ось.
 
         :param start_time: время начала записи; задаёт подписи оси и смещение X.
         :param records: сигналы с частотой дискретизации.
+        :param events: события
         :param duration_s: длительность записи из `RecordInfo`; если не задана,
             вычисляется по первому сигналу.
         """
@@ -207,12 +216,52 @@ class Display(pg.PlotWidget):
             self._channel_labels.append((label, idx_row * ROW_HEIGHT))
 
         y_min = -ROW_GAIN - Y_MARGIN
-        y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN
+        y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN + EVENT_LABEL_AREA
         self.getViewBox().enableAutoRange(y=False)
         self.getViewBox().setYRange(y_min, y_max, padding=0)
 
         self._apply_x_range()
         self._update_channel_labels()
+        self._show_activity_events(events)
+
+    def _show_activity_events(self, events: SmsEvents):
+        activity = events.activity
+        if activity.times.size == 0:
+            return
+
+        # База времени должна совпадать с осью (полночь даты начала записи).
+        if self._start_time is not None:
+            time_base = self._start_time.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
+            time_base = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+
+        for t, ev in zip(activity.times, activity.activity):
+            desc = "Orientation" if ev == 1 else "N"
+            x = float(t) + self._offset_seconds
+            time_text = format_clock_time(time_base, x)
+
+            line = pg.InfiniteLine(
+                pos=x,
+                angle=90,
+                pen=pg.mkPen("w", width=1, style=QtCore.Qt.PenStyle.DashLine),
+                movable=False,
+            )
+            self.addItem(line)
+
+            label = pg.TextItem(
+                f"{desc}\n{time_text}",
+                color=(245, 245, 245),
+                anchor=(0, 0),  # верхний-левый угол привязываем к точке события
+                fill=(40, 40, 40, 180),
+            )
+            label.setFont(self._event_label_font)
+            label.setZValue(200)
+            self.addItem(label, ignoreBounds=True)
+
+            self._event_items.append({"line": line, "label": label, "x": x})
+
+        self._layout_event_labels()
+        logger.debug(f"Событий активности добавлено: {len(self._event_items)}")
 
     def clear(self):
         """ Очистка полотна графика. """
@@ -224,6 +273,18 @@ class Display(pg.PlotWidget):
         self.getAxis("left").setTicks(None)
         self._traces.clear()
         self._clear_channel_labels()
+        self._clear_event_items()
+
+    def _clear_event_items(self) -> None:
+        """Удаляет линии и текстовые подписи событий активности."""
+        for item in self._event_items:
+            line = item.get("line")
+            label = item.get("label")
+            if line is not None:
+                self.removeItem(line)
+            if label is not None:
+                self.removeItem(label)
+        self._event_items.clear()
 
     def _clear_channel_labels(self) -> None:
         """Удаляет подписи каналов с графика."""
@@ -248,6 +309,83 @@ class Display(pg.PlotWidget):
 
         for label, y in self._channel_labels:
             label.setPos(left_x, y)
+
+    def _layout_event_labels(self, *_args) -> None:
+        """Раскладывает подписи событий по рядам, чтобы избежать наложений."""
+        if not self._event_items:
+            return
+
+        view_box = self.getViewBox()
+        (x_min, x_max), (y_min, y_max) = view_box.viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        width_px = max(view_box.width(), 1)
+        height_px = max(view_box.height(), 1)
+        x_span = x_max - x_min
+        y_span = y_max - y_min
+        px_to_y = y_span / height_px
+
+        # Отступы в пикселях.
+        x_gap_px = 6.0
+        y_gap_px = 2.0
+        top_pad_px = 4.0
+        bottom_pad_px = 2.0
+        min_label_height_px = 18.0
+
+        items = sorted(self._event_items, key=lambda item: float(item["x"]))
+        row_right_edges_px: list[float] = []
+
+        # Верхняя граница для anchor=(0, 1) (верхний-левый угол текста).
+        max_top_y = y_max - top_pad_px * px_to_y
+
+        for item in items:
+            label: pg.TextItem = item["label"]
+            x = float(item["x"])
+
+            label_width_px = max(float(label.boundingRect().width()), 40.0)
+            label_height_px = max(float(label.boundingRect().height()), min_label_height_px)
+            row_height_px = label_height_px + y_gap_px
+
+            x_px = (x - x_min) / x_span * width_px
+
+            # Для событий вне экрана раскладку по рядам не делаем, но держим внутри оси Y.
+            if x_px > width_px + label_width_px or (x_px + label_width_px) < -label_width_px:
+                y = max_top_y
+                min_top_y = y_min + (bottom_pad_px + label_height_px) * px_to_y
+                if y < min_top_y:
+                    y = min_top_y
+                label.setPos(x, y)
+                continue
+
+            row = 0
+            while row < len(row_right_edges_px) and x_px < row_right_edges_px[row] + x_gap_px:
+                row += 1
+
+            # Ограничиваем число рядов областью видимости, чтобы подписи не выходили за ось Y.
+            available_px = max(height_px - top_pad_px - bottom_pad_px - label_height_px, 0.0)
+            max_rows = max(int(available_px // row_height_px) + 1, 1)
+            if row >= max_rows:
+                row = max_rows - 1
+
+            if row >= len(row_right_edges_px):
+                # добиваем список, чтобы индексы существовали
+                while len(row_right_edges_px) <= row:
+                    row_right_edges_px.append(float("-inf"))
+            row_right_edges_px[row] = x_px + label_width_px
+
+            y = max_top_y - row * row_height_px * px_to_y
+
+            # Clamp внутри видимого диапазона Y (anchor в верхнем-левом углу подписи).
+            min_top_y = y_min + (bottom_pad_px + label_height_px) * px_to_y
+            if y < min_top_y:
+                y = min_top_y
+            if y > max_top_y:
+                y = max_top_y
+
+            label.setPos(x, y)
 
     @staticmethod
     def _normalize_signal(signal: np.ndarray) -> np.ndarray:
