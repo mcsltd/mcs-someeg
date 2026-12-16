@@ -1,20 +1,137 @@
-import numpy as np
+from dataclasses import dataclass, field
+
 import neurokit2 as nk
+import numpy as np
 
 from domain.models import Record
 
 
-def heart_rate(record: Record | None) -> np.ndarray | None:
-    """ расчёт кол-ва ударов сердца в минуту """
+@dataclass
+class EcgAnalysisResult:
+    """Результат анализа ЭКГ-сигнала канала ECG-M1."""
+
+    heart_rate: np.ndarray
+    max_asystole_sec: float
+    max_hr: float
+    min_hr: float
+    avg_hr: float
+    std_deviation_hr: float
+    channel_label: str = field(default="ECG-M1")
+
+
+def get_r_peaks(record: Record | None) -> np.ndarray | None:
+    """Возвращает индексы R-пиков для канала ECG-M1."""
+    if record is None or record.channel_name != "ECG-M1":
+        return None
+    if record.fs is None or record.fs <= 0:
+        return np.array([], dtype=int)
+
+    sig = np.asarray(record.signal, dtype=float)
+    if sig.size == 0 or not np.isfinite(sig).any():
+        return np.array([], dtype=int)
+
+    try:
+        sig_cleaned = nk.ecg_clean(sig, sampling_rate=record.fs)
+        _, info = nk.ecg_peaks(sig_cleaned, sampling_rate=record.fs)
+    except (TypeError, ValueError, IndexError):
+        return np.array([], dtype=int)
+    return np.asarray(info.get("ECG_R_Peaks", []), dtype=int)
+
+
+def _signal_length(record: Record) -> int:
+    """Длина сигнала в отсчётах."""
+    if record.signal is None:
+        return 0
+    return np.asarray(record.signal).size
+
+
+def _heart_rate_from_peaks(
+        r_peaks: np.ndarray | None,
+        fs: int | float,
+        desired_length: int,
+) -> np.ndarray:
+    """ЧСС в уд/мин, интерполированная на всю длину сигнала."""
+    desired_length = int(desired_length)
+    if desired_length <= 0:
+        return np.array([], dtype=float)
+
+    peaks = np.asarray(r_peaks, dtype=int) if r_peaks is not None else np.array([], dtype=int)
+    peaks = peaks[(peaks >= 0) & (peaks < desired_length)]
+    if peaks.size <= 3 or fs is None or fs <= 0:
+        return np.full(desired_length, np.nan)
+
+    return np.asarray(
+        nk.ecg_rate(peaks, sampling_rate=fs, desired_length=desired_length),
+        dtype=float,
+    )
+
+
+def get_analysis_hr(record: Record | None) -> EcgAnalysisResult | None:
+    """Расчёт метрик анализа ЭКГ по записи канала ECG-M1."""
     if record is None or record.channel_name != "ECG-M1":
         return None
 
-    sig = record.signal
-    sig_cleaned = nk.ecg_clean(sig, sampling_rate=record.fs)
-    _, info = nk.ecg_peaks(sig_cleaned, sampling_rate=record.fs)
-    heart_rate_per_minute = nk.ecg_rate(
-        info["ECG_R_Peaks"],
-        sampling_rate=record.fs,
-        desired_length=len(sig_cleaned),
+    r_peaks = get_r_peaks(record)
+    hr = _heart_rate_from_peaks(r_peaks, record.fs, _signal_length(record))
+
+    return EcgAnalysisResult(
+        heart_rate=hr,
+        max_asystole_sec=get_longest_asystole(r_peaks, record.fs),
+        max_hr=get_max_hr(hr),
+        min_hr=calc_min_hr(hr),
+        avg_hr=calc_avg_hr(hr),
+        std_deviation_hr=calc_std_deviation_hr(hr),
+        channel_label=record.channel_name,
     )
-    return heart_rate_per_minute
+
+
+def heart_rate(record: Record | None) -> np.ndarray | None:
+    """ расчёт кол-ва ударов сердца в минуту """
+    r_peaks = get_r_peaks(record)
+    if r_peaks is None:
+        return None
+    return _heart_rate_from_peaks(r_peaks, record.fs, _signal_length(record))
+
+
+def get_idx_peaks_and_time(record: Record | None) -> np.ndarray | None:
+    """Возвращает индексы R-пиков (совместимый алиас `get_r_peaks`)."""
+    return get_r_peaks(record)
+
+
+def get_longest_asystole(r_peaks: np.ndarray | None, fs: int | float) -> float:
+    """Максимальный интервал между соседними R-пиками, в секундах."""
+    if r_peaks is None or fs is None or fs <= 0:
+        return 0.0
+
+    peaks = np.asarray(r_peaks, dtype=float)
+    if peaks.size < 2:
+        return 0.0
+    return float(np.max(np.diff(peaks)) / fs)
+
+
+def _finite_values(values: np.ndarray | None) -> np.ndarray:
+    """Только конечные числовые значения для расчёта статистик."""
+    if values is None:
+        return np.array([], dtype=float)
+    arr = np.asarray(values, dtype=float)
+    return arr[np.isfinite(arr)]
+
+
+def get_max_hr(hr: np.ndarray | None) -> float:
+    values = _finite_values(hr)
+    return float(np.max(values)) if values.size else float("nan")
+
+
+def calc_min_hr(hr: np.ndarray | None) -> float:
+    values = _finite_values(hr)
+    return float(np.min(values)) if values.size else float("nan")
+
+
+def calc_avg_hr(hr: np.ndarray | None) -> float:
+    values = _finite_values(hr)
+    return float(np.average(values)) if values.size else float("nan")
+
+
+def calc_std_deviation_hr(hr: np.ndarray | None) -> float:
+    values = _finite_values(hr)
+    return float(np.std(values)) if values.size else float("nan")
