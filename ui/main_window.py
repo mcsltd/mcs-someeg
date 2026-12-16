@@ -7,7 +7,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
 
 from config import AppData
-from domain.hrv import heart_rate
+from domain.hrv import heart_rate, get_analysis_hr
 from domain.models import Patient, RecordInfo, Record, SmsEvents
 from domain.respiratory import respiratory_rate
 from infrastructure.bdf_reader import BdfReaderWorker
@@ -189,6 +189,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         resp = respiratory_rate(tr_sens_rec)
         pulse = heart_rate(ecg_m_rec)
 
+        ecg_analyse = get_analysis_hr(ecg_m_rec)
+
         if self._frm_general_info is None:
             self._frm_general_info = FrmGeneralInfo(self)
             self._frm_general_info.load_data(patient, record_info)
@@ -219,6 +221,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             patient=patient,
             record_info=record_info,
             sleep_stage=hypno,
+            ecg_analyse=ecg_analyse,
             record_name=self._last_selected_bdf
         )
         self._dashboard.load(

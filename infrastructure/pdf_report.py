@@ -10,6 +10,7 @@ import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+from matplotlib.ticker import PercentFormatter
 
 from datetime import datetime, timedelta
 
@@ -26,8 +27,11 @@ from reportlab.platypus import (
 )
 
 from config import AppData
+from domain.hrv import EcgAnalysisResult
 from domain.models import Patient, RecordInfo
-from utils.sleep_metrics import get_general_sleep_metrics, get_stage_metrics
+from utils.sleep_metrics import (
+    get_general_sleep_metrics, get_stage_metrics, format_clock_time,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +54,7 @@ PDF_REPORT_FILENAME = "report.pdf"
 class PdfExporter:
 
     def __init__(self, app_data: AppData):
+        self._ecg_analyse: EcgAnalysisResult | None = None
         self.filename = None
         self._app_data = app_data
 
@@ -194,6 +199,49 @@ class PdfExporter:
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+        ]))
+        return table
+
+    def _build_hr_metric_table(self) -> Table:
+        """Строит таблицу метрик ЧСС: метрика, значение, астрономическое время."""
+        analysis = self._ecg_analyse
+        start = self._record_info.start_time if self._record_info else None
+
+        def clock(seconds: float) -> str:
+            if start is None or seconds is None or not np.isfinite(seconds):
+                return "n/a"
+            return format_clock_time(start, float(seconds))
+
+        rows = [
+            ("Metric", "Value", "Time"),
+            ("Longest Asystole [s]", f"{analysis.max_asystole_sec.value}",
+             clock(analysis.max_asystole_sec.time)),
+            ("Max HR [bpm]", f"{analysis.max_hr.value}", clock(analysis.max_hr.time)),
+            ("Min HR [bpm]", f"{analysis.min_hr.value}", clock(analysis.min_hr.time)),
+            ("Average HR [bpm]", f"{analysis.avg_hr}", "–"),
+            ("Std. deviation [bpm]", f"{analysis.std_deviation_hr}", "–"),
+        ]
+        data = [
+            [
+                Paragraph(a, self.style_field_label),
+                Paragraph(b, self.style_field_value),
+                Paragraph(c, self.style_field_value),
+            ]
+            for a, b, c in rows
+        ]
+
+        table = Table(data, colWidths=[44 * mm, 20 * mm, 26 * mm])
+        table.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#003399")),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
         ]))
         return table
 
@@ -349,6 +397,79 @@ class PdfExporter:
 
         return Image(buf, width=170 * mm, height=45 * mm)
 
+    def _build_hr_histogram(self, height: float | None = None) -> Image:
+        """Гистограмма распределения ЧСС."""
+        if self._ecg_analyse is None or self._ecg_analyse.heart_rate is None:
+            return self._empty_plot("No heart rate data")
+
+        values = np.asarray(self._ecg_analyse.heart_rate, dtype=float)
+        values = values[np.isfinite(values)]
+        if values.size == 0:
+            return self._empty_plot("No heart rate data")
+
+        target_width = 77 * mm
+        target_height = height if height is not None else 22 * mm
+        fig, ax = plt.subplots(figsize=(9, 9 * target_height / target_width), dpi=300)
+        counts, bin_edges = np.histogram(values, bins=20)
+        percentages = counts / counts.sum() * 100.0
+        centers = (bin_edges[:-1] + bin_edges[1:]) / 2
+        ax.bar(
+            centers,
+            percentages,
+            width=np.diff(bin_edges) * 0.8,
+            color="#003399",
+            edgecolor="#333",
+            linewidth=1,
+        )
+        ax.set_xlabel("Heart rate [bpm]", fontdict={"size":14})
+        ax.set_ylabel("Samples [%]", fontdict={"size":14})
+        ax.tick_params(axis="both", labelsize=14)
+        ax.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", linestyle="-", color="#B0C4DE", linewidth=0.5, alpha=0.7)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.set_ylim([0.0, 100.0])
+        
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight")
+        plt.close(fig)
+        buf.seek(0)
+
+        return Image(buf, width=target_width, height=target_height)
+
+    def _block_hr_analyse(self) -> list:
+        """ блок анализа вариабельности ритма """
+        hr_block = [
+            Spacer(0, 5 * mm),
+            Paragraph("Heart Rate", self.style_title),
+        ]
+
+        if self._ecg_analyse is None:
+            hr_block.append(self._empty_plot("No ECG data"))
+            return hr_block
+
+        left_table = self._build_hr_metric_table()
+        _, table_height = left_table.wrap(90 * mm, 1000 * mm)
+        hr_histogram = self._build_hr_histogram(height=table_height)
+
+        wrapper = Table(
+            [[left_table, "", hr_histogram]],
+            colWidths=[90 * mm, 3 * mm, 77 * mm],
+        )
+        wrapper.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]))
+
+        hr_block.append(wrapper)
+
+        return hr_block
+
     def _block_sleep_stages(self) -> list:
         stages: dict = self._sleep_stage or {}
 
@@ -380,10 +501,16 @@ class PdfExporter:
 
         return stage_block
 
-    def load(self, patient: Patient, record_info: RecordInfo, sleep_stage: dict, record_name: str | None = None):
+    def load(
+            self,
+            patient: Patient, record_info: RecordInfo,
+            sleep_stage: dict,
+            ecg_analyse: EcgAnalysisResult | None,
+            record_name: str | None = None):
         self._patient = patient
         self._record_info = record_info
         self._sleep_stage = sleep_stage
+        self._ecg_analyse = ecg_analyse
         self._record_name = record_name
 
     @property
@@ -412,6 +539,7 @@ class PdfExporter:
         story.extend(self._header())
         story.append(self._patient_box())
         story.extend(self._block_sleep_stages())
+        story.extend(self._block_hr_analyse())
         story.extend(self._block_conclusion())
 
         doc.build(story)

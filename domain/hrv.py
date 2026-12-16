@@ -5,15 +5,30 @@ import numpy as np
 
 from domain.models import Record
 
+@dataclass
+class MaxAsystole:
+    time: float
+    value: float
+
+@dataclass
+class MaxHR:
+    time: float
+    value: float
+
+@dataclass
+class MinHR:
+    time: float
+    value: float
+
 
 @dataclass
 class EcgAnalysisResult:
     """Результат анализа ЭКГ-сигнала канала ECG-M1."""
 
     heart_rate: np.ndarray
-    max_asystole_sec: float
-    max_hr: float
-    min_hr: float
+    max_asystole_sec: MaxAsystole
+    max_hr: MaxHR
+    min_hr: MinHR
     avg_hr: float
     std_deviation_hr: float
     channel_label: str = field(default="ECG-M1")
@@ -76,9 +91,9 @@ def get_analysis_hr(record: Record | None) -> EcgAnalysisResult | None:
 
     return EcgAnalysisResult(
         heart_rate=hr,
-        max_asystole_sec=get_longest_asystole(r_peaks, record.fs),
-        max_hr=get_max_hr(hr),
-        min_hr=calc_min_hr(hr),
+        max_asystole_sec=get_max_asystole(r_peaks, record.fs),
+        max_hr=get_max_hr(hr, record.fs),
+        min_hr=get_min_hr(hr, record.fs),
         avg_hr=calc_avg_hr(hr),
         std_deviation_hr=calc_std_deviation_hr(hr),
         channel_label=record.channel_name,
@@ -106,7 +121,24 @@ def get_longest_asystole(r_peaks: np.ndarray | None, fs: int | float) -> float:
     peaks = np.asarray(r_peaks, dtype=float)
     if peaks.size < 2:
         return 0.0
-    return float(np.max(np.diff(peaks)) / fs)
+    return np.round(float(np.max(np.diff(peaks)) / fs), 1)
+
+
+def get_max_asystole(r_peaks: np.ndarray | None, fs: int | float) -> MaxAsystole:
+    """Максимальная асистолия и время её начала в секундах от начала записи."""
+    value = get_longest_asystole(r_peaks, fs)
+    if r_peaks is None or fs is None or fs <= 0:
+        return MaxAsystole(value=value, time=float("nan"))
+
+    peaks = np.asarray(r_peaks, dtype=float)
+    if peaks.size < 2:
+        return MaxAsystole(value=value, time=float("nan"))
+
+    idx = int(np.argmax(np.diff(peaks)))
+    return MaxAsystole(
+        value=value,
+        time=round(float(peaks[idx]) / fs, 1),
+    )
 
 
 def _finite_values(values: np.ndarray | None) -> np.ndarray:
@@ -117,21 +149,55 @@ def _finite_values(values: np.ndarray | None) -> np.ndarray:
     return arr[np.isfinite(arr)]
 
 
-def get_max_hr(hr: np.ndarray | None) -> float:
+def calc_max_hr(hr: np.ndarray | None) -> float:
     values = _finite_values(hr)
-    return float(np.max(values)) if values.size else float("nan")
+    return int(np.max(values)) if values.size else float("nan")
+
+
+def get_max_hr(hr: np.ndarray | None, fs: int | float) -> MaxHR:
+    """Максимальная ЧСС и время её достижения в секундах от начала записи."""
+    if hr is None or fs is None or fs <= 0:
+        return MaxHR(value=float("nan"), time=float("nan"))
+
+    values = np.asarray(hr, dtype=float)
+    finite = np.isfinite(values)
+    if not finite.any():
+        return MaxHR(value=float("nan"), time=float("nan"))
+
+    idx = int(np.nanargmax(np.where(finite, values, np.nan)))
+    return MaxHR(
+        value=int(values[idx]),
+        time=round(idx / fs, 1),
+    )
 
 
 def calc_min_hr(hr: np.ndarray | None) -> float:
     values = _finite_values(hr)
-    return float(np.min(values)) if values.size else float("nan")
+    return int(np.min(values)) if values.size else float("nan")
+
+
+def get_min_hr(hr: np.ndarray | None, fs: int | float) -> MinHR:
+    """Минимальная ЧСС и время её достижения в секундах от начала записи."""
+    if hr is None or fs is None or fs <= 0:
+        return MinHR(value=float("nan"), time=float("nan"))
+
+    values = np.asarray(hr, dtype=float)
+    finite = np.isfinite(values)
+    if not finite.any():
+        return MinHR(value=float("nan"), time=float("nan"))
+
+    idx = int(np.nanargmin(np.where(finite, values, np.nan)))
+    return MinHR(
+        value=int(values[idx]),
+        time=round(idx / fs, 1),
+    )
 
 
 def calc_avg_hr(hr: np.ndarray | None) -> float:
     values = _finite_values(hr)
-    return float(np.average(values)) if values.size else float("nan")
+    return int(np.average(values)) if values.size else float("nan")
 
 
 def calc_std_deviation_hr(hr: np.ndarray | None) -> float:
     values = _finite_values(hr)
-    return float(np.std(values)) if values.size else float("nan")
+    return np.round(float(np.std(values)), 1) if values.size else float("nan")
