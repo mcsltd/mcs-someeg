@@ -1,7 +1,7 @@
 import datetime
 
 import numpy as np
-from PySide6.QtCore import QEvent, QRect
+from PySide6.QtCore import QEvent, QPoint, QRect
 from PySide6.QtGui import Qt
 from PySide6.QtWidgets import (
     QApplication,
@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QStyle,
     QStyleOptionSlider,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -37,6 +38,10 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
+        self.labelPulse.setText("ЧСС,\nуд/мин")
+        self.labelResp.setText("Дыхание,\nвд/мин")
+        self.labelActivity.setText("Активность,\nсобытий/мин")
+
         self._signal_display = signal_display  # график, который двигает слайдер
         self._start_time: datetime.datetime | None = None
         self._syncing_view = False  # защита от петли setValue -> sigRangeChanged
@@ -46,6 +51,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.horizontalSlider.valueChanged.connect(self._signal_display.on_current_time_changed)
         self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
+        self.horizontalSlider.sliderMoved.connect(self._show_slider_tooltip)
+        self.horizontalSlider.sliderReleased.connect(QToolTip.hideText)
 
         self._activity_plot = None
         self._timescale_widget = None
@@ -163,6 +170,30 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self.horizontalSlider.setRange(0, maximum)
         self.horizontalSlider.setSingleStep(10)
         self.horizontalSlider.setValue(min(10, maximum))
+
+    def _show_slider_tooltip(self, value: int) -> None:
+        """Показывает tooltip с текущим временем при перетаскивании слайдера."""
+        text = (
+            format_clock_time(self._start_time, value)
+            if self._start_time is not None
+            else to_hhmmss(value)
+        )
+
+        option = QStyleOptionSlider()
+        self.horizontalSlider.initStyleOption(option)
+        option.sliderPosition = value
+        option.sliderValue = value
+
+        handle_rect = self.horizontalSlider.style().subControlRect(
+            QStyle.ComplexControl.CC_Slider,
+            option,
+            QStyle.SubControl.SC_SliderHandle,
+            self.horizontalSlider,
+        )
+        global_pos = self.horizontalSlider.mapToGlobal(
+            QPoint(handle_rect.center().x(), handle_rect.top() - 8)
+        )
+        QToolTip.showText(global_pos, text, self.horizontalSlider, handle_rect)
 
     def _setup_respiratory(self, respiratory: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения дыхания """
@@ -368,9 +399,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if self._overlay_dragging:
             if event.type() == QEvent.Type.MouseMove:
                 self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
+                self._show_slider_tooltip(self.horizontalSlider.value())
                 return True
             if event.type() == QEvent.Type.MouseButtonRelease:
                 self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
+                self._show_slider_tooltip(self.horizontalSlider.value())
                 source = self._overlay_drag_source
                 if source is not None:
                     source.unsetCursor()
@@ -378,6 +411,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 self._clear_overlay_cursor()
                 self._overlay_dragging = False
                 self._overlay_drag_source = None
+                QToolTip.hideText()
                 return True
 
         if not self._is_dashboard_event(watched):
@@ -392,6 +426,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 watched.setCursor(Qt.CursorShape.ClosedHandCursor)
                 watched.grabMouse()
                 self._overlay.set_slider_value_from_x(overlay_x)
+                self._show_slider_tooltip(self.horizontalSlider.value())
                 return True
 
         if event.type() == QEvent.Type.MouseMove and not self._overlay_dragging:
