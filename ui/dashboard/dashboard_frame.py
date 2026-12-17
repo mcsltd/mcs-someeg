@@ -50,7 +50,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.horizontalSlider.valueChanged.connect(self._signal_display.on_current_time_changed)
-        self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
+        # self.horizontalSlider.valueChanged.connect(self.on_current_time_changed)
         self.horizontalSlider.sliderMoved.connect(self._show_slider_tooltip)
         self.horizontalSlider.sliderReleased.connect(QToolTip.hideText)
 
@@ -294,15 +294,15 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         )))
         self.horizontalSlider.setValue(value)
 
-    def on_current_time_changed(self, value: int):
-        """Показывает время `start_time + value` в формате `H:M:S`.
-
-        Если время начала неизвестно, отображается смещение от начала записи.
-        """
-        if self._start_time is None:
-            self.labelCurrentTime.setText(to_hhmmss(value))
-            return
-        self.labelCurrentTime.setText(format_clock_time(self._start_time, value))
+    # def on_current_time_changed(self, value: int):
+    #     """Показывает время `start_time + value` в формате `H:M:S`.
+    #
+    #     Если время начала неизвестно, отображается смещение от начала записи.
+    #     """
+    #     if self._start_time is None:
+    #         self.labelCurrentTime.setText(to_hhmmss(value))
+    #         return
+    #     self.labelCurrentTime.setText(format_clock_time(self._start_time, value))
 
     def set_current_time(self, _, view_range):
         """Синхронизирует слайдер с центром видимого диапазона графика.

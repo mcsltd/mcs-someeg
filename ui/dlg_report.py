@@ -75,7 +75,7 @@ class DlgReport(QDialog):
         self._btn_fit = self._make_button("По ширине", "Вписать страницу по ширине", self._fit_to_width)
         self._btn_save = self._make_button("Сохранить как…", "Сохранить отчёт в файл", self._save_as)
         self._btn_open = self._make_button("Открыть в системе", "Открыть отчёт во внешней программе", self._open_external)
-        self._btn_close = self._make_button("Закрыть", "Закрыть окно отчёта", self.close)
+        # self._btn_close = self._make_button("Закрыть", "Закрыть окно отчёта", self.close)
 
         toolbar = QHBoxLayout()
         toolbar.setSpacing(4)
@@ -89,7 +89,7 @@ class DlgReport(QDialog):
         toolbar.addStretch()
         toolbar.addWidget(self._btn_save)
         toolbar.addWidget(self._btn_open)
-        toolbar.addWidget(self._btn_close)
+        # toolbar.addWidget(self._btn_close)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
