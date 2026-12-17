@@ -441,6 +441,47 @@ class PdfExporter:
 
         return Image(buf, width=target_width, height=target_height)
 
+
+    def _build_resp_metric_table(self) -> Table:
+        """Строит таблицу метрик для анализа дыхания: метрика, значение, астрономическое время."""
+        analysis: RespAnalysisResult = self._resp_analyse
+        start = self._record_info.start_time if self._record_info else None
+
+        def clock(seconds: float) -> str:
+            if start is None or seconds is None or not np.isfinite(seconds):
+                return "n/a"
+            return format_clock_time(start, float(seconds))
+
+        rows = [
+            ("Metric", "Value", "Time"),
+            ("Max Respiratory Rate [bpm]", f"{analysis.max_resp_rate.value}", clock(analysis.max_resp_rate.time)),
+            ("Min Respiratory Rate [bpm]", f"{analysis.min_resp_rate.value}", clock(analysis.min_resp_rate.time)),
+            ("Average Respiratory Rate [bpm]", f"{analysis.avg_resp_rate}", "–"),
+        ]
+        data = [
+            [
+                Paragraph(a, self.style_field_label),
+                Paragraph(b, self.style_field_value),
+                Paragraph(c, self.style_field_value),
+            ]
+            for a, b, c in rows
+        ]
+
+        table = Table(data, colWidths=[44 * mm, 20 * mm, 26 * mm])
+        table.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#003399")),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ]))
+        return table
+
     def _block_respiratory_analyse(self) -> list:
         resp_block = [
             Spacer(0, 5 * mm),
@@ -449,6 +490,10 @@ class PdfExporter:
             Paragraph(f"Channel: {self._resp_analyse.channel_label}", self.style_small),
             Spacer(0, 2 * mm),
         ]
+
+        metrics = self._build_resp_metric_table()
+        resp_block.append(metrics)
+
         return resp_block
 
     def _block_hr_analyse(self) -> list:
