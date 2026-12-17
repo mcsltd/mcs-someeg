@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon
+from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QWidget
 
 from config import AppData
 from domain.hrv import heart_rate, get_analysis_hr
@@ -23,7 +23,7 @@ from ui.dlg_archive import DlgRecordArchive
 from ui.dlg_conclusion import DlgConclusion
 from ui.dlg_report import DlgReport
 from ui.info_frame import FrmGeneralInfo
-from ui.native_signal import DisplayDockWidget, Display
+from ui.native_signal import Display
 from ui.waiting_dialog import DlgWaiting
 from utils.export import METRICS_FILENAME, load_cache
 
@@ -92,38 +92,43 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # metrics, signal
         self._display = Display()   # класс для нативного отображения сигнала
         self._dashboard = DashboardSleepMetrics(signal_display=self._display)   # отображение основных метрик сна в gui
-        self._dock_display = DisplayDockWidget(display=self._display, parent=self)
-        self._dock_display.setVisible(False)
         self._display.sigRangeChanged.connect(self._dashboard.set_current_time)
-        self.addDockWidget(Qt.BottomDockWidgetArea, self._dock_display)
 
         # ui
         self._frm_general_info = None
         self._dlg_waiting = DlgWaiting(self)
         self._dlg_battery = DlgBatteryPlot(self)
 
-        self._splitter_records = QSplitter(Qt.Orientation.Vertical)
-        self.horizontalLayoutMain.insertWidget(1, self._splitter_records)
         self._display.setMinimumHeight(150)
-
+        self._display.setVisible(False)
         self._dashboard.setVisible(False)
         self.verticalLayoutDashboard.addWidget(self._dashboard)
 
+        # основная область: сверху дашборд, снизу нативный сигнал, между ними разделитель
+        self.horizontalLayoutMain.removeItem(self.verticalLayoutMain)
+        dashboard_container = QWidget(self)
+        dashboard_container.setLayout(self.verticalLayoutMain)
+
+        self._splitter_main = QSplitter(Qt.Orientation.Vertical, self)
+        self._splitter_main.setChildrenCollapsible(False)
+        self._splitter_main.addWidget(dashboard_container)
+        self._splitter_main.addWidget(self._display)
+        self._splitter_main.setStretchFactor(0, 3)
+        self._splitter_main.setStretchFactor(1, 2)
+        self._splitter_main.setSizes([600, 300])
+
+        self.horizontalLayoutMain.addWidget(self._splitter_main)
+
         # menu
-        self.actionSignal = QAction("Сигнал")
         self.actionAbout = QAction("О программе")
 
-        self.menubar.addAction(self.actionSignal)
         self.menubar.addAction(self.actionAbout)
-        self.actionSignal.setVisible(False)
 
         self.actionExit.triggered.connect(self.close)
         self.actionAbout.triggered.connect(self.on_about_app_clicked)
         self.actionBattery.triggered.connect(self._dlg_battery.show)
         self.actionPdfReport.triggered.connect(self._pdf_report.export)
         self.actionArchive.triggered.connect(self._on_show_record_clicked)
-        self.actionSignal.triggered.connect(self._dock_display.set_visible)
-        self._dock_display.visibilityChanged.connect(self._switch_state_signal_action)
 
         self.actionArchive.trigger()
 
@@ -233,8 +238,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             respiratory=resp,
             activity=events.activity
         )
+        self._display.setVisible(True)
         self._dashboard.setVisible(True)
-        self._dock_display.setVisible(True)
+        if self._splitter_main.sizes()[1] == 0:
+            self._splitter_main.setSizes([600, 300])
 
         self._set_state_enable()
         self._dlg_waiting.close()
@@ -258,11 +265,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """ во время чтения bdf возникла ошибка """
         QMessageBox.warning(self, "Ошибка чтения BDF", f"При чтении BDF возникла ошибка: {err}")
         self._dlg_waiting.close()
-        pass
-
-    def _switch_state_signal_action(self, is_visible):
-        """ Показать/Скрыть кнопку Сигнал в зависимости от видимости DockWidget """
-        self.actionSignal.setVisible(not is_visible)
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(

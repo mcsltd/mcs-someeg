@@ -321,7 +321,7 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
             info.patient_fio if info is not None and info.patient_fio else EMPTY_VALUE,
             started_at,
             duration,
-            total_sleep,
+            "Стадии сна, ЭКГ, Дыхание",
             "Да" if record.has_metrics else EMPTY_VALUE,
         ]
 
