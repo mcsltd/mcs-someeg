@@ -214,6 +214,23 @@ background-color: rgb(255, 255, 255)</string>
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonBattery">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: rgb(0, 0, 0);
+background-color: rgb(255, 255, 255)</string>
+       </property>
+       <property name="text">
+        <string>Батарея</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
   </layout>

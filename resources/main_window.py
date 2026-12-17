@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowcDNhun.ui'
+## Form generated from reading UI file 'main_windowsBMYiu.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -90,18 +90,13 @@ class Ui_MainWindow(object):
         self.menubar.setDefaultUp(False)
         self.menu = QMenu(self.menubar)
         self.menu.setObjectName(u"menu")
-        self.menu_2 = QMenu(self.menubar)
-        self.menu_2.setObjectName(u"menu_2")
         MainWindow.setMenuBar(self.menubar)
 
         self.menubar.addAction(self.menu.menuAction())
-        self.menubar.addAction(self.menu_2.menuAction())
         self.menu.addSeparator()
         self.menu.addAction(self.actionArchive)
         self.menu.addAction(self.actionSettings)
         self.menu.addAction(self.actionExit)
-        self.menu_2.addAction(self.actionBattery)
-        self.menu_2.addAction(self.actionPdfReport)
 
         self.retranslateUi(MainWindow)
 
@@ -123,6 +118,5 @@ class Ui_MainWindow(object):
         self.actionArchive.setText(QCoreApplication.translate("MainWindow", u"\u0410\u0440\u0445\u0438\u0432 \u0437\u0430\u043f\u0438\u0441\u0435\u0439", None))
         self.actionSettings.setText(QCoreApplication.translate("MainWindow", u"\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
-        self.menu_2.setTitle(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u0447\u0451\u0442", None))
     # retranslateUi
 

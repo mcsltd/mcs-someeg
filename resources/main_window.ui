@@ -62,15 +62,7 @@
     <addaction name="actionSettings"/>
     <addaction name="actionExit"/>
    </widget>
-   <widget class="QMenu" name="menu_2">
-    <property name="title">
-     <string>Отчёт</string>
-    </property>
-    <addaction name="actionBattery"/>
-    <addaction name="actionPdfReport"/>
-   </widget>
    <addaction name="menu"/>
-   <addaction name="menu_2"/>
   </widget>
   <action name="actionLoad">
    <property name="text">

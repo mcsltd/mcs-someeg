@@ -27,6 +27,20 @@ from ui.native_signal import Display
 from ui.waiting_dialog import DlgWaiting
 from utils.export import METRICS_FILENAME, load_cache
 
+
+
+STYLE_SPLITTER = ("QSplitter::handle:vertical {"
+                  "background: #e6e6e6;"
+                  "border-top: 1px solid #cfcfcf;"
+                  "border-bottom: 1px solid #cfcfcf;"
+                  "margin: 0px;"
+                  "}"
+                  "QSplitter::handle:vertical:hover {"
+                  "background: #d7e9f8;"
+                  "border-top: 1px solid #9fc2ea;"
+                  "border-bottom: 1px solid #9fc2ea;"
+                  "}")
+
 logger = logging.getLogger(__name__)
 
 __version__ = "v0.1.0"
@@ -47,9 +61,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._app_data = app_data
         self._last_selected_bdf = None
         self._last_dir: Path = Path.home()
-
-        # self._label_record = QLabel(self.statusbar)
-        # self.statusbar.addPermanentWidget(self._label_record)
 
         # системный трей для отображения сообщений
         self._tray = QSystemTrayIcon(self)
@@ -125,19 +136,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_main.setStretchFactor(1, 2)
         self._splitter_main.setSizes([600, 300])
         self._splitter_main.setHandleWidth(10)
-        self._splitter_main.setStyleSheet(
-            "QSplitter::handle:vertical {"
-            "  background: #e6e6e6;"
-            "  border-top: 1px solid #cfcfcf;"
-            "  border-bottom: 1px solid #cfcfcf;"
-            "  margin: 0px;"
-            "}"
-            "QSplitter::handle:vertical:hover {"
-            "  background: #d7e9f8;"
-            "  border-top: 1px solid #9fc2ea;"
-            "  border-bottom: 1px solid #9fc2ea;"
-            "}"
-        )
+        self._splitter_main.setStyleSheet(STYLE_SPLITTER)
 
         splitter_handle = self._splitter_main.handle(1)
         if splitter_handle is not None:
@@ -245,7 +244,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if events is not None:
             battery = events.battery
             self._dlg_battery.load(battery)
-            self.actionShowBatteryPlot.setEnabled(True)
 
         self._on_long_operation_progress("Отрисовка сигнала...")
         # общая длительность записи для графика, слайдера и временной шкалы
@@ -276,6 +274,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
             self._frm_general_info.pushButtonConclusion.clicked.connect(self.on_conclusion_clicked)
             self._frm_general_info.pushButtonReport.clicked.connect(self.on_report_clicked)
+            self._frm_general_info.pushButtonBattery.clicked.connect(self._dlg_battery.show)
         else:
             self._frm_general_info.load_data(patient, record_info)
 
@@ -316,12 +315,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if self._splitter_main.sizes()[1] == 0:
             self._splitter_main.setSizes([600, 300])
 
-        self._set_state_enable()
         self._finish_long_operation()
 
     def on_record_selected(self, record_dir: str | Path):
         """ обработка выбора записи """
-        # self._label_record.setText(record_dir)
         if self._last_selected_bdf == record_dir:  # выбран тот же файл
             logger.debug(f"{record_dir} уже выбрана...")
             return
@@ -353,7 +350,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_upload_clicked(self, pathes: list[Path]):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
-        # self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
         if not pathes:
             return
         if self._pending_long_ops > 0 or self._pending_imports:
@@ -375,7 +371,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         logger.debug("Обработка нажатия на меню Записи")
         dlg = DlgRecordArchive(parent=self, app_data=self._app_data)
 
-        # dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_add.connect(self.on_upload_clicked)
         dlg.signal_record_delete.connect(self._record_service.delete_record)
@@ -450,11 +445,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """ сбрасывает ссылку на окно отчёта, если удаляется именно оно """
         if self._dlg_report is dialog:
             self._dlg_report = None
-
-    def _set_state_enable(self):
-        """ перевод ui в режим активации (загружены метрики и отображается дашбоард) """
-        self.actionBattery.setEnabled(True)
-        self.actionPdfReport.setEnabled(True)
 
     def closeEvent(self, event, /):
         self._read_thread.quit()

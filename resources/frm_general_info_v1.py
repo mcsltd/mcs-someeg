@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1bZseIY.ui'
+## Form generated from reading UI file 'frm_general_info_v1uqXDZJ.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -123,6 +123,14 @@ class Ui_FrmGeneralInfo(object):
 
         self.horizontalLayout.addWidget(self.pushButtonConclusion)
 
+        self.pushButtonBattery = QPushButton(FrmGeneralInfo)
+        self.pushButtonBattery.setObjectName(u"pushButtonBattery")
+        self.pushButtonBattery.setFont(font2)
+        self.pushButtonBattery.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"background-color: rgb(255, 255, 255)")
+
+        self.horizontalLayout.addWidget(self.pushButtonBattery)
+
 
         self.horizontalLayout_2.addLayout(self.horizontalLayout)
 
@@ -143,5 +151,6 @@ class Ui_FrmGeneralInfo(object):
         self.labelDurValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"07:17:30", None))
         self.pushButtonReport.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041e\u0442\u0447\u0451\u0442", None))
         self.pushButtonConclusion.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0417\u0430\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", None))
+        self.pushButtonBattery.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u0411\u0430\u0442\u0430\u0440\u0435\u044f", None))
     # retranslateUi
 
