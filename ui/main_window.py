@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSyst
 from config import AppData
 from domain.hrv import heart_rate, get_analysis_hr
 from domain.models import Patient, RecordInfo, Record, SmsEvents
-from domain.respiratory import respiratory_rate
+from domain.respiratory import respiratory_rate, RespAnalysisResult
 from infrastructure.bdf_reader import BdfReaderWorker
 from infrastructure.converter.sms_converter import SmsConverterWorker
 from infrastructure.pdf_report import PdfExporter
@@ -190,6 +190,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         pulse = heart_rate(ecg_m_rec)
 
         ecg_analyse = get_analysis_hr(ecg_m_rec)
+        resp_analyse = RespAnalysisResult(tr_sens_rec)
 
         if self._frm_general_info is None:
             self._frm_general_info = FrmGeneralInfo(self)
@@ -222,6 +223,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             record_info=record_info,
             sleep_stage=hypno,
             ecg_analyse=ecg_analyse,
+            resp_analyse=resp_analyse,
             record_name=self._last_selected_bdf
         )
         self._dashboard.load(

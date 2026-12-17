@@ -29,6 +29,7 @@ from reportlab.platypus import (
 from config import AppData
 from domain.hrv import EcgAnalysisResult
 from domain.models import Patient, RecordInfo
+from domain.respiratory import RespAnalysisResult
 from utils.sleep_metrics import (
     get_general_sleep_metrics, get_stage_metrics, format_clock_time,
 )
@@ -54,6 +55,7 @@ PDF_REPORT_FILENAME = "report.pdf"
 class PdfExporter:
 
     def __init__(self, app_data: AppData):
+        self._resp_analyse = None
         self._ecg_analyse: EcgAnalysisResult | None = None
         self.filename = None
         self._app_data = app_data
@@ -439,11 +441,24 @@ class PdfExporter:
 
         return Image(buf, width=target_width, height=target_height)
 
+    def _block_respiratory_analyse(self) -> list:
+        resp_block = [
+            Spacer(0, 5 * mm),
+            Paragraph("Respiratory Analysis", self.style_title),
+            Spacer(0, 2 * mm),
+            Paragraph(f"Channel: {self._resp_analyse.channel_label}", self.style_small),
+            Spacer(0, 2 * mm),
+        ]
+        return resp_block
+
     def _block_hr_analyse(self) -> list:
         """ блок анализа вариабельности ритма """
         hr_block = [
             Spacer(0, 5 * mm),
             Paragraph("Heart Rate", self.style_title),
+            Spacer(0, 2 * mm),
+            Paragraph(f"Channel: {self._ecg_analyse.channel_label}", self.style_small),
+            Spacer(0, 2 * mm),
         ]
 
         if self._ecg_analyse is None:
@@ -506,11 +521,13 @@ class PdfExporter:
             patient: Patient, record_info: RecordInfo,
             sleep_stage: dict,
             ecg_analyse: EcgAnalysisResult | None,
+            resp_analyse: RespAnalysisResult | None,
             record_name: str | None = None):
         self._patient = patient
         self._record_info = record_info
         self._sleep_stage = sleep_stage
         self._ecg_analyse = ecg_analyse
+        self._resp_analyse = resp_analyse
         self._record_name = record_name
 
     @property
@@ -540,6 +557,7 @@ class PdfExporter:
         story.append(self._patient_box())
         story.extend(self._block_sleep_stages())
         story.extend(self._block_hr_analyse())
+        story.extend(self._block_respiratory_analyse())
         story.extend(self._block_conclusion())
 
         doc.build(story)
