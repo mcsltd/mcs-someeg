@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowqSeQZQ.ui'
+## Form generated from reading UI file 'main_windowcDNhun.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -17,8 +17,8 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QMainWindow,
-    QMenu, QMenuBar, QSizePolicy, QStatusBar,
-    QVBoxLayout, QWidget)
+    QMenu, QMenuBar, QSizePolicy, QVBoxLayout,
+    QWidget)
 import resources.resources_rc
 
 class Ui_MainWindow(object):
@@ -84,9 +84,6 @@ class Ui_MainWindow(object):
         self.gridLayout.addLayout(self.horizontalLayoutMain, 0, 0, 1, 1)
 
         MainWindow.setCentralWidget(self.centralwidget)
-        self.statusbar = QStatusBar(MainWindow)
-        self.statusbar.setObjectName(u"statusbar")
-        MainWindow.setStatusBar(self.statusbar)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
         self.menubar.setGeometry(QRect(0, 0, 791, 33))

@@ -48,8 +48,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._last_selected_bdf = None
         self._last_dir: Path = Path.home()
 
-        self._label_record = QLabel(self.statusbar)
-        self.statusbar.addPermanentWidget(self._label_record)
+        # self._label_record = QLabel(self.statusbar)
+        # self.statusbar.addPermanentWidget(self._label_record)
 
         # системный трей для отображения сообщений
         self._tray = QSystemTrayIcon(self)
@@ -243,7 +243,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """ обработка выбора записи """
         self._dlg_waiting.show()
 
-        self._label_record.setText(record_dir)
+        # self._label_record.setText(record_dir)
         if self._last_selected_bdf == record_dir:  # выбран тот же файл
             logger.debug(f"{record_dir} уже выбрана...")
             return
@@ -274,7 +274,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_upload_clicked(self, pathes: list[Path]):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
-        self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
+        # self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
         self._dlg_waiting.show()
         for p in pathes:
             self.signal_convert_requested.emit(p)
