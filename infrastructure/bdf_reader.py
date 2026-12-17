@@ -223,14 +223,16 @@ class BdfReader(QObject):
 
 class BdfReaderWorker(QObject):
 
+    progress = Signal(str)
     finished = Signal(object, object, object, object)
     failed = Signal(str)
 
     @Slot(object)
     def read(self, path_to_bdf: Path):
         try:
+            self.progress.emit("Чтение записи...")
             reader = BdfReader()
             patient, info, records, events = reader.load(path_to_bdf)
             self.finished.emit(patient, info, records, events)
         except Exception as err:
-            self.failed.emit(err)
+            self.failed.emit(str(err))

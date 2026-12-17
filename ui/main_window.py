@@ -64,6 +64,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._bdf_reader_worker = BdfReaderWorker()
         self._bdf_reader_worker.moveToThread(self._read_thread)
         self.signal_read_requested.connect(self._bdf_reader_worker.read, Qt.ConnectionType.QueuedConnection)
+        self._bdf_reader_worker.progress.connect(self._on_long_operation_progress)
         self._bdf_reader_worker.finished.connect(self._on_bdf_read)
         self._bdf_reader_worker.failed.connect(self._on_bdf_read_failed)
         self._read_thread.start()
@@ -73,6 +74,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._converter_worker = SmsConverterWorker(self._app_data)
         self._converter_worker.moveToThread(self._convert_thread)
         self.signal_convert_requested.connect(self._converter_worker.convert, Qt.ConnectionType.QueuedConnection)
+        self._converter_worker.progress.connect(self._on_long_operation_progress)
         self._converter_worker.finished.connect(self._on_convert_done)
         self._converter_worker.failed.connect(self._on_convert_failed)
         self._convert_thread.start()
@@ -82,6 +84,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._process_worker = ClassifierWorker()
         self._process_worker.moveToThread(self._process_thread)
         self.signal_process_requested.connect(self._process_worker.process, Qt.ConnectionType.QueuedConnection)
+        self._process_worker.progress.connect(self._on_long_operation_progress)
         self._process_worker.finished.connect(self._on_process_done)
         self._process_worker.failed.connect(self._on_process_failed)
         self._process_thread.start()
@@ -98,6 +101,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._frm_general_info = None
         self._dlg_waiting = DlgWaiting(self)
         self._dlg_battery = DlgBatteryPlot(self)
+
+        self._pending_long_ops = 0
+        self._pending_imports: list[Path] = []
+        self._import_total = 0
+        self._import_index = 0
 
         self._display.setMinimumHeight(150)
         self._display.setVisible(False)
@@ -133,6 +141,35 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actionArchive.trigger()
 
 
+    def _begin_long_operation(self, status: str) -> None:
+        """ Показывает диалог ожидания и учитывает вложенные длительные этапы. """
+        self._pending_long_ops += 1
+        self._dlg_waiting.show_status(status)
+
+    def _finish_long_operation(self) -> None:
+        """ Закрывает диалог ожидания, когда все этапы завершены. """
+        self._pending_long_ops = max(0, self._pending_long_ops - 1)
+        if self._pending_long_ops == 0:
+            self._dlg_waiting.close()
+
+    def _on_long_operation_progress(self, status: str) -> None:
+        """ Обновляет статус текущей длительной операции. """
+        if self._pending_long_ops > 0:
+            self._dlg_waiting.show_status(status)
+
+    def _start_next_import(self) -> None:
+        """ Запускает конвертацию следующего SMS из очереди. """
+        if not self._pending_imports:
+            return
+
+        path = self._pending_imports.pop(0)
+        self._import_index += 1
+        prefix = ""
+        if self._import_total > 1:
+            prefix = f"Файл {self._import_index}/{self._import_total}: "
+        self._begin_long_operation(f"{prefix}Подготовка конвертации...")
+        self.signal_convert_requested.emit(path)
+
     def _on_convert_done(
             self,
             patient: Patient,
@@ -142,25 +179,30 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     ) -> None:
         """ конвертация файла прошла успешно """
         try:
+            self._dlg_waiting.set_status("Сохранение записи...")
             self._record_service.save_record(patient, info)
         except Exception as err:
             logger.error("Ошибка сохранения записи в БД: %s", err)
+        self._dlg_waiting.set_status("Расчёт метрик сна...")
         self.signal_process_requested.emit(patient, info, records, events)
 
     def _on_convert_failed(self, err_msg: str):
         """ ошибка конвертации """
+        self._finish_long_operation()
         QMessageBox.warning(
-            self, "Ошибка конвертации файла sms!",f"Ошибка: {err_msg}", QMessageBox.StandardButton.Ok
+            self, "Ошибка конвертации файла sms!", f"Ошибка: {err_msg}", QMessageBox.StandardButton.Ok
         )
+        self._start_next_import()
 
     def _on_process_done(self):
         self.signal_update_ui.emit()
-        self._dlg_waiting.close()
+        self._finish_long_operation()
         QMessageBox.information(
             self, "Информация",
-            f"Запись успешно загружена в приложение!",
+            "Запись успешно загружена в приложение!",
             QMessageBox.StandardButton.Ok
         )
+        self._start_next_import()
 
     def _on_process_failed(self, err_msg: str):
         QMessageBox.warning(
@@ -168,15 +210,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             f"Ошибка: {err_msg}",
             QMessageBox.StandardButton.Ok
         )
-        self._dlg_waiting.close()
+        self._finish_long_operation()
+        self._start_next_import()
 
     def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: SmsEvents):
         """ bdf прочитан """
+        self._on_long_operation_progress("Подготовка данных...")
+
         if events is not None:
             battery = events.battery
             self._dlg_battery.load(battery)
             self.actionShowBatteryPlot.setEnabled(True)
 
+        self._on_long_operation_progress("Отрисовка сигнала...")
         # общая длительность записи для графика, слайдера и временной шкалы
         self._display.load(
             start_time=record_info.start_time,
@@ -191,6 +237,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         tr_sens_rec = next((rec for rec in records if rec.channel_name == "TrSens"), None)
         ecg_m_rec = next((rec for rec in records if rec.channel_name == "ECG-M1"), None)
         # get respiratory rate
+        self._on_long_operation_progress("Расчёт дыхания и пульса...")
         resp = respiratory_rate(tr_sens_rec)
         pulse = heart_rate(ecg_m_rec)
 
@@ -223,6 +270,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 QMessageBox.StandardButton.Ok
             )
 
+        self._on_long_operation_progress("Формирование отчёта и дашборда...")
         self._pdf_report.load(
             patient=patient,
             record_info=record_info,
@@ -244,27 +292,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._splitter_main.setSizes([600, 300])
 
         self._set_state_enable()
-        self._dlg_waiting.close()
+        self._finish_long_operation()
 
     def on_record_selected(self, record_dir: str | Path):
         """ обработка выбора записи """
-        self._dlg_waiting.show()
-
         # self._label_record.setText(record_dir)
         if self._last_selected_bdf == record_dir:  # выбран тот же файл
             logger.debug(f"{record_dir} уже выбрана...")
             return
-        else:
-            logger.debug(f"Выбран новый {record_dir}...")
-            self._last_selected_bdf = record_dir
+        if self._pending_long_ops > 0 or self._pending_imports:
+            self._dlg_waiting.set_status("Дождитесь завершения текущей операции...")
+            if not self._dlg_waiting.isVisible():
+                self._dlg_waiting.show()
+            return
+
+        logger.debug(f"Выбран новый {record_dir}...")
+        self._last_selected_bdf = record_dir
 
         path_to_bdf = self._app_data.path_to_records / self._last_selected_bdf / f"{self._last_selected_bdf}.bdf"
+        self._begin_long_operation("Чтение записи...")
         self.signal_read_requested.emit(path_to_bdf)
 
     def _on_bdf_read_failed(self, err):
         """ во время чтения bdf возникла ошибка """
         QMessageBox.warning(self, "Ошибка чтения BDF", f"При чтении BDF возникла ошибка: {err}")
-        self._dlg_waiting.close()
+        self._finish_long_operation()
 
     def _on_drive_state_changed(self, drive: str):
         self._tray.showMessage(
@@ -277,16 +329,21 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_upload_clicked(self, pathes: list[Path]):
         """ обработка нажатия кнопки pushButtonUploadSms (Загрузить SMS) """
         # self.statusbar.showMessage(f"Выбраны файлы: {pathes}")
-        self._dlg_waiting.show()
-        for p in pathes:
-            self.signal_convert_requested.emit(p)
-            # try:
-            #     path_to_bdf = self._converter.convert(path_to_sms=p)
-            #     # self._sleep_classifier
-            # except Exception as err:
-            #     logger.debug(f"{err=}")
-        # patient, record_info, records = self._file_reader.load(path_to_bdf)
-        return None
+        if not pathes:
+            return
+        if self._pending_long_ops > 0 or self._pending_imports:
+            QMessageBox.information(
+                self,
+                "Операция выполняется",
+                "Дождитесь завершения текущей длительной операции.",
+                QMessageBox.StandardButton.Ok,
+            )
+            return
+
+        self._pending_imports = list(pathes)
+        self._import_total = len(self._pending_imports)
+        self._import_index = 0
+        self._start_next_import()
 
     def _on_show_record_clicked(self):
         """ обработка нажатия на кнопку Записи """

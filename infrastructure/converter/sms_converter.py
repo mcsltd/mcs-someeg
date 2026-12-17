@@ -44,9 +44,13 @@ class SmsToBdfConverter(QObject):
 
         self._app_data: AppData = app_data
 
-    def convert(self, path_to_sms: Path) -> Path | None:
+    def convert(self, path_to_sms: Path, progress=None) -> Path | None:
         """ перенос и конвертация sms файла в bdf файл """
         logger.debug(f"Выбран файл для конвертации: {path_to_sms} {type(path_to_sms)=}")
+
+        def report(message: str) -> None:
+            if progress is not None:
+                progress(message)
 
         if not isinstance(path_to_sms, Path):
             logger.debug(f"Неправильный тип данных для конвертации: {type(path_to_sms)=}")
@@ -83,6 +87,7 @@ class SmsToBdfConverter(QObject):
 
         # преобразование sms в bdf встроенным конвертером (без внешнего exe)
         try:
+            report("Конвертация из SMS...")
             result = convert_sms_to_bdf(
                 copy_path,
                 unprocessed_bdf,
@@ -97,8 +102,10 @@ class SmsToBdfConverter(QObject):
 
         try:
             # обработка конвертированного bdf файла
+            report("Обработка сигнала...")
             processed_raw = preprocessing(unprocessed_bdf)
             # создание нового обработанного bdf
+            report("Сохранение обработанной записи...")
             processed_bdf = export_to_bdf(processed_raw, old_bdf_filename=unprocessed_bdf)
         finally:
             try:
@@ -116,6 +123,7 @@ class SmsToBdfConverter(QObject):
 class SmsConverterWorker(QObject):
     """ Отдельный поток для выполнения операции конвертации """
 
+    progress = Signal(str)
     finished = Signal(object, object, object, object)
     failed = Signal(str)
 
@@ -129,15 +137,16 @@ class SmsConverterWorker(QObject):
             reader = BdfReader()
 
             logger.debug("Начало конвертации sms в bfd")
+            self.progress.emit("Подготовка конвертации...")
             converter = SmsToBdfConverter(self._app_data)
-            path_to_bdf = converter.convert(path_to_sms)
+            path_to_bdf = converter.convert(path_to_sms, progress=self.progress.emit)
             if path_to_bdf is None:
                 raise RuntimeError(f"Не удалось получить BDF из {path_to_sms}")
             logger.debug(f"sms сконвертирован в {path_to_bdf}")
 
+            self.progress.emit("Чтение записи...")
             patient, info, records, events = reader.load(path_to_bdf)
             self.finished.emit(patient, info, records, events)
-            # self.finished.emit(path_to_bdf)
         except Exception as err:
             logger.exception("Ошибка конвертации SMS: %s", path_to_sms)
             self.failed.emit(str(err))

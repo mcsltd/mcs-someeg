@@ -115,6 +115,7 @@ class SleepClassifier:
             logger.info(f"Данные сохранены: {path}")
 
 class ClassifierWorker(QObject):
+    progress = Signal(str)
     finished = Signal()
     failed = Signal(str)
 
@@ -130,12 +131,14 @@ class ClassifierWorker(QObject):
             events: list[SmsEvents]
     ):
         try:
+            self.progress.emit("Расчёт метрик сна...")
             classifier = SleepClassifier()
             classifier.process_data(
                 patient=patient,
                 record_info=info,
                 records=records
             )
+            self.progress.emit("Сохранение результатов...")
             self.finished.emit()
         except Exception as err:
             self.failed.emit(str(err))
