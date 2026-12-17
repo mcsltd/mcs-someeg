@@ -3,7 +3,15 @@ import datetime
 import numpy as np
 from PySide6.QtCore import QEvent, QRect
 from PySide6.QtGui import Qt
-from PySide6.QtWidgets import QApplication, QFrame, QSizePolicy, QStyle, QStyleOptionSlider
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QSizePolicy,
+    QStyle,
+    QStyleOptionSlider,
+    QVBoxLayout,
+    QWidget,
+)
 
 from domain.models import RecordInfo, ActivityEvents
 from resources.frm_dashboard import Ui_FrmDashboard
@@ -45,6 +53,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         self._resp_plot = None
         self._hr_plot = None
 
+        self._activity_plot_container = None
+        self._sleep_plot_container = None
+        self._resp_plot_container = None
+        self._hr_plot_container = None
+
         self._slider_inset_left = 0
         self._slider_inset_right = 0
         self._slider_insets_measured = False
@@ -58,6 +71,21 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         app = QApplication.instance()
         if app is not None:
             app.installEventFilter(self)
+
+    def _wrap_with_separator(self, widget: QWidget) -> QWidget:
+        """Оборачивает график контейнером с серой полосой снизу для визуального разделения."""
+        container = QWidget(self)
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(widget)
+
+        line = QFrame(container)
+        line.setFixedHeight(1)
+        line.setFrameShape(QFrame.Shape.NoFrame)
+        line.setStyleSheet("background-color: #cfcfcf;")
+        layout.addWidget(line)
+        return container
 
     def load(
             self, sleepdata: dict,
@@ -78,12 +106,15 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._sleep_plot = SleepStageWidget()
             self._sleep_plot.time_selected.connect(self.on_time_selected)
             self._sleep_plot.installEventFilter(self)
-            self.gridLayoutGraph.addWidget(self._sleep_plot, row, column)
+            self._sleep_plot_container = self._wrap_with_separator(self._sleep_plot)
+            self.gridLayoutGraph.addWidget(self._sleep_plot_container, row, column)
         self._sleep_plot.load(
             sleep_data=sleepdata,
             start_time=record_info.start_time,
             duration_s=duration_s,
         )
+        if self._sleep_plot_container is not None:
+            self._sleep_plot_container.show()
 
         if pulse is not None:
             self._setup_pulse(pulse, duration_s)
@@ -91,7 +122,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelPulse.hide()
             if self._hr_plot is not None:
                 self._hr_plot.clear()
-                self._hr_plot.hide()
+            if self._hr_plot_container is not None:
+                self._hr_plot_container.hide()
 
         if respiratory is not None:
             self._setup_respiratory(respiratory, duration_s)
@@ -99,7 +131,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelResp.hide()
             if self._resp_plot is not None:
                 self._resp_plot.clear()
-                self._resp_plot.hide()
+            if self._resp_plot_container is not None:
+                self._resp_plot_container.hide()
 
         if activity is not None and len(activity.activity) != 0:
             self._setup_activity(activity, duration_s or 0.0)
@@ -107,7 +140,8 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self.labelActivity.hide()
             if self._activity_plot is not None:
                 self._activity_plot.clear()
-                self._activity_plot.hide()
+            if self._activity_plot_container is not None:
+                self._activity_plot_container.hide()
 
         self._setup_timescale(
             sleep_data=sleepdata,
@@ -139,9 +173,10 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._resp_plot = EnvelopePlotter(level_step=10)
             self._resp_plot.time_selected.connect(self.on_time_selected)
             self._resp_plot.installEventFilter(self)
-
-            self.gridLayoutGraph.addWidget(self._resp_plot, row, column)
-        self._resp_plot.show()
+            self._resp_plot_container = self._wrap_with_separator(self._resp_plot)
+            self.gridLayoutGraph.addWidget(self._resp_plot_container, row, column)
+        if self._resp_plot_container is not None:
+            self._resp_plot_container.show()
         # self._resp_plot.set_data(respiratory, color="blue", references=[15, 30], limit_y=True)
         self._resp_plot.set_data(
             respiratory,
@@ -160,9 +195,10 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._hr_plot = EnvelopePlotter()
             self._hr_plot.time_selected.connect(self.on_time_selected)
             self._hr_plot.installEventFilter(self)
-
-            self.gridLayoutGraph.addWidget(self._hr_plot, row, column)
-        self._hr_plot.show()
+            self._hr_plot_container = self._wrap_with_separator(self._hr_plot)
+            self.gridLayoutGraph.addWidget(self._hr_plot_container, row, column)
+        if self._hr_plot_container is not None:
+            self._hr_plot_container.show()
         self._hr_plot.set_data(
             pulse,
             color="red",
@@ -181,9 +217,11 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             self._activity_plot.time_selected.connect(self.on_time_selected)
             self._activity_plot.installEventFilter(self)
             self._activity_plot._plot.installEventFilter(self)
-            self.gridLayoutGraph.addWidget(self._activity_plot, row, column)
+            self._activity_plot_container = self._wrap_with_separator(self._activity_plot)
+            self.gridLayoutGraph.addWidget(self._activity_plot_container, row, column)
         times, cnt_activity = get_activity_counts(activity, duration_s)
-        self._activity_plot.show()
+        if self._activity_plot_container is not None:
+            self._activity_plot_container.show()
         self._activity_plot.set_data(
             cnt_activity,
             limit_y=True,

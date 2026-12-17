@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QWidget
+from PySide6.QtWidgets import QMainWindow, QLabel, QMessageBox, QSplitter, QSystemTrayIcon, QVBoxLayout, QWidget
 
 from config import AppData
 from domain.hrv import heart_rate, get_analysis_hr
@@ -124,6 +124,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._splitter_main.setStretchFactor(0, 3)
         self._splitter_main.setStretchFactor(1, 2)
         self._splitter_main.setSizes([600, 300])
+        self._splitter_main.setHandleWidth(10)
+        self._splitter_main.setStyleSheet(
+            "QSplitter::handle:vertical {"
+            "  background: #e6e6e6;"
+            "  border-top: 1px solid #cfcfcf;"
+            "  border-bottom: 1px solid #cfcfcf;"
+            "  margin: 0px;"
+            "}"
+            "QSplitter::handle:vertical:hover {"
+            "  background: #d7e9f8;"
+            "  border-top: 1px solid #9fc2ea;"
+            "  border-bottom: 1px solid #9fc2ea;"
+            "}"
+        )
+
+        splitter_handle = self._splitter_main.handle(1)
+        if splitter_handle is not None:
+            splitter_handle.setToolTip("Потяните, чтобы изменить размер областей")
+            handle_layout = QVBoxLayout(splitter_handle)
+            handle_layout.setContentsMargins(0, 0, 0, 0)
+            grip = QLabel("···")
+            grip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            grip.setStyleSheet("color: #666666; font-size: 14px; background: transparent;")
+            grip.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+            handle_layout.addWidget(grip)
 
         self.horizontalLayoutMain.addWidget(self._splitter_main)
 
