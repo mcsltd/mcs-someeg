@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardaGxjuJ.ui'
+## Form generated from reading UI file 'frm_dashboardRFQccw.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -32,21 +32,53 @@ class Ui_FrmDashboard(object):
         self.gridLayoutGraph = QGridLayout()
         self.gridLayoutGraph.setSpacing(0)
         self.gridLayoutGraph.setObjectName(u"gridLayoutGraph")
-        self.labelCurrentTime = QLabel(FrmDashboard)
-        self.labelCurrentTime.setObjectName(u"labelCurrentTime")
+        self.labelSleepTypes = QLabel(FrmDashboard)
+        self.labelSleepTypes.setObjectName(u"labelSleepTypes")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.labelSleepTypes.sizePolicy().hasHeightForWidth())
+        self.labelSleepTypes.setSizePolicy(sizePolicy)
+        self.labelSleepTypes.setMinimumSize(QSize(70, 0))
+        self.labelSleepTypes.setMaximumSize(QSize(100, 16777215))
         font = QFont()
         font.setPointSize(12)
-        self.labelCurrentTime.setFont(font)
-        self.labelCurrentTime.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelSleepTypes.setFont(font)
+        self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayoutGraph.addWidget(self.labelCurrentTime, 6, 0, 1, 1)
+        self.gridLayoutGraph.addWidget(self.labelSleepTypes, 1, 0, 1, 1)
 
-        self.labelActivity = QLabel(FrmDashboard)
-        self.labelActivity.setObjectName(u"labelActivity")
-        self.labelActivity.setFont(font)
-        self.labelActivity.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.labelPulse = QLabel(FrmDashboard)
+        self.labelPulse.setObjectName(u"labelPulse")
+        sizePolicy.setHeightForWidth(self.labelPulse.sizePolicy().hasHeightForWidth())
+        self.labelPulse.setSizePolicy(sizePolicy)
+        self.labelPulse.setMinimumSize(QSize(70, 0))
+        self.labelPulse.setMaximumSize(QSize(100, 16777215))
+        self.labelPulse.setFont(font)
+        self.labelPulse.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayoutGraph.addWidget(self.labelActivity, 5, 0, 1, 1)
+        self.horizontalLayout.addWidget(self.labelPulse)
+
+
+        self.gridLayoutGraph.addLayout(self.horizontalLayout, 4, 0, 1, 1)
+
+        self.horizontalLayout_2 = QHBoxLayout()
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.labelResp = QLabel(FrmDashboard)
+        self.labelResp.setObjectName(u"labelResp")
+        sizePolicy.setHeightForWidth(self.labelResp.sizePolicy().hasHeightForWidth())
+        self.labelResp.setSizePolicy(sizePolicy)
+        self.labelResp.setMinimumSize(QSize(70, 0))
+        self.labelResp.setMaximumSize(QSize(100, 16777215))
+        self.labelResp.setFont(font)
+        self.labelResp.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.horizontalLayout_2.addWidget(self.labelResp)
+
+
+        self.gridLayoutGraph.addLayout(self.horizontalLayout_2, 3, 0, 1, 1)
 
         self.horizontalSlider = QSlider(FrmDashboard)
         self.horizontalSlider.setObjectName(u"horizontalSlider")
@@ -78,51 +110,12 @@ class Ui_FrmDashboard(object):
 
         self.gridLayoutGraph.addWidget(self.horizontalSlider, 0, 1, 1, 1)
 
-        self.labelSleepTypes = QLabel(FrmDashboard)
-        self.labelSleepTypes.setObjectName(u"labelSleepTypes")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.labelSleepTypes.sizePolicy().hasHeightForWidth())
-        self.labelSleepTypes.setSizePolicy(sizePolicy)
-        self.labelSleepTypes.setMinimumSize(QSize(70, 0))
-        self.labelSleepTypes.setMaximumSize(QSize(100, 16777215))
-        self.labelSleepTypes.setFont(font)
-        self.labelSleepTypes.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.labelActivity = QLabel(FrmDashboard)
+        self.labelActivity.setObjectName(u"labelActivity")
+        self.labelActivity.setFont(font)
+        self.labelActivity.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.gridLayoutGraph.addWidget(self.labelSleepTypes, 1, 0, 1, 1)
-
-        self.horizontalLayout_2 = QHBoxLayout()
-        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
-        self.labelResp = QLabel(FrmDashboard)
-        self.labelResp.setObjectName(u"labelResp")
-        sizePolicy.setHeightForWidth(self.labelResp.sizePolicy().hasHeightForWidth())
-        self.labelResp.setSizePolicy(sizePolicy)
-        self.labelResp.setMinimumSize(QSize(70, 0))
-        self.labelResp.setMaximumSize(QSize(100, 16777215))
-        self.labelResp.setFont(font)
-        self.labelResp.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.horizontalLayout_2.addWidget(self.labelResp)
-
-
-        self.gridLayoutGraph.addLayout(self.horizontalLayout_2, 3, 0, 1, 1)
-
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.labelPulse = QLabel(FrmDashboard)
-        self.labelPulse.setObjectName(u"labelPulse")
-        sizePolicy.setHeightForWidth(self.labelPulse.sizePolicy().hasHeightForWidth())
-        self.labelPulse.setSizePolicy(sizePolicy)
-        self.labelPulse.setMinimumSize(QSize(70, 0))
-        self.labelPulse.setMaximumSize(QSize(100, 16777215))
-        self.labelPulse.setFont(font)
-        self.labelPulse.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.horizontalLayout.addWidget(self.labelPulse)
-
-
-        self.gridLayoutGraph.addLayout(self.horizontalLayout, 4, 0, 1, 1)
+        self.gridLayoutGraph.addWidget(self.labelActivity, 5, 0, 1, 1)
 
         self.horizontalLayout_3 = QHBoxLayout()
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
@@ -143,11 +136,10 @@ class Ui_FrmDashboard(object):
 
     def retranslateUi(self, FrmDashboard):
         FrmDashboard.setWindowTitle(QCoreApplication.translate("FrmDashboard", u"Frame", None))
-        self.labelCurrentTime.setText(QCoreApplication.translate("FrmDashboard", u"00:00:00", None))
-        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
         self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438\n"
 "\u0441\u043d\u0430", None))
-        self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\"><span style=\" font-size:11pt;\">\u0414\u044b\u0445\u0430\u043d\u0438\u0435,</span></p><p align=\"center\"><span style=\" font-size:11pt;\">\u043c\u0438\u043d</span><span style=\" font-size:11pt; vertical-align:super;\">-1</span></p></body></html>", None))
         self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0427\u0421\u0421,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
+        self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\"><span style=\" font-size:11pt;\">\u0414\u044b\u0445\u0430\u043d\u0438\u0435,</span></p><p align=\"center\"><span style=\" font-size:11pt;\">\u043c\u0438\u043d</span><span style=\" font-size:11pt; vertical-align:super;\">-1</span></p></body></html>", None))
+        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
     # retranslateUi
 
