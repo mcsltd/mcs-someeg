@@ -30,8 +30,9 @@ from config import AppData, RGB_COLOR
 from domain.hrv import EcgAnalysisResult
 from domain.models import Patient, RecordInfo
 from domain.respiratory import RespAnalysisResult
+from domain.sleep_stage import SleepAnalysisResult
 from utils.sleep_metrics import (
-    get_general_sleep_metrics, get_stage_metrics, format_clock_time,
+    get_stage_metrics, format_clock_time, format_minutes, to_hhmmss,
 )
 
 logger = logging.getLogger(__name__)
@@ -48,8 +49,6 @@ STAGE_COLOR = {
     "N2": "#63C9C2",
     "N3": "#2E9E97",
 }
-
-from utils.sleep_metrics import get_total_sleep_time, get_sleep_efficiency, get_stage_total_time, to_hhmmss
 
 matplotlib.use("Agg")
 
@@ -72,6 +71,7 @@ PAGE_W = 170 * mm  # контентная ширина при полях 20 мм
 class PdfExporter:
 
     def __init__(self, app_data: AppData):
+        self._sleep_analyse = None
         self._resp_analyse = None
         self._ecg_analyse: EcgAnalysisResult | None = None
         self.filename = None
@@ -169,7 +169,7 @@ class PdfExporter:
         """Верхняя часть: бренд слева, метаданные справа, эмблема."""
         company_block = [
             Paragraph("Medical Computer System", self.style_brand),
-            Paragraph("somEEG / Sleep report", self.style_brand_sub),
+            Paragraph("SomEEG / Sleep report", self.style_brand_sub),
             Spacer(1, 2 * mm),
             Paragraph("website: mks@mks.ru", self.style_small),
         ]
@@ -621,20 +621,35 @@ class PdfExporter:
         return hr_block
 
     def _block_sleep_stages(self) -> list:
-        stages: dict = dict(self._sleep_stage or {})
+        stages: dict = dict((self._sleep_analyse.sleep_stage if self._sleep_analyse else {}) or {})
+        sleep_analyse = self._sleep_analyse
 
         if "channels" in stages:
             stages.pop("channels", None)
 
+        channel_labels = sleep_analyse.channel_labels if sleep_analyse and sleep_analyse.channel_labels else []
+        subtitle = f"Channels: {', '.join(channel_labels)}" if channel_labels else None
+
         if not stages:
             return [
                 Spacer(0, 4 * mm),
-                *self._section("Sleep Stages / Стадии сна"),
+                *self._section("Sleep Stages / Стадии сна", subtitle),
                 self._empty_plot("No sleep stage data"),
             ]
 
-        left_metrics = get_general_sleep_metrics(stages)
-        right_metrics = get_stage_metrics(stages)
+        if sleep_analyse is None:
+            left_metrics = [("No sleep metrics", "—")]
+        else:
+            left_metrics = [
+                ("Total Sleep Time (TST)", to_hhmmss(sleep_analyse.total_sleep_time_sec)),
+                ("Sleep Efficiency, %", f"{sleep_analyse.sleep_efficiency:.1f}"),
+                ("N1 latency, min", format_minutes(sleep_analyse.latency_sec_n1)),
+                ("N2 latency, min", format_minutes(sleep_analyse.latency_sec_n2)),
+                ("N3 latency, min", format_minutes(sleep_analyse.latency_sec_n3)),
+                ("REM latency, min", format_minutes(sleep_analyse.latency_sec_rem)),
+            ]
+
+        right_metrics = get_stage_metrics(stages, exclude=["ART", "UNS"])
         left_table = self._build_metric_table(left_metrics)
         right_table = self._build_metric_table(right_metrics)
         start_dt = self._record_info.start_time if self._record_info else None
@@ -650,7 +665,7 @@ class PdfExporter:
             ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
         ]))
         stage_block = [Spacer(0, 4 * mm)]
-        stage_block.extend(self._section("Sleep Stages / Стадии сна"))
+        stage_block.extend(self._section("Sleep Stages / Стадии сна", subtitle))
         stage_block.extend([wrapper, Spacer(1, 4 * mm), sleep_stage_plot])
 
         return stage_block
@@ -658,13 +673,13 @@ class PdfExporter:
     def load(
             self,
             patient: Patient, record_info: RecordInfo,
-            sleep_stage: dict,
+            sleep_analyse: SleepAnalysisResult | None,
             ecg_analyse: EcgAnalysisResult | None,
             resp_analyse: RespAnalysisResult | None,
             record_name: str | None = None):
         self._patient = patient
         self._record_info = record_info
-        self._sleep_stage = sleep_stage
+        self._sleep_analyse =sleep_analyse
         self._ecg_analyse = ecg_analyse
         self._resp_analyse = resp_analyse
         self._record_name = record_name
@@ -684,7 +699,7 @@ class PdfExporter:
 
         canvas.setFont(self.font_regular, 7)
         canvas.setFillColor(TEXT_MUTED)
-        left = f"somEEG report"
+        left = f"SomEEG report"
         if self._record_name:
             left += f" | {self._record_name}"
         generated = datetime.now().strftime("%d.%m.%Y %H:%M")

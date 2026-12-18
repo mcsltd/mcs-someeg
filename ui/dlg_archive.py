@@ -23,9 +23,9 @@ from utils.sleep_metrics import to_hhmmss
 
 logger = logging.getLogger(__name__)
 
-COLUMN_NAMES = ["№", "Запись", "Пациент", "Дата записи", "Длительность", "Метрики", "Обработано"]
+COLUMN_NAMES = ["№", "Запись", "Пациент", "Дата записи", "Длительность", "Метрики"]
 EMPTY_VALUE = "—"
-CENTRALIZED_COLUMNS = {0, 3, 4, 5, 6}
+CENTRALIZED_COLUMNS = {0, 3, 4, 5}
 
 
 class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
@@ -64,6 +64,8 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
         self._table.setAlternatingRowColors(True)
         self._table.setSortingEnabled(False)
         self._table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._table.setWordWrap(True)
+        self._table.setTextElideMode(Qt.TextElideMode.ElideNone)
 
         font = QFont()
         font.setPointSize(10)
@@ -77,6 +79,9 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
         header.setHighlightSections(False)
         header.setFont(font)
         self._table.setColumnWidth(0, 44)
+
+        v_header = self._table.verticalHeader()
+        v_header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
 
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._table.customContextMenuRequested.connect(self._on_table_context_menu_clicked)
@@ -291,6 +296,7 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
                                 f"Не найден или повреждён файл {record.name}.json"
                             )
                     self._table.setItem(row, column, item)
+            self._table.resizeRowsToContents()
         finally:
             self._table.setUpdatesEnabled(True)
             self._table.blockSignals(False)
@@ -309,11 +315,6 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
             if info is not None and info.duration is not None
             else EMPTY_VALUE
         )
-        total_sleep = (
-            to_hhmmss(record.metrics_total_sleep_s)
-            if record.metrics_total_sleep_s is not None
-            else EMPTY_VALUE
-        )
 
         return [
             str(row + 1),
@@ -322,7 +323,6 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
             started_at,
             duration,
             "Стадии сна, ЭКГ, Дыхание",
-            "Да" if record.has_metrics else EMPTY_VALUE,
         ]
 
     def _current_record_path(self) -> Path | None:
@@ -363,6 +363,12 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
 
     def update_data(self):
         self._get_records()
+
+    def resizeEvent(self, event):
+        """ пересчёт высоты строк при изменении ширины таблицы """
+        super().resizeEvent(event)
+        if hasattr(self, "_table"):
+            self._table.resizeRowsToContents()
 
     def _set_count_label(self, count: int):
         text = f"Записей (всего: {count})"

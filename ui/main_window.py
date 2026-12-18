@@ -10,6 +10,7 @@ from config import AppData
 from domain.hrv import heart_rate, get_analysis_hr
 from domain.models import Patient, RecordInfo, Record, SmsEvents
 from domain.respiratory import respiratory_rate, RespAnalysisResult
+from domain.sleep_stage import SleepAnalysisResult
 from infrastructure.bdf_reader import BdfReaderWorker
 from infrastructure.converter.sms_converter import SmsConverterWorker
 from infrastructure.pdf_report import PdfExporter
@@ -293,12 +294,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 "Пожалуйста, пересчитайте метрики",
                 QMessageBox.StandardButton.Ok
             )
+        sleep_analyse = SleepAnalysisResult(hypno)
 
         self._on_long_operation_progress("Формирование отчёта и дашборда...")
         self._pdf_report.load(
             patient=patient,
             record_info=record_info,
-            sleep_stage=hypno,
+            sleep_analyse=sleep_analyse,
             ecg_analyse=ecg_analyse,
             resp_analyse=resp_analyse,
             record_name=self._last_selected_bdf

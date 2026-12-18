@@ -21,7 +21,6 @@ class ArchiveRecord:
     path: Path
     name: str
     info: RecordArchiveInfo | None
-    has_metrics: bool
     has_bdf: bool
     metrics_total_sleep_s: float | None
 
@@ -60,21 +59,21 @@ def _load_archive_info(json_path: Path) -> RecordArchiveInfo | None:
         return None
 
 
-def _load_metrics(record_dir: Path) -> tuple[bool, float | None]:
-    """ наличие metrics.json и полное время сна из него """
+def _load_metrics(record_dir: Path) -> float | None:
+    """ полное время сна из metrics.json """
     path = record_dir / METRICS_FILENAME
     if not path.is_file():
-        return False, None
+        return None
 
     try:
         with path.open("r", encoding="utf-8") as file:
             data = json.load(file)
     except (OSError, json.JSONDecodeError) as err:
         logger.warning("Не удалось прочитать метрики %s: %s", path, err)
-        return True, None
+        return None
 
     if not isinstance(data, dict):
-        return True, None
+        return None
 
     stages: dict[str, list[tuple[float, float]]] = {}
     for stage, intervals in data.items():
@@ -91,9 +90,9 @@ def _load_metrics(record_dir: Path) -> tuple[bool, float | None]:
         stages[str(stage)] = parsed_intervals
 
     try:
-        return True, get_total_sleep_time(stages)
+        return get_total_sleep_time(stages)
     except (TypeError, ValueError):
-        return True, None
+        return None
 
 
 def _has_bdf(record_dir: Path) -> bool:
@@ -145,13 +144,12 @@ def load_archive_record(
         if json_path is None and db_row is None:
             logger.debug("Для записи %s не найдены метаданные в БД и JSON", record_dir.name)
 
-    has_metrics, metrics_total_sleep_s = _load_metrics(record_dir)
+    metrics_total_sleep_s = _load_metrics(record_dir)
 
     return ArchiveRecord(
         path=record_dir,
         name=record_dir.name,
         info=info,
-        has_metrics=has_metrics,
         has_bdf=_has_bdf(record_dir),
         metrics_total_sleep_s=metrics_total_sleep_s,
     )

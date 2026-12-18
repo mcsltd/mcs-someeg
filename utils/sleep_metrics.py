@@ -62,23 +62,31 @@ def to_hhmmss(seconds: float | int) -> str:
     secs = total_seconds % 60
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
+
+def format_minutes(seconds: float | int) -> str:
+    """Format a duration given in seconds as minutes with one decimal place."""
+    return f"{float(seconds) / 60:.1f}"
+
+
 def get_general_sleep_metrics(stages: dict) -> list:
+    """Return general sleep metrics for the report (English labels)."""
     tst = get_total_sleep_time(stages)
     eff = get_sleep_efficiency(stages_dict=stages)
     metrics = [
         ("Total Sleep Time (TST)", to_hhmmss(tst)),
-        ("Sleep Efficiency, %", str(eff))
+        ("Sleep Efficiency, %", f"{eff:.1f}"),
     ]
     return metrics
 
-def get_stage_metrics(stages: dict) -> list:
+
+def get_stage_metrics(stages: dict, exclude: list) -> list:
+    """Return per-stage duration metrics for the report (English labels, minutes)."""
     metrics = [
         (
-            stage_name,
-            to_hhmmss(
-                get_stage_total_time(stages, stage_name)
-            )
+            f"{stage_name} duration, min",
+            format_minutes(get_stage_total_time(stages, stage_name)),
         )
         for stage_name in stages.keys()
+        if stage_name not in exclude
     ]
     return metrics
