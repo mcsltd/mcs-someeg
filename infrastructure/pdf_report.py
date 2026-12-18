@@ -237,7 +237,7 @@ class PdfExporter:
         birthday = self._fmt_birthday(getattr(patient, "birthday", None))
 
         rows = [
-            [Paragraph("Name / ФИО", self.style_field_label), Paragraph(html.escape(name), self.style_field_value)],
+            [Paragraph("Patient / Пациент", self.style_field_label), Paragraph(html.escape(name), self.style_field_value)],
             [Paragraph("Birthday / Дата рождения", self.style_field_label), Paragraph(html.escape(birthday), self.style_field_value)],
             [Paragraph("Sex / Пол", self.style_field_label), Paragraph(html.escape(sex), self.style_field_value)],
         ]
@@ -346,12 +346,12 @@ class PdfExporter:
         return text
 
     def _block_conclusion(self) -> list:
-        """Добавляет заключение на отдельную страницу при наличии conclusion.txt."""
+        """Добавляет заключение в отчёт при наличии conclusion.txt."""
         text = self._load_conclusion_text()
         if text is None:
             return []
 
-        story: list = [PageBreak()]
+        story: list = [Spacer(1, 4 * mm)]
         story.extend(self._section("Conclusion / Заключение"))
         for line in text.splitlines():
             if line.strip():
@@ -374,6 +374,68 @@ class PdfExporter:
         plt.close(fig)
         buf.seek(0)
         return Image(buf, width=PAGE_W, height=45 * mm)
+
+    def _build_sleep_structure_pie(self, stages: dict) -> Image:
+        """Круговая диаграмма распределения сна (WAKE/NREM/REM), % от всех стадий."""
+        def total_sec_for(group: tuple[str, ...]) -> float:
+            return sum(
+                sum(end - start for start, end in stages.get(stage, []))
+                for stage in group
+            )
+
+        nrem_sec = total_sec_for(("N1", "N2", "N3"))
+        rem_sec = total_sec_for(("REM",))
+        wake_sec = total_sec_for(("WAKE",))
+        total_sec = wake_sec + nrem_sec + rem_sec
+
+        if total_sec <= 0:
+            return self._empty_plot("No sleep data")
+
+        labels = []
+        values = []
+        colors = []
+        if wake_sec > 0:
+            labels.append("WAKE")
+            values.append(wake_sec)
+            colors.append(STAGE_COLOR["WAKE"])
+        if nrem_sec > 0:
+            labels.append("NREM (N1+N2+N3)")
+            values.append(nrem_sec)
+            colors.append(STAGE_COLOR["N2"])
+        if rem_sec > 0:
+            labels.append("REM")
+            values.append(rem_sec)
+            colors.append(STAGE_COLOR["REM"])
+
+        fig, ax = plt.subplots(figsize=(4.8, 3.0), dpi=150)
+        wedges, texts, autotexts = ax.pie(
+            values,
+            labels=None,
+            colors=colors,
+            autopct=lambda pct: f"{pct:.1f}%",
+            startangle=90,
+            pctdistance=0.72,
+            wedgeprops={"linewidth": 0.8, "edgecolor": "white"},
+        )
+        for autotext in autotexts:
+            autotext.set_fontsize(8)
+            autotext.set_color("#1F2D2C")
+        ax.axis("equal")
+        ax.legend(
+            wedges,
+            [f"{label}: {value / total_sec * 100:.1f}%" for label, value in zip(labels, values)],
+            loc="center left",
+            bbox_to_anchor=(1.0, 0.5),
+            frameon=False,
+            fontsize=8,
+        )
+        ax.set_title("Sleep Stage Distribution, %", fontsize=9, color="#2F3D3C", pad=6)
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
+        plt.close(fig)
+        buf.seek(0)
+        return Image(buf, width=100 * mm, height=62 * mm)
 
     def _build_sleep_stage_plot(
             self, stages: dict, start_datetime: datetime | None = None, epoch_sec: float = 30.0,
@@ -664,9 +726,14 @@ class PdfExporter:
             ("TOPPADDING", (0, 0), (-1, -1), 0),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
         ]))
+        sleep_structure_pie = self._build_sleep_structure_pie(stages)
         stage_block = [Spacer(0, 4 * mm)]
         stage_block.extend(self._section("Sleep Stages / Стадии сна", subtitle))
-        stage_block.extend([wrapper, Spacer(1, 4 * mm), sleep_stage_plot])
+        stage_block.append(sleep_stage_plot)
+        stage_block.append(Spacer(1, 4 * mm))
+        stage_block.append(wrapper)
+        stage_block.append(Spacer(1, 4 * mm))
+        stage_block.append(sleep_structure_pie)
 
         return stage_block
 

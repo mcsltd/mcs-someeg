@@ -1,4 +1,5 @@
 import datetime
+from pathlib import Path
 
 from PySide6.QtCharts import QChartView, QPieSeries, QChart
 from PySide6.QtCore import QMargins
@@ -234,8 +235,20 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
     def load_data(self, patient: Patient, record_info: RecordInfo):
         """ загрузка данных о записи из структур """
         self._clear()
+        self._set_record_name(record_info)
         self._set_patient_info(patient)
         self._set_record_info(record_info)
+
+    def _set_record_name(self, record_info: RecordInfo | None):
+        """Установка имени записи (без расширения, макс. 10 символов + '...')."""
+        if record_info is None or not record_info.filename:
+            self.labelRecName.hide()
+            return
+        name = Path(str(record_info.filename)).stem
+        if len(name) > 10:
+            name = f"{name[:10]}..."
+        self.labelRecName.setText(name)
+        self.labelRecName.setVisible(True)
 
     def _set_patient_info(self, patient: Patient):
         """ установка данных о пациенте (имя, возраст, пол) """
@@ -284,6 +297,7 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
     def _clear(self):
         """ очистка текста в лейблах """
         # clear patient info
+        self.labelRecName.hide()
         self.labelPatientInfoValue.hide()
         self.labelGender.hide()
         self.labelGenderValue.hide()

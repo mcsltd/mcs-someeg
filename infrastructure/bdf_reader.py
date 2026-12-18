@@ -176,8 +176,9 @@ class BdfReader(QObject):
         duration = self._read_duration(reader)
         end = start + duration if start is not None and duration is not None else None
 
+        filename = Path(reader.file_name).with_suffix(".edf").name
         return RecordInfo(
-            filename=reader.file_name.replace(".bdf", ""),
+            filename=filename,
             start_time=start,
             end_time=end,
             duration=duration,

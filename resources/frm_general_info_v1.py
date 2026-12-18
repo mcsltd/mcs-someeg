@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1uqXDZJ.ui'
+## Form generated from reading UI file 'frm_general_info_v1MGxoPB.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -23,12 +23,22 @@ class Ui_FrmGeneralInfo(object):
     def setupUi(self, FrmGeneralInfo):
         if not FrmGeneralInfo.objectName():
             FrmGeneralInfo.setObjectName(u"FrmGeneralInfo")
-        FrmGeneralInfo.resize(837, 71)
+        FrmGeneralInfo.resize(986, 71)
         FrmGeneralInfo.setStyleSheet(u"background-color: rgb(52, 179, 171)")
         self.horizontalLayout_2 = QHBoxLayout(FrmGeneralInfo)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.labelRecName = QLabel(FrmGeneralInfo)
+        self.labelRecName.setObjectName(u"labelRecName")
+        font = QFont()
+        font.setPointSize(11)
+        font.setBold(True)
+        self.labelRecName.setFont(font)
+        self.labelRecName.setStyleSheet(u"color: rgb(255, 255, 255)")
+
+        self.horizontalLayout.addWidget(self.labelRecName)
+
         self.labelPatientInfoValue = QLabel(FrmGeneralInfo)
         self.labelPatientInfoValue.setObjectName(u"labelPatientInfoValue")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
@@ -36,9 +46,6 @@ class Ui_FrmGeneralInfo(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.labelPatientInfoValue.sizePolicy().hasHeightForWidth())
         self.labelPatientInfoValue.setSizePolicy(sizePolicy)
-        font = QFont()
-        font.setPointSize(11)
-        font.setBold(True)
         self.labelPatientInfoValue.setFont(font)
         self.labelPatientInfoValue.setStyleSheet(u"color: rgb(255, 255, 255)")
         self.labelPatientInfoValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -142,6 +149,7 @@ class Ui_FrmGeneralInfo(object):
 
     def retranslateUi(self, FrmGeneralInfo):
         FrmGeneralInfo.setWindowTitle(QCoreApplication.translate("FrmGeneralInfo", u"Frame", None))
+        self.labelRecName.setText(QCoreApplication.translate("FrmGeneralInfo", u"NB002057", None))
         self.labelPatientInfoValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"Andrey 26 \u043b\u0435\u0442;", None))
         self.labelGender.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041f\u043e\u043b:", None))
         self.labelGenderValue.setText(QCoreApplication.translate("FrmGeneralInfo", u"\u041c;", None))
