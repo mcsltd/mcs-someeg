@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'main_windowsBMYiu.ui'
+## Form generated from reading UI file 'main_windowSrqCPK.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -95,7 +95,6 @@ class Ui_MainWindow(object):
         self.menubar.addAction(self.menu.menuAction())
         self.menu.addSeparator()
         self.menu.addAction(self.actionArchive)
-        self.menu.addAction(self.actionSettings)
         self.menu.addAction(self.actionExit)
 
         self.retranslateUi(MainWindow)

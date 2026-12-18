@@ -38,9 +38,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
-        self.labelPulse.setText("ЧСС,\nуд/мин")
-        self.labelResp.setText("Дыхание,\nвд/мин")
-        self.labelActivity.setText("Активность,\nсобытий/мин")
+
 
         self._signal_display = signal_display  # график, который двигает слайдер
         self._start_time: datetime.datetime | None = None

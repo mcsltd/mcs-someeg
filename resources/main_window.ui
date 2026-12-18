@@ -59,7 +59,6 @@
     </property>
     <addaction name="separator"/>
     <addaction name="actionArchive"/>
-    <addaction name="actionSettings"/>
     <addaction name="actionExit"/>
    </widget>
    <addaction name="menu"/>

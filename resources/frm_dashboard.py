@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardRFQccw.ui'
+## Form generated from reading UI file 'frm_dashboardMRySjO.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -24,7 +24,7 @@ class Ui_FrmDashboard(object):
     def setupUi(self, FrmDashboard):
         if not FrmDashboard.objectName():
             FrmDashboard.setObjectName(u"FrmDashboard")
-        FrmDashboard.resize(754, 333)
+        FrmDashboard.resize(760, 346)
         self.verticalLayout_2 = QVBoxLayout(FrmDashboard)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
@@ -138,8 +138,10 @@ class Ui_FrmDashboard(object):
         FrmDashboard.setWindowTitle(QCoreApplication.translate("FrmDashboard", u"Frame", None))
         self.labelSleepTypes.setText(QCoreApplication.translate("FrmDashboard", u"\u0421\u0442\u0430\u0434\u0438\u0438\n"
 "\u0441\u043d\u0430", None))
-        self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0427\u0421\u0421,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
-        self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\"><span style=\" font-size:11pt;\">\u0414\u044b\u0445\u0430\u043d\u0438\u0435,</span></p><p align=\"center\"><span style=\" font-size:11pt;\">\u043c\u0438\u043d</span><span style=\" font-size:11pt; vertical-align:super;\">-1</span></p></body></html>", None))
-        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c,</p><p align=\"center\">\u043c\u0438\u043d<span style=\" vertical-align:super;\">-1</span></p></body></html>", None))
+        self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"\u0427\u0421\u0421\n"
+"[\u0443\u0434/\u043c\u0438\u043d]", None))
+        self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"\u0414\u044b\u0445\u0430\u043d\u0438\u0435\n"
+"[\u0432\u0434/\u043c\u0438\u043d]", None))
+        self.labelActivity.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c</p></body></html>", None))
     # retranslateUi
 

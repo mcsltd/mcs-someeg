@@ -15,7 +15,7 @@ from matplotlib.ticker import PercentFormatter
 from datetime import datetime, timedelta
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
@@ -23,10 +23,10 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether
 )
 
-from config import AppData
+from config import AppData, RGB_COLOR
 from domain.hrv import EcgAnalysisResult
 from domain.models import Patient, RecordInfo
 from domain.respiratory import RespAnalysisResult
@@ -40,8 +40,13 @@ STAGE_Y = {
     "WAKE": 4, "REM": 3, "N1": 2, "N2": 1, "N3": 0,
 }
 
+# Приглушённая палитра, читаемая на экране и при печати.
 STAGE_COLOR = {
-    "WAKE": "#FFFF00", "REM": "#FF0000", "N1": "#00FF00", "N2": "#00FF00", "N3": "#00FF00",
+    "WAKE": "#B0BEC5",
+    "REM": "#F2A38A",
+    "N1": "#A9DDD9",
+    "N2": "#63C9C2",
+    "N3": "#2E9E97",
 }
 
 from utils.sleep_metrics import get_total_sleep_time, get_sleep_efficiency, get_stage_total_time, to_hhmmss
@@ -50,6 +55,18 @@ matplotlib.use("Agg")
 
 CONCLUSION_FILENAME = "conclusion.txt"
 PDF_REPORT_FILENAME = "report.pdf"
+
+# --- визуальная тема (акцент как в панели информации о записи) ---
+ACCENT = colors.Color(RGB_COLOR[0] / 255, RGB_COLOR[1] / 255, RGB_COLOR[2] / 255)
+ACCENT_DARK = colors.HexColor("#2A8F89")
+ACCENT_LIGHT = colors.HexColor("#EAF8F7")
+LINE = colors.HexColor("#D7EDEA")
+LINE_SOFT = colors.HexColor("#E6EFEE")
+TEXT = colors.HexColor("#1F2D2C")
+TEXT_MUTED = colors.HexColor("#5F6F6E")
+WHITE = colors.white
+
+PAGE_W = 170 * mm  # контентная ширина при полях 20 мм
 
 
 class PdfExporter:
@@ -69,37 +86,48 @@ class PdfExporter:
 
         self.font_regular = "Helvetica"
         self.font_bold = "Helvetica-Bold"
-        self.font_conclusion = "Helvetica"
         self._register_fonts()
 
-        self.style_company = ParagraphStyle(
-            "Company", fontName=self.font_bold, fontSize=20, leading=24, textColor=colors.HexColor("#003399"),
-            alignment=0, spaceAfter=2,
+        self.style_brand = ParagraphStyle(
+            "Brand", fontName=self.font_bold, fontSize=18, leading=22, textColor=ACCENT_DARK,
+            alignment=TA_LEFT, spaceAfter=1,
+        )
+        self.style_brand_sub = ParagraphStyle(
+            "BrandSub", fontName=self.font_regular, fontSize=8, leading=10, textColor=TEXT_MUTED,
+            spaceBefore=2,
         )
         self.style_small = ParagraphStyle(
-            "Small", fontName=self.font_regular, fontSize=8, leading=10, textColor=colors.black,
+            "Small", fontName=self.font_regular, fontSize=8, leading=10, textColor=TEXT_MUTED,
+        )
+        self.style_meta = ParagraphStyle(
+            "Meta", fontName=self.font_regular, fontSize=8, leading=10, textColor=TEXT_MUTED,
+            alignment=TA_LEFT,
+        )
+        self.style_section = ParagraphStyle(
+            "Section", fontName=self.font_bold, fontSize=12, leading=15, textColor=TEXT,
+            alignment=TA_LEFT, spaceBefore=0, spaceAfter=2,
         )
         self.style_field_label = ParagraphStyle(
-            "FieldLabel", fontName=self.font_bold, fontSize=10, leading=13, textColor=colors.black,
+            "FieldLabel", fontName=self.font_bold, fontSize=9, leading=12, textColor=TEXT,
         )
         self.style_field_value = ParagraphStyle(
-            "FieldValue", fontName=self.font_regular, fontSize=10, leading=13, textColor=colors.black,
+            "FieldValue", fontName=self.font_regular, fontSize=9, leading=12, textColor=TEXT,
         )
-        self.style_title = ParagraphStyle(
-            "Title", fontName=self.font_bold, fontSize=15, leading=18, textColor=colors.black,
-            alignment=TA_LEFT, spaceBefore=2, spaceAfter=6,
+        self.style_table_header = ParagraphStyle(
+            "TableHeader", fontName=self.font_bold, fontSize=9, leading=12, textColor=TEXT,
         )
         self.style_conclusion = ParagraphStyle(
-            "ConclusionText", fontName=self.font_conclusion, fontSize=10, leading=14, textColor=colors.black,
-            alignment=TA_LEFT, spaceAfter=4,
+            "ConclusionText", fontName=self.font_regular, fontSize=10, leading=14, textColor=TEXT,
+            alignment=TA_LEFT, spaceAfter=3,
         )
 
     def _register_fonts(self) -> None:
-        """Регистрирует шрифт с поддержкой кириллицы для блока заключения."""
+        """Регистрирует шрифт с поддержкой кириллицы для всего отчёта."""
         candidates = [
             (Path(r"C:\Windows\Fonts\arial.ttf"), Path(r"C:\Windows\Fonts\arialbd.ttf"), "PdfArial", "PdfArial-Bold"),
-            (Path(r"C:\Windows\Fonts\DejaVuSans.ttf"), Path(r"C:\Windows\Fonts\DejaVuSans-Bold.ttf"), "PdfDejaVu", "PdfDejaVu-Bold"),
+            (Path(r"C:\Windows\Fonts\calibri.ttf"), Path(r"C:\Windows\Fonts\calibrib.ttf"), "PdfCalibri", "PdfCalibri-Bold"),
             (Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"), "PdfDejaVu", "PdfDejaVu-Bold"),
+            (Path("/usr/share/fonts/dejavu/DejaVuSans.ttf"), Path("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"), "PdfDejaVu", "PdfDejaVu-Bold"),
         ]
         for regular_path, bold_path, regular_name, bold_name in candidates:
             if not regular_path.exists():
@@ -109,95 +137,144 @@ class PdfExporter:
                     pdfmetrics.registerFont(TTFont(regular_name, str(regular_path)))
                 if bold_path.exists() and bold_name not in pdfmetrics.getRegisteredFontNames():
                     pdfmetrics.registerFont(TTFont(bold_name, str(bold_path)))
-                    # keep existing report fonts as-is; use unicode font for conclusion
-                self.font_conclusion = regular_name
-                logger.debug("Шрифт для заключения зарегистрирован: %s", regular_path)
+                self.font_regular = regular_name
+                self.font_bold = bold_name if bold_path.exists() else regular_name
+                logger.debug("Шрифт отчёта зарегистрирован: %s", regular_path)
                 return
             except Exception as err:
                 logger.warning("Не удалось зарегистрировать шрифт %s: %s", regular_path, err)
 
-        logger.warning("Unicode-шрифт для заключения не найден, используется Helvetica")
+        logger.warning("Unicode-шрифт не найден, используется Helvetica")
+
+    def _fmt_value(self, value, default: str = "—") -> str:
+        if value is None:
+            return default
+        text = str(value).strip()
+        return text if text else default
+
+    def _fmt_birthday(self, value) -> str:
+        if value is None:
+            return "—"
+        if isinstance(value, datetime):
+            return value.strftime("%d.%m.%Y")
+        if hasattr(value, "strftime"):
+            try:
+                return value.strftime("%d.%m.%Y")
+            except Exception:
+                pass
+        text = str(value).strip()
+        return text if text and text.lower() != "none" else "—"
 
     def _header(self) -> list:
-        """Верхняя часть: название компании слева, эмблема справа."""
+        """Верхняя часть: бренд слева, метаданные справа, эмблема."""
         company_block = [
-            Paragraph("Medical", self.style_company),
-            Paragraph("Computer", self.style_company),
-            Paragraph("System", self.style_company),
+            Paragraph("Medical Computer System", self.style_brand),
+            Paragraph("somEEG / Sleep report", self.style_brand_sub),
+            Spacer(1, 2 * mm),
+            Paragraph("website: mks@mks.ru", self.style_small),
         ]
 
-        if self._logo_path.exists():
-            logo = Image(str(self._logo_path), width=30 * mm, height=30 * mm)
-            logo.hAlign = "RIGHT"
-            logo_block = [logo]
-        else:
-            logo_block = [Spacer(1, 1)]
+        meta_lines = []
+        generated = datetime.now().strftime("%d.%m.%Y %H:%M")
+        meta_lines.append(f"Generated: {generated}")
+        if self._record_name:
+            meta_lines.append(f"Record: {self._record_name}")
+        if self._record_info and self._record_info.start_time:
+            start = self._record_info.start_time
+            try:
+                meta_lines.append(f"Start: {start.strftime('%d.%m.%Y %H:%M:%S')}")
+            except Exception:
+                pass
 
-        header_table = Table([[company_block, logo_block]], colWidths=[110 * mm, 60 * mm],)
+        meta_block = [Paragraph(html.escape(line), self.style_meta) for line in meta_lines]
+
+        if self._logo_path.exists():
+            logo = Image(str(self._logo_path), width=22 * mm, height=22 * mm)
+            logo.hAlign = "RIGHT"
+            right_block = [logo, Spacer(1, 2 * mm)] + meta_block
+        else:
+            right_block = meta_block or [Spacer(1, 1)]
+
+        header_table = Table([[company_block, right_block]], colWidths=[120 * mm, 50 * mm])
         header_table.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN",  (1, 0), (1, 0),  "RIGHT"),
-            ("LEFTPADDING",  (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-            ("TOPPADDING",   (0, 0), (-1, -1), 0), ("BOTTOMPADDING",(0, 0), (-1, -1), 0),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]))
+
+        accent_line = Table([[""]], colWidths=[PAGE_W], rowHeights=[1.2 * mm])
+        accent_line.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), ACCENT),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
         ]))
 
         return [
             header_table,
-            Spacer(1, 4 * mm),
-            Paragraph("email: ...", self.style_small),
-            Paragraph("website: mks@mks.ru", self.style_small),
-            Spacer(1, 6 * mm),
+            Spacer(1, 3 * mm),
+            accent_line,
+            Spacer(1, 5 * mm),
         ]
+
+    def _section(self, title: str, subtitle: str | None = None) -> list:
+        block = [Paragraph(html.escape(title), self.style_section)]
+        if subtitle:
+            block.append(Paragraph(html.escape(subtitle), self.style_small))
+        block.append(Spacer(1, 2 * mm))
+        return block
 
     def _patient_box(self) -> Table:
-        """Прямоугольник с полями ФИО / Дата рождения / Пол."""
+        """Карточка пациента."""
         patient = self._patient
-        print(f"{patient=}")
 
-        name = "Неизвестно" if patient.name is None else patient.name
-        sex = "Неуказан" if patient.gender is None else patient.gender
-        birthday = "Неуказано" if str(patient.birthday) is None else str(patient.birthday)
+        name = self._fmt_value(getattr(patient, "name", None), "Unknown / Не указано")
+        sex = self._fmt_value(getattr(patient, "gender", None), "Unknown / Не указано")
+        birthday = self._fmt_birthday(getattr(patient, "birthday", None))
 
         rows = [
-            [
-                Paragraph("Name:", self.style_field_label), Paragraph(name, self.style_field_value),
-            ],
-            [
-                Paragraph("Birthday:", self.style_field_label), Paragraph(birthday, self.style_field_value),
-            ],
-            [
-                Paragraph("Sex:", self.style_field_label), Paragraph(sex, self.style_field_value),
-            ],
+            [Paragraph("Name / ФИО", self.style_field_label), Paragraph(html.escape(name), self.style_field_value)],
+            [Paragraph("Birthday / Дата рождения", self.style_field_label), Paragraph(html.escape(birthday), self.style_field_value)],
+            [Paragraph("Sex / Пол", self.style_field_label), Paragraph(html.escape(sex), self.style_field_value)],
         ]
 
-        table = Table(rows, colWidths=[50 * mm, 120 * mm])
+        table = Table(rows, colWidths=[58 * mm, 112 * mm])
         table.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
-            ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#B0C4DE")),
-            ("LINEAFTER", (0, 0), (0, -1), 0.4, colors.HexColor("#B0C4DE")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
-            ("LEFTPADDING",   (0, 0), (-1, -1), 6),
-            ("RIGHTPADDING",  (0, 0), (-1, -1), 6),
-            ("TOPPADDING",    (0, 0), (-1, -1), 6),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("BACKGROUND", (0, 0), (-1, 0), ACCENT_LIGHT),
+            ("BOX", (0, 0), (-1, -1), 0.8, LINE),
+            ("LINEBELOW", (0, 0), (-1, -2), 0.5, LINE),
+            ("LINEAFTER", (0, 0), (0, -1), 0.5, LINE),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F7FBFA")),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
         return table
 
     def _build_metric_table(self, rows: list[tuple[str, str]]) -> Table:
-        """Строит одну таблицу метрик (2 колонки) с единым стилем."""
+        """Строит таблицу метрик (2 колонки) с единым стилем."""
         if not rows:
-            rows = [("-", "-")]
-        data = [[Paragraph(a, self.style_field_label),
-                 Paragraph(b, self.style_field_value)] for a, b in rows]
+            rows = [("—", "—")]
+        data = [[Paragraph(html.escape(str(a)), self.style_field_label),
+                 Paragraph(html.escape(str(b)), self.style_field_value)] for a, b in rows]
 
-        table = Table(data, colWidths=[50 * mm, 40 * mm])
+        table = Table(data, colWidths=[56 * mm, 29 * mm])
         table.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
-            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
-            ("LEFTPADDING",   (0, 0), (-1, -1), 6),
-            ("RIGHTPADDING",  (0, 0), (-1, -1), 6),
-            ("TOPPADDING",    (0, 0), (-1, -1), 4),
+            ("BOX", (0, 0), (-1, -1), 0.8, LINE),
+            ("LINEBELOW", (0, 0), (-1, -2), 0.4, LINE_SOFT),
+            ("LINEAFTER", (0, 0), (0, -1), 0.5, LINE),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F7FBFA")),
+            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [WHITE, colors.HexColor("#FCFEFE")]),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F7FBFA")),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("ALIGN", (1, 0), (1, -1), "RIGHT"),
@@ -216,34 +293,36 @@ class PdfExporter:
 
         rows = [
             ("Metric", "Value", "Time"),
-            ("Longest Asystole [s]", f"{analysis.max_asystole_sec.value}",
-             clock(analysis.max_asystole_sec.time)),
+            ("Longest Asystole [s]", f"{analysis.max_asystole_sec.value}", clock(analysis.max_asystole_sec.time)),
             ("Max HR [bpm]", f"{analysis.max_hr.value}", clock(analysis.max_hr.time)),
             ("Min HR [bpm]", f"{analysis.min_hr.value}", clock(analysis.min_hr.time)),
             ("Average HR [bpm]", f"{analysis.avg_hr}", "–"),
             ("Std. deviation [bpm]", f"{analysis.std_deviation_hr}", "–"),
         ]
-        data = [
-            [
-                Paragraph(a, self.style_field_label),
-                Paragraph(b, self.style_field_value),
-                Paragraph(c, self.style_field_value),
-            ]
-            for a, b, c in rows
-        ]
+        data = []
+        for i, (a, b, c) in enumerate(rows):
+            style = self.style_table_header if i == 0 else self.style_field_label
+            value_style = self.style_table_header if i == 0 else self.style_field_value
+            data.append([
+                Paragraph(html.escape(str(a)), style),
+                Paragraph(html.escape(str(b)), value_style),
+                Paragraph(html.escape(str(c)), value_style),
+            ])
 
-        table = Table(data, colWidths=[44 * mm, 20 * mm, 26 * mm])
+        table = Table(data, colWidths=[44 * mm, 22 * mm, 24 * mm])
         table.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
-            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
-            ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#003399")),
+            ("BOX", (0, 0), (-1, -1), 0.8, LINE),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, LINE_SOFT),
+            ("BACKGROUND", (0, 0), (-1, 0), ACCENT_LIGHT),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.8, ACCENT),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, colors.HexColor("#FCFEFE")]),
             ("LEFTPADDING", (0, 0), (-1, -1), 4),
             ("RIGHTPADDING", (0, 0), (-1, -1), 4),
             ("TOPPADDING", (0, 0), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+            ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+            ("ALIGN", (1, 0), (-1, 0), "RIGHT"),
         ]))
         return table
 
@@ -272,26 +351,29 @@ class PdfExporter:
         if text is None:
             return []
 
-        story: list = [PageBreak(), Paragraph("Conclusion", self.style_title)]
+        story: list = [PageBreak()]
+        story.extend(self._section("Conclusion / Заключение"))
         for line in text.splitlines():
             if line.strip():
                 story.append(Paragraph(html.escape(line).replace("  ", "&nbsp;&nbsp;"), self.style_conclusion))
             else:
-                story.append(Spacer(1, 4 * mm))
+                story.append(Spacer(1, 3 * mm))
         return story
 
     def _empty_plot(self, message: str) -> Image:
         fig, ax = plt.subplots(figsize=(9, 2.0), dpi=150)
         ax.text(0.5, 0.5, message, ha="center", va="center",
-                transform=ax.transAxes, fontsize=10, color="#888")
+                transform=ax.transAxes, fontsize=10, color="#6B7C7B")
         ax.set_xticks([])
         ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_edgecolor("#D7EDEA")
         fig.tight_layout()
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", bbox_inches="tight")
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
         plt.close(fig)
         buf.seek(0)
-        return Image(buf, width=170 * mm, height=45 * mm)
+        return Image(buf, width=PAGE_W, height=45 * mm)
 
     def _build_sleep_stage_plot(
             self, stages: dict, start_datetime: datetime | None = None, epoch_sec: float = 30.0,
@@ -304,7 +386,6 @@ class PdfExporter:
                                Если None — ось X будет в формате 'HH:MM' от начала записи.
         :param epoch_sec: разрешение эпохи (30 секунд — стандарт AASM).
         """
-
         all_times = []
         for intervals in stages.values():
             for start, end in intervals:
@@ -321,15 +402,13 @@ class PdfExporter:
         if start_datetime is not None:
             def sec_to_x(sec: float) -> datetime:
                 return start_datetime + timedelta(seconds=float(sec))
-
             use_datetime_axis = True
         else:
             def sec_to_x(sec: float) -> float:
                 return float(sec) / 3600.0
-
             use_datetime_axis = False
 
-        fig, ax = plt.subplots(figsize=(9, 2.4), dpi=150)
+        fig, ax = plt.subplots(figsize=(9.2, 2.5), dpi=150)
 
         for stage_name, intervals in stages.items():
             if stage_name not in STAGE_Y or not intervals:
@@ -361,12 +440,12 @@ class PdfExporter:
                 bottom=-0.4,  # нижний край столбца
                 align="edge",
                 color=color,
-                edgecolor="#333",
-                linewidth=0.4,
+                edgecolor="white",
+                linewidth=0.2,
             )
 
         ax.set_yticks([0, 1, 2, 3, 4])
-        ax.set_yticklabels(["N3", "N2", "N1", "REM", "Wake"], fontsize=8)
+        ax.set_yticklabels(["N3", "N2", "N1", "REM", "Wake"], fontsize=8, color="#2F3D3C")
         ax.set_ylim(-0.5, 4.5)
 
         x_start = sec_to_x(0)
@@ -385,19 +464,33 @@ class PdfExporter:
                 fontsize=8,
             )
 
-        ax.grid(axis="x", linestyle="--", alpha=0.4)
-        ax.grid(axis="y", linestyle=":", alpha=0.3)
+        ax.tick_params(axis="x", labelsize=8, colors="#2F3D3C")
+        ax.grid(axis="x", linestyle="--", color="#D7EDEA", alpha=0.9, linewidth=0.6)
+        ax.grid(axis="y", linestyle=":", color="#E6EFEE", alpha=0.8, linewidth=0.6)
 
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
+        for name, spine in ax.spines.items():
+            if name in ("top", "right"):
+                spine.set_visible(False)
+            else:
+                spine.set_color("#C9D8D7")
+                spine.set_linewidth(0.6)
+
+        # Компактная легенда стадий
+        handles = [
+            plt.Rectangle((0, 0), 1, 1, color=STAGE_COLOR[s], ec="white", lw=0.2)
+            for s in ["WAKE", "REM", "N1", "N2", "N3"] if s in STAGE_COLOR
+        ]
+        labels = [s for s in ["WAKE", "REM", "N1", "N2", "N3"] if s in STAGE_COLOR]
+        ax.legend(handles, labels, loc="upper right", ncol=5, fontsize=7,
+                  frameon=False, bbox_to_anchor=(1.0, 1.18), handlelength=1.2, columnspacing=1.0)
 
         fig.tight_layout()
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", bbox_inches="tight")
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
         plt.close(fig)
         buf.seek(0)
 
-        return Image(buf, width=170 * mm, height=45 * mm)
+        return Image(buf, width=PAGE_W, height=48 * mm)
 
     def _build_hr_histogram(self, height: float | None = None) -> Image:
         """Гистограмма распределения ЧСС."""
@@ -410,37 +503,38 @@ class PdfExporter:
             return self._empty_plot("No heart rate data")
 
         target_width = 77 * mm
-        target_height = height if height is not None else 22 * mm
-        fig, ax = plt.subplots(figsize=(9, 9 * target_height / target_width), dpi=300)
+        target_height = height if height is not None else 28 * mm
+        fig, ax = plt.subplots(figsize=(6.2, 2.6), dpi=150)
         counts, bin_edges = np.histogram(values, bins=20)
         percentages = counts / counts.sum() * 100.0
         centers = (bin_edges[:-1] + bin_edges[1:]) / 2
         ax.bar(
             centers,
             percentages,
-            width=np.diff(bin_edges) * 0.8,
-            color="#003399",
-            edgecolor="#333",
-            linewidth=1,
+            width=np.diff(bin_edges) * 0.82,
+            color="#34B3AB",
+            edgecolor="#8BCFCC",
+            linewidth=0.4,
         )
-        ax.set_xlabel("Heart rate [bpm]", fontdict={"size":14})
-        ax.set_ylabel("Samples [%]", fontdict={"size":14})
-        ax.tick_params(axis="both", labelsize=14)
+        ax.set_xlabel("Heart rate [bpm]", fontsize=8, color="#2F3D3C")
+        ax.set_ylabel("Sleep Time [%]", fontsize=8, color="#2F3D3C")
+        ax.tick_params(axis="both", labelsize=7, colors="#2F3D3C")
         ax.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
         ax.set_axisbelow(True)
-        ax.grid(axis="y", linestyle="-", color="#B0C4DE", linewidth=0.5, alpha=0.7)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.set_ylim([0.0, 100.0])
-        
+        ax.grid(axis="y", linestyle="-", color="#DCEBEA", linewidth=0.6, alpha=0.9)
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color("#C9D8D7")
+            spine.set_linewidth(0.6)
+        ax.set_ylim(bottom=0.0)
+
         fig.tight_layout()
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", bbox_inches="tight")
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
         plt.close(fig)
         buf.seek(0)
 
         return Image(buf, width=target_width, height=target_height)
-
 
     def _build_resp_metric_table(self) -> Table:
         """Строит таблицу метрик для анализа дыхания: метрика, значение, астрономическое время."""
@@ -454,57 +548,54 @@ class PdfExporter:
 
         rows = [
             ("Metric", "Value", "Time"),
-            ("Max Respiratory Rate [bpm]", f"{analysis.max_resp_rate.value}", clock(analysis.max_resp_rate.time)),
-            ("Min Respiratory Rate [bpm]", f"{analysis.min_resp_rate.value}", clock(analysis.min_resp_rate.time)),
-            ("Average Respiratory Rate [bpm]", f"{analysis.avg_resp_rate}", "–"),
+            ("Max Respiratory Rate [rpm]", f"{analysis.max_resp_rate.value}", clock(analysis.max_resp_rate.time)),
+            ("Min Respiratory Rate [rpm]", f"{analysis.min_resp_rate.value}", clock(analysis.min_resp_rate.time)),
+            ("Average Respiratory Rate [rpm]", f"{analysis.avg_resp_rate}", "–"),
         ]
-        data = [
-            [
-                Paragraph(a, self.style_field_label),
-                Paragraph(b, self.style_field_value),
-                Paragraph(c, self.style_field_value),
-            ]
-            for a, b, c in rows
-        ]
+        data = []
+        for i, (a, b, c) in enumerate(rows):
+            style = self.style_table_header if i == 0 else self.style_field_label
+            value_style = self.style_table_header if i == 0 else self.style_field_value
+            data.append([
+                Paragraph(html.escape(str(a)), style),
+                Paragraph(html.escape(str(b)), value_style),
+                Paragraph(html.escape(str(c)), value_style),
+            ])
 
-        table = Table(data, colWidths=[44 * mm, 20 * mm, 26 * mm])
+        table = Table(data, colWidths=[56 * mm, 20 * mm, 24 * mm])
         table.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#003399")),
-            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0C4DE")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6EEF7")),
-            ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#003399")),
+            ("BOX", (0, 0), (-1, -1), 0.8, LINE),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, LINE_SOFT),
+            ("BACKGROUND", (0, 0), (-1, 0), ACCENT_LIGHT),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.8, ACCENT),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, colors.HexColor("#FCFEFE")]),
             ("LEFTPADDING", (0, 0), (-1, -1), 4),
             ("RIGHTPADDING", (0, 0), (-1, -1), 4),
             ("TOPPADDING", (0, 0), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+            ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+            ("ALIGN", (1, 0), (-1, 0), "RIGHT"),
         ]))
         return table
 
     def _block_respiratory_analyse(self) -> list:
-        resp_block = [
-            Spacer(0, 5 * mm),
-            Paragraph("Respiratory Analysis", self.style_title),
-            Spacer(0, 2 * mm),
-            Paragraph(f"Channel: {self._resp_analyse.channel_label}", self.style_small),
-            Spacer(0, 2 * mm),
-        ]
+        resp_block = [Spacer(0, 4 * mm)]
+        subtitle = f"Channel: {self._resp_analyse.channel_label}" if self._resp_analyse else None
+        resp_block.extend(self._section("Respiratory Analysis / Дыхание", subtitle))
 
-        metrics = self._build_resp_metric_table()
-        resp_block.append(metrics)
+        if self._resp_analyse is None:
+            resp_block.append(self._empty_plot("No respiratory data"))
+            return resp_block
 
+        resp_block.append(self._build_resp_metric_table())
         return resp_block
 
     def _block_hr_analyse(self) -> list:
-        """ блок анализа вариабельности ритма """
-        hr_block = [
-            Spacer(0, 5 * mm),
-            Paragraph("Heart Rate", self.style_title),
-            Spacer(0, 2 * mm),
-            Paragraph(f"Channel: {self._ecg_analyse.channel_label}", self.style_small),
-            Spacer(0, 2 * mm),
-        ]
+        """блок анализа вариабельности ритма"""
+        hr_block = [Spacer(0, 4 * mm)]
+        subtitle = f"Channel: {self._ecg_analyse.channel_label}" if self._ecg_analyse else None
+        hr_block.extend(self._section("Heart Rate / ЧСС", subtitle))
 
         if self._ecg_analyse is None:
             hr_block.append(self._empty_plot("No ECG data"))
@@ -512,7 +603,7 @@ class PdfExporter:
 
         left_table = self._build_hr_metric_table()
         _, table_height = left_table.wrap(90 * mm, 1000 * mm)
-        hr_histogram = self._build_hr_histogram(height=table_height)
+        hr_histogram = self._build_hr_histogram(height=max(table_height, 28 * mm))
 
         wrapper = Table(
             [[left_table, "", hr_histogram]],
@@ -527,37 +618,40 @@ class PdfExporter:
         ]))
 
         hr_block.append(wrapper)
-
         return hr_block
 
     def _block_sleep_stages(self) -> list:
-        stages: dict = self._sleep_stage or {}
+        stages: dict = dict(self._sleep_stage or {})
 
-        if "channels" in self._sleep_stage:
-            stages.pop("channels")
+        if "channels" in stages:
+            stages.pop("channels", None)
+
+        if not stages:
+            return [
+                Spacer(0, 4 * mm),
+                *self._section("Sleep Stages / Стадии сна"),
+                self._empty_plot("No sleep stage data"),
+            ]
 
         left_metrics = get_general_sleep_metrics(stages)
         right_metrics = get_stage_metrics(stages)
         left_table = self._build_metric_table(left_metrics)
         right_table = self._build_metric_table(right_metrics)
-        sleep_stage_plot = self._build_sleep_stage_plot(stages)
+        start_dt = self._record_info.start_time if self._record_info else None
+        sleep_stage_plot = self._build_sleep_stage_plot(stages, start_datetime=start_dt)
 
-        wrapper = Table([[left_table, right_table]], colWidths=[90 * mm, 90 * mm])
+        wrapper = Table([[left_table, "", right_table]], colWidths=[85 * mm, 0 * mm, 85 * mm])
         wrapper.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (2, 0), (2, 0), "RIGHT"),
             ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
             ("TOPPADDING", (0, 0), (-1, -1), 0),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
         ]))
-        stage_block = [
-            Spacer(0, 5 * mm),
-            Paragraph("Sleep Stages", self.style_title),
-            wrapper,
-            Spacer(1, 4 * mm),
-            sleep_stage_plot
-        ]
+        stage_block = [Spacer(0, 4 * mm)]
+        stage_block.extend(self._section("Sleep Stages / Стадии сна"))
+        stage_block.extend([wrapper, Spacer(1, 4 * mm), sleep_stage_plot])
 
         return stage_block
 
@@ -582,6 +676,24 @@ class PdfExporter:
             return None
         return self._app_data.path_to_records / self._record_name / PDF_REPORT_FILENAME
 
+    def _draw_footer(self, canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setStrokeColor(LINE)
+        canvas.setLineWidth(0.6)
+        canvas.line(20 * mm, 12 * mm, A4[0] - 20 * mm, 12 * mm)
+
+        canvas.setFont(self.font_regular, 7)
+        canvas.setFillColor(TEXT_MUTED)
+        left = f"somEEG report"
+        if self._record_name:
+            left += f" | {self._record_name}"
+        generated = datetime.now().strftime("%d.%m.%Y %H:%M")
+        right = f"Generated: {generated}   Page {doc.page}"
+
+        canvas.drawString(20 * mm, 8.5 * mm, left[:120])
+        canvas.drawRightString(A4[0] - 20 * mm, 8.5 * mm, right)
+        canvas.restoreState()
+
     def build(self, path: str | Path) -> Path:
         """ строит pdf-отчёт по указанному пути """
         if self._patient is None:
@@ -593,7 +705,7 @@ class PdfExporter:
             str(path),
             pagesize=A4,
             leftMargin=20 * mm, rightMargin=20 * mm,
-            topMargin=20 * mm, bottomMargin=20 * mm,
+            topMargin=16 * mm, bottomMargin=16 * mm,
             title="Medical Computer System Report",
         )
 
@@ -605,7 +717,7 @@ class PdfExporter:
         story.extend(self._block_respiratory_analyse())
         story.extend(self._block_conclusion())
 
-        doc.build(story)
+        doc.build(story, onFirstPage=self._draw_footer, onLaterPages=self._draw_footer)
         logger.debug("Отчёт сформирован: %s", path)
         return path
 
@@ -631,7 +743,8 @@ class PdfExporter:
         if self._patient is None:
             return
 
-        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", self._patient.name).strip() or "patient"
+        name_source = getattr(self._patient, "name", None) or "patient"
+        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", str(name_source)).strip() or "patient"
         suggested = f"report_{safe_name}.pdf"
 
         filename, _ = QFileDialog.getSaveFileName(
@@ -656,4 +769,3 @@ class PdfExporter:
             return
 
         QMessageBox.information(None, "Готово", f"Отчёт сохранён:\n{filename}")
-
