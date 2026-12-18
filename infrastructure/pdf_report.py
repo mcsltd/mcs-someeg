@@ -598,6 +598,50 @@ class PdfExporter:
 
         return Image(buf, width=target_width, height=target_height)
 
+    def _build_resp_histogram(self, height: float | None = None) -> Image:
+        """Гистограмма распределения частоты дыхания."""
+        if self._resp_analyse is None or self._resp_analyse.resp_rate is None:
+            return self._empty_plot("No respiratory rate data")
+
+        values = np.asarray(self._resp_analyse.resp_rate, dtype=float)
+        values = values[np.isfinite(values)]
+        if values.size == 0:
+            return self._empty_plot("No respiratory rate data")
+
+        target_width = 77 * mm
+        target_height = height if height is not None else 28 * mm
+        fig, ax = plt.subplots(figsize=(6.2, 2.6), dpi=150)
+        counts, bin_edges = np.histogram(values, bins=20)
+        percentages = counts / counts.sum() * 100.0
+        centers = (bin_edges[:-1] + bin_edges[1:]) / 2
+        ax.bar(
+            centers,
+            percentages,
+            width=np.diff(bin_edges) * 0.82,
+            color="#34B3AB",
+            edgecolor="#8BCFCC",
+            linewidth=0.4,
+        )
+        ax.set_xlabel("Respiratory rate [rpm]", fontsize=8, color="#2F3D3C")
+        ax.set_ylabel("Sleep Time [%]", fontsize=8, color="#2F3D3C")
+        ax.tick_params(axis="both", labelsize=7, colors="#2F3D3C")
+        ax.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", linestyle="-", color="#DCEBEA", linewidth=0.6, alpha=0.9)
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color("#C9D8D7")
+            spine.set_linewidth(0.6)
+        ax.set_ylim(bottom=0.0)
+
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
+        plt.close(fig)
+        buf.seek(0)
+
+        return Image(buf, width=target_width, height=target_height)
+
     def _build_resp_metric_table(self) -> Table:
         """Строит таблицу метрик для анализа дыхания: метрика, значение, астрономическое время."""
         analysis: RespAnalysisResult = self._resp_analyse
@@ -624,7 +668,7 @@ class PdfExporter:
                 Paragraph(html.escape(str(c)), value_style),
             ])
 
-        table = Table(data, colWidths=[56 * mm, 20 * mm, 24 * mm])
+        table = Table(data, colWidths=[44 * mm, 22 * mm, 24 * mm])
         table.setStyle(TableStyle([
             ("BOX", (0, 0), (-1, -1), 0.8, LINE),
             ("INNERGRID", (0, 0), (-1, -1), 0.4, LINE_SOFT),
@@ -650,7 +694,23 @@ class PdfExporter:
             resp_block.append(self._empty_plot("No respiratory data"))
             return resp_block
 
-        resp_block.append(self._build_resp_metric_table())
+        left_table = self._build_resp_metric_table()
+        _, table_height = left_table.wrap(90 * mm, 1000 * mm)
+        resp_histogram = self._build_resp_histogram(height=max(table_height, 28 * mm))
+
+        wrapper = Table(
+            [[left_table, "", resp_histogram]],
+            colWidths=[90 * mm, 3 * mm, 77 * mm],
+        )
+        wrapper.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]))
+
+        resp_block.append(wrapper)
         return resp_block
 
     def _block_hr_analyse(self) -> list:
