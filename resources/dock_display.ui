@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DockWidgetDisplay</class>
+ <widget class="QDockWidget" name="DockWidgetDisplay">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>712</width>
+    <height>369</height>
+   </rect>
+  </property>
+  <property name="allowedAreas">
+   <set>Qt::DockWidgetArea::BottomDockWidgetArea</set>
+  </property>
+  <property name="windowTitle">
+   <string>Сигнал</string>
+  </property>
+  <widget class="QWidget" name="dockWidgetContents">
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayoutDisplay"/>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources>
+  <include location="resources.qrc"/>
+ </resources>
+ <connections/>
+</ui>

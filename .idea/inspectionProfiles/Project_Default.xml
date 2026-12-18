@@ -1,0 +1,71 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="colorama" />
+          <option value="decorator" />
+          <option value="Jinja2" />
+          <option value="lazy-loader" />
+          <option value="MarkupSafe" />
+          <option value="platformdirs" />
+          <option value="pooch" />
+          <option value="ruff" />
+          <option value="tqdm" />
+          <option value="aiohappyeyeballs" />
+          <option value="aiohttp" />
+          <option value="aiosignal" />
+          <option value="attrs" />
+          <option value="bleak" />
+          <option value="certifi" />
+          <option value="cffi" />
+          <option value="charset-normalizer" />
+          <option value="contourpy" />
+          <option value="cryptography" />
+          <option value="cycler" />
+          <option value="fonttools" />
+          <option value="frozenlist" />
+          <option value="fsspec" />
+          <option value="idna" />
+          <option value="kiwisolver" />
+          <option value="matplotlib" />
+          <option value="multidict" />
+          <option value="numpy" />
+          <option value="packaging" />
+          <option value="pandas" />
+          <option value="pillow" />
+          <option value="propcache" />
+          <option value="pycparser" />
+          <option value="pyEDFlib" />
+          <option value="pyparsing" />
+          <option value="pyqtgraph" />
+          <option value="PySide6" />
+          <option value="PySide6_Addons" />
+          <option value="PySide6_Essentials" />
+          <option value="python-dateutil" />
+          <option value="python-dotenv" />
+          <option value="requests" />
+          <option value="scipy" />
+          <option value="shiboken6" />
+          <option value="six" />
+          <option value="soundfile" />
+          <option value="typing_extensions" />
+          <option value="tzdata" />
+          <option value="urllib3" />
+          <option value="wfdb" />
+          <option value="winrt-runtime" />
+          <option value="winrt-Windows.Devices.Bluetooth" />
+          <option value="winrt-Windows.Devices.Bluetooth.Advertisement" />
+          <option value="winrt-Windows.Devices.Bluetooth.GenericAttributeProfile" />
+          <option value="winrt-Windows.Devices.Enumeration" />
+          <option value="winrt-Windows.Devices.Radios" />
+          <option value="winrt-Windows.Foundation" />
+          <option value="winrt-Windows.Foundation.Collections" />
+          <option value="winrt-Windows.Storage.Streams" />
+          <option value="yarl" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
