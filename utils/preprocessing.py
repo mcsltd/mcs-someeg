@@ -1,3 +1,5 @@
+import copy
+import logging
 from pathlib import Path
 
 import mne.io
@@ -11,7 +13,7 @@ eog_ch = ['EOGR-EOGL']
 ecg_ch = ['ECG-M1']
 emg_ch = ['CHIN']
 trsens = ['TrSens+', 'TrSens-']
-emgs = ['EMGL', 'EMGL']
+emgs = ['EMGL', 'EMGR']
 ecgs = ['ECG']
 eogs = ['EOGL', 'EOGR']
 eegs = ['M1', 'M2', 'F3','F4', 'C3', 'C4','O1', 'O2']
@@ -29,6 +31,8 @@ ch_renamed = {
     'Fz': 'O2',
 }
 
+logger = logging.getLogger(__name__)
+
 def preprocessing(path_to_bdf: Path) -> RawBDF | None:
     """ предобработка файла с полисомнографией """
     if path_to_bdf.suffix == ".bdf":
@@ -36,8 +40,15 @@ def preprocessing(path_to_bdf: Path) -> RawBDF | None:
     else:
         return None
 
+    # удаление из ch_renamed отсутствующих каналов
+    not_use_ch_names_in_mapping = set(ch_renamed.keys()) - set(raw.ch_names)
+    ch_renamed_try = copy.copy(ch_renamed)
+    for ch_name in not_use_ch_names_in_mapping:
+        logger.info(f"Не обнаружен канал: {ch_name}")
+        ch_renamed_try.pop(ch_name)
+
     # переименование каналов и применение фильтрации
-    raw.rename_channels(ch_renamed)
+    raw.rename_channels(ch_renamed_try)
     raw.notch_filter(
         freqs=50, method="fir", filter_length="auto", phase="zero", fir_window="hamming", fir_design="firwin",
         trans_bandwidth=2.5, n_jobs=4
@@ -53,6 +64,7 @@ def preprocessing(path_to_bdf: Path) -> RawBDF | None:
 
     # биполярный референс
     raw_bip = raw_filt.copy()
+
     raw_bip = mne.set_bipolar_reference(
         raw_bip,
         anode=anodes,
@@ -61,6 +73,9 @@ def preprocessing(path_to_bdf: Path) -> RawBDF | None:
         drop_refs=True,
         verbose=False
     )
+
+    print(f"{raw_bip.info.ch_names=}")
+    print(f"{raw_filt.info.ch_names=}")
 
     return raw_bip
 
