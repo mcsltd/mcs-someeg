@@ -74,8 +74,12 @@ def preprocessing(path_to_bdf: Path) -> RawBDF | None:
         verbose=False
     )
 
-    print(f"{raw_bip.info.ch_names=}")
-    print(f"{raw_filt.info.ch_names=}")
+    # в итоговую запись попадают только каналы биполярной монтажи;
+    # остальные (например, F7/T5/T6) могут быть константными и портить BDF-заголовок
+    unused_channels = [name for name in raw_bip.ch_names if name not in ch_names]
+    if unused_channels:
+        logger.info("Удаление неиспользуемых каналов: %s", ", ".join(unused_channels))
+    raw_bip = raw_bip.pick(ch_names)
 
     return raw_bip
 

@@ -93,7 +93,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # поток для обработки
         self._process_thread = QThread(self)
-        self._process_worker = ClassifierWorker()
+        self._process_worker = ClassifierWorker(self._app_data)
         self._process_worker.moveToThread(self._process_thread)
         self.signal_process_requested.connect(self._process_worker.process, Qt.ConnectionType.QueuedConnection)
         self._process_worker.progress.connect(self._on_long_operation_progress)

@@ -158,6 +158,18 @@ class BdfReader(QObject):
         except Exception as exc:
             raise FileLoadError(f"Cannot open EDF file {path}: {exc}") from exc
 
+    @staticmethod
+    def is_valid(path: Path | str) -> bool:
+        """ Проверка, что EDF/BDF-файл открывается pyedflib. """
+        path = Path(path)
+        if not path.is_file():
+            return False
+        try:
+            with EdfReader(str(path)):
+                return True
+        except Exception:
+            return False
+
     def read_patient(self, reader: EdfReader) -> Patient:
         start = _read_value(reader, "getStartdatetime")
         birthdate = _read_value(reader, "getBirthdate")
@@ -176,7 +188,7 @@ class BdfReader(QObject):
         duration = self._read_duration(reader)
         end = start + duration if start is not None and duration is not None else None
 
-        filename = Path(reader.file_name).with_suffix(".edf").name
+        filename = Path(reader.file_name).name.replace(".bdf", "")
         return RecordInfo(
             filename=filename,
             start_time=start,

@@ -8,6 +8,7 @@ import pandas as pd
 from PySide6.QtCore import QObject, Slot, Signal
 from yasa import SleepStaging, Hypnogram
 
+from config import AppData
 from domain.models import Record, Patient, RecordInfo, SmsEvents
 from infrastructure.bdf_reader import BdfReader
 from utils.export import save_metrics
@@ -18,8 +19,9 @@ class SleepClassifier:
     """ Классификатор стадий сна """
     SLEEP_STAGES = ("WAKE", "N1", "N2", "N3", "REM", "ART", "UNS")
 
-    def __init__(self, cache: bool = True):
+    def __init__(self, app_data: AppData, cache: bool = True):
         self._cache = cache
+        self._app_data = app_data
 
         self._ch_eeg_name = "C4-M1"
         self._ch_eog_name = "EOGR-EOGL"
@@ -100,7 +102,8 @@ class SleepClassifier:
             logger.warning("Гипнограмма не рассчитана, metrics.json не сохраняется")
             return
 
-        record_dir = Path(record_info.filename).parent
+        record_dir = self._app_data.path_to_records / record_info.filename
+
         cache = dict(hypno_stage)
         cache["patient"] = patient.name
         cache["start_time"] = str(record_info.start_time)
@@ -119,8 +122,9 @@ class ClassifierWorker(QObject):
     finished = Signal()
     failed = Signal(str)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, app_data: AppData, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._app_data = app_data
 
     @Slot(object, object, object, object)
     def process(
@@ -132,7 +136,7 @@ class ClassifierWorker(QObject):
     ):
         try:
             self.progress.emit("Расчёт метрик сна...")
-            classifier = SleepClassifier()
+            classifier = SleepClassifier(self._app_data)
             classifier.process_data(
                 patient=patient,
                 record_info=info,

@@ -71,9 +71,14 @@ class SmsToBdfConverter(QObject):
 
         if copy_path.exists():
             if processed_bdf.exists():
-                logger.warning("Запись уже существует, пропуск: %s", path_to_sms.name)
-                self.signal_sms_converted.emit(str(processed_bdf))
-                return processed_bdf
+                if BdfReader.is_valid(processed_bdf):
+                    logger.warning("Запись уже существует, пропуск: %s", path_to_sms.name)
+                    self.signal_sms_converted.emit(str(processed_bdf))
+                    return processed_bdf
+                logger.warning(
+                    "Существующий BDF повреждён и будет пересоздан: %s",
+                    processed_bdf,
+                )
             logger.warning(
                 "Найден исходный SMS без готового BDF, повторная конвертация: %s",
                 path_to_sms.name,
