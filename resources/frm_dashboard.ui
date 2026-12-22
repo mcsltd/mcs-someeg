@@ -135,9 +135,9 @@
         <widget class="QSlider" name="horizontalSlider">
          <property name="styleSheet">
           <string notr="true">QSlider::groove:horizontal {
-                border: 1px solid #b0b0b0;
+                border: 1px solid #ccc;
                 height: 6px;
-                background: #ccc; /* Серый цвет для всей линии */
+                background: transparent;
                 border-radius: 3px;
             }
 
@@ -147,12 +147,12 @@
                 width: 16px;
                 margin-top: -5px; /* Центрируем ползунок относительно линии */
                 margin-bottom: -5px;
-                border-radius: 8px;
+                border-radius: 4px;
             }
             
             /* Фиксируем серый цвет для зон слева и справа от ползунка */
             QSlider::sub-page:horizontal, QSlider::add-page:horizontal {
-                background: #ccc; 
+                background: transparent; 
             }
 </string>
          </property>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardMRySjO.ui'
+## Form generated from reading UI file 'frm_dashboardpMgibk.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -83,9 +83,9 @@ class Ui_FrmDashboard(object):
         self.horizontalSlider = QSlider(FrmDashboard)
         self.horizontalSlider.setObjectName(u"horizontalSlider")
         self.horizontalSlider.setStyleSheet(u"QSlider::groove:horizontal {\n"
-"                border: 1px solid #b0b0b0;\n"
+"                border: 1px solid #ccc;\n"
 "                height: 6px;\n"
-"                background: #ccc; /* \u0421\u0435\u0440\u044b\u0439 \u0446\u0432\u0435\u0442 \u0434\u043b\u044f \u0432\u0441\u0435\u0439 \u043b\u0438\u043d\u0438\u0438 */\n"
+"                background: transparent;\n"
 "                border-radius: 3px;\n"
 "            }\n"
 "\n"
@@ -95,13 +95,13 @@ class Ui_FrmDashboard(object):
 "                width: 16px;\n"
 "                margin-top: -5px; /* \u0426\u0435\u043d\u0442\u0440\u0438\u0440\u0443\u0435\u043c \u043f\u043e\u043b\u0437\u0443\u043d\u043e\u043a \u043e\u0442\u043d\u043e\u0441\u0438\u0442\u0435\u043b\u044c\u043d\u043e \u043b\u0438\u043d\u0438\u0438 */\n"
 "                margin-bottom: -5px;\n"
-"                border-radius: 8px;\n"
+"                border-radius: 4px;\n"
 "            }\n"
 "            \n"
-"            /* \u0424\u0438\u043a\u0441\u0438\u0440\u0443\u0435\u043c \u0441\u0435\u0440\u044b\u0439 \u0446\u0432\u0435\u0442"
-                        " \u0434\u043b\u044f \u0437\u043e\u043d \u0441\u043b\u0435\u0432\u0430 \u0438 \u0441\u043f\u0440\u0430\u0432\u0430 \u043e\u0442 \u043f\u043e\u043b\u0437\u0443\u043d\u043a\u0430 */\n"
+"            /* \u0424\u0438\u043a\u0441\u0438\u0440\u0443\u0435\u043c \u0441\u0435\u0440\u044b\u0439 \u0446\u0432\u0435\u0442 \u0434\u043b\u044f \u0437\u043e\u043d \u0441\u043b\u0435\u0432\u0430 \u0438 \u0441\u043f\u0440\u0430\u0432\u0430 \u043e\u0442 \u043f"
+                        "\u043e\u043b\u0437\u0443\u043d\u043a\u0430 */\n"
 "            QSlider::sub-page:horizontal, QSlider::add-page:horizontal {\n"
-"                background: #ccc; \n"
+"                background: transparent; \n"
 "            }\n"
 "")
         self.horizontalSlider.setOrientation(Qt.Orientation.Horizontal)

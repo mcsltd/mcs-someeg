@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_general_info_v1MGxoPB.ui'
+## Form generated from reading UI file 'frm_general_info_v1BfWwxy.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -24,7 +24,13 @@ class Ui_FrmGeneralInfo(object):
         if not FrmGeneralInfo.objectName():
             FrmGeneralInfo.setObjectName(u"FrmGeneralInfo")
         FrmGeneralInfo.resize(986, 71)
-        FrmGeneralInfo.setStyleSheet(u"background-color: rgb(52, 179, 171)")
+        FrmGeneralInfo.setStyleSheet(u"QFrame {\n"
+"        background-color: rgb(52, 179, 171);\n"
+"        border: transparent;\n"
+"        border-radius: 6px\n"
+"    }\n"
+"\n"
+"background-color: rgb(52, 179, 171)")
         self.horizontalLayout_2 = QHBoxLayout(FrmGeneralInfo)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout = QHBoxLayout()
