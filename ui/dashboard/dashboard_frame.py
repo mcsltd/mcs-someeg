@@ -98,7 +98,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             activity: ActivityEvents | None = None
     ):
         """ выгрузка данных в дашборд """
-        row, column = 1, 1
+        row, column = 1, 2
         duration_s = (
             record_info.duration.total_seconds()
             if record_info.duration is not None else None
@@ -140,7 +140,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         if activity is not None and len(activity.activity) != 0:
             self._setup_activity(activity, duration_s or 0.0)
         else:
-            self.labelActivity.hide()
+            self.labelEvent.hide()
             if self._activity_plot is not None:
                 self._activity_plot.clear()
             if self._activity_plot_container is not None:
@@ -194,7 +194,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     def _setup_respiratory(self, respiratory: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения дыхания """
         self.labelResp.show()
-        row, column = 3, 1
+        row, column = 3, 2
         if self._resp_plot is None:
             # self._resp_plot = SignalPlotWidget()
             self._resp_plot = EnvelopePlotter(level_step=10)
@@ -216,7 +216,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
     def _setup_pulse(self, pulse: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения чсс """
         self.labelPulse.show()
-        row, column = 4,1
+        row, column = 4,2
         if self._hr_plot is None:
             # self._hr_plot = SignalPlotWidget()
             self._hr_plot = EnvelopePlotter()
@@ -236,9 +236,9 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
         """ метод установки виджета активности """
-        row, column = 5, 1
+        row, column = 5, 2
 
-        self.labelActivity.show()
+        self.labelEvent.show()
         if self._activity_plot is None:
             self._activity_plot = SignalPlotWidget(height=80)
             self._activity_plot.time_selected.connect(self.on_time_selected)
@@ -270,7 +270,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         :param duration_s: та же длительность, что у графика и слайдера,
             чтобы подписи шкалы совпадали с осью `Display`.
         """
-        row, column = 6,1
+        row, column = 6,2
 
         if self._timescale_widget is None:
             self._timescale_widget = TimeScaleWidget(parent=self)
