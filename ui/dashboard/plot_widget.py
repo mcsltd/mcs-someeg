@@ -591,6 +591,7 @@ class EnvelopePlotter(pg.PlotWidget):
             fs: float | None = None,
             start_time: datetime.datetime | None = None,
             duration_s: float | None = None,
+            limit_y: bool = False
     ) -> None:
         """Принимает сигнал и рисует envelope (mean/min/max) с заданным окном."""
         signal = np.asarray(signal, dtype=float).ravel()
@@ -609,9 +610,9 @@ class EnvelopePlotter(pg.PlotWidget):
             self._signal = signal
             return
 
-        self._refresh()
+        self._refresh(limit_y)
 
-    def _refresh(self) -> None:
+    def _refresh(self, limit_y) -> None:
         """ Обновление/установка параметров в графике огибающей """
         x, mean, low, high = self.calculate_statistic()
         if x.size == 0:
@@ -638,6 +639,9 @@ class EnvelopePlotter(pg.PlotWidget):
             self._max_curve.setData(x, high)
             self._max_curve.setPen(edge_pen)
             self._fill.setBrush(brush)
+
+        if self._mean_curve and limit_y:
+            self.setYRange(min(mean), max(mean), padding=0.15)
 
         x_offset = 0.02 * (x[-1] - x[0]) if x.size > 1 else 0.0
 

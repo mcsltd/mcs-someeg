@@ -38,8 +38,6 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
-
-
         self._signal_display = signal_display  # график, который двигает слайдер
         self._start_time: datetime.datetime | None = None
         self._syncing_view = False  # защита от петли setValue -> sigRangeChanged
@@ -212,7 +210,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             color="blue",
             fs=250,
             start_time=self._start_time,
-            duration_s=duration_s,
+            duration_s=duration_s, limit_y=True
         )
 
     def _setup_pulse(self, pulse: np.ndarray, duration_s: float | None = None):
@@ -233,7 +231,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             color="red",
             fs=250,
             start_time=self._start_time,
-            duration_s=duration_s,
+            duration_s=duration_s, limit_y=True
         )
 
     def _setup_activity(self, activity: ActivityEvents, duration_s: float):
