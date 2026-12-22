@@ -8,6 +8,8 @@ from PySide6.QtGui import QFont
 
 from domain.enums import SignalType
 from domain.models import Record, SmsEvents
+from ui.native_signal.dlg_config_trace import DlgConfigTrace
+from ui.native_signal.text_item import ClickableTextItem
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
 
@@ -125,6 +127,8 @@ class Display(pg.PlotWidget):
         view_box.sigRangeChanged.connect(self._layout_event_labels)
         view_box.sigResized.connect(self._layout_event_labels)
 
+        self._trace_config = DlgConfigTrace(self)
+
     @property
     def current_time(self):
         return self._current_time
@@ -219,14 +223,16 @@ class Display(pg.PlotWidget):
 
             self._traces.append(plot)
 
-            label = pg.TextItem(
-                rec.channel_name,
+            # label = pg.TextItem(
+            label = ClickableTextItem(
                 color=(230, 230, 230),
                 anchor=(0, 0.5),
                 fill=(64, 64, 64, 180),
+                payload=rec.channel_name,
             )
             label.setFont(self._channel_label_font)
             label.setZValue(100)
+            label.sigClicked.connect(self._trace_config.config)
             self.addItem(label, ignoreBounds=True)
             self._channel_labels.append((label, idx_row * ROW_HEIGHT))
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'frm_dashboardZTLDTs.ui'
+## Form generated from reading UI file 'frm_dashboardTzXWzk.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -172,7 +172,7 @@ class Ui_FrmDashboard(object):
 "\u0441\u043d\u0430", None))
         self.labelPulse.setText(QCoreApplication.translate("FrmDashboard", u"\u0427\u0421\u0421", None))
         self.label_2.setText(QCoreApplication.translate("FrmDashboard", u"\u0443\u0434/\u043c\u0438\u043d", None))
-        self.labelEvent.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0421\u043e\u0431\u044b\u0442\u0438\u044f</p></body></html>", None))
+        self.labelEvent.setText(QCoreApplication.translate("FrmDashboard", u"<html><head/><body><p align=\"center\">\u0414\u0432\u0438\u0436\u0435\u043d\u0438\u044f</p></body></html>", None))
         self.labelResp.setText(QCoreApplication.translate("FrmDashboard", u"\u0414\u044b\u0445\u0430\u043d\u0438\u0435", None))
         self.label.setText(QCoreApplication.translate("FrmDashboard", u"\u0432\u0434/\u043c\u0438\u043d", None))
     # retranslateUi
