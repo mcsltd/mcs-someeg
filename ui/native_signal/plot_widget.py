@@ -236,7 +236,8 @@ class Display(pg.PlotWidget):
             time_base = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
         for t, ev in zip(activity.times, activity.activity):
-            desc = "Orientation" if ev == 1 else "N"
+            # desc = "Orientation" if ev == 1 else "N"
+            desc = "Поворот" if ev == 1 else "N"
             x = float(t) + self._offset_seconds
             time_text = format_clock_time(time_base, x)
 

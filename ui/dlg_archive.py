@@ -148,7 +148,8 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
         answer = QMessageBox.question(
             self,
             "Удаление записи",
-            f"Удалить запись {path_to_record.name}?",
+            f"Вы действительно хотите удалить запись «{path_to_record.name}»?\n\n"
+            "Все файлы записи будут удалены безвозвратно.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )

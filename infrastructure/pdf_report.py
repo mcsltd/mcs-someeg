@@ -811,6 +811,17 @@ class PdfExporter:
         self._resp_analyse = resp_analyse
         self._record_name = record_name
 
+    def clear(self) -> None:
+        """ сброс данных закрытой или удалённой записи """
+        self._patient = None
+        self._record_info = None
+        self._sleep_analyse = None
+        self._ecg_analyse = None
+        self._resp_analyse = None
+        self._sleep_stage = None
+        self._record_name = None
+        self.filename = None
+
     @property
     def report_path(self) -> Path | None:
         """ путь к кэшу отчёта текущей записи """

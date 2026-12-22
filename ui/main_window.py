@@ -368,6 +368,33 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._import_index = 0
         self._start_next_import()
 
+    def on_delete_record(self, path_to_record: Path):
+        """ обработка сигнала удаления записи """
+        self._record_service.delete_record(path_to_record)
+
+        if path_to_record.name == self._last_selected_bdf:
+            self._close_current_record()
+
+    def _close_current_record(self) -> None:
+        """ сброс состояния открытой записи (после её удаления) """
+        self._last_selected_bdf = None
+        self._pdf_report.clear()
+        self._dlg_battery.clear()
+
+        if self._dlg_conclusion is not None:
+            self._dlg_conclusion.close()
+            self._dlg_conclusion = None
+        if self._dlg_report is not None:
+            self._dlg_report.close()
+            self._dlg_report = None
+
+        self._display.setVisible(False)
+        self._dashboard.setVisible(False)
+        if self._frm_general_info is not None:
+            self.horizontalLayoutInfo.removeWidget(self._frm_general_info)
+            self._frm_general_info.deleteLater()
+            self._frm_general_info = None
+
     def _on_show_record_clicked(self):
         """ обработка нажатия на кнопку Записи """
         logger.debug("Обработка нажатия на меню Записи")
@@ -375,7 +402,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_add.connect(self.on_upload_clicked)
-        dlg.signal_record_delete.connect(self._record_service.delete_record)
+        dlg.signal_record_delete.connect(self.on_delete_record)
 
         self.signal_update_ui.connect(dlg.update_data)
 

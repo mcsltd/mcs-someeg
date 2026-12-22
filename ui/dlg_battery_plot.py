@@ -52,6 +52,10 @@ class DlgBatteryPlot(QDialog):
             return
         self._plot.plot(battery.times, battery.levels, pen=pg.mkPen("b", width=2))
 
+    def clear(self):
+        """ очистка графика """
+        self._clear()
+
     def _clear(self):
         """ очистка графика """
         if self._plot is not None:
