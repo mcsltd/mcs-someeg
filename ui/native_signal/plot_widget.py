@@ -6,6 +6,7 @@ import pyqtgraph as pg
 from PySide6 import QtCore
 from PySide6.QtGui import QFont
 
+from domain.enums import SignalType
 from domain.models import Record, SmsEvents
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
@@ -73,6 +74,14 @@ class ScrollViewBox(pg.ViewBox):
 
 class Display(pg.PlotWidget):
     """ Дисплей для отображения нативных сигналов """
+
+    TYPED_COLOR = {
+        SignalType.EEG: '#40E0D0',
+        SignalType.ECG: '#FF0000',
+        SignalType.RESP: '#7cbcf7',
+        SignalType.EMG: '#FFA500',
+        SignalType.EOG: '#FFFF00',
+    }
 
     def __init__(self, *args, **kwargs):
         scroll_view_box = ScrollViewBox()
@@ -194,10 +203,16 @@ class Display(pg.PlotWidget):
         for idx_row, rec in enumerate(records):
             y = self._normalize_signal(rec.signal) + idx_row * ROW_HEIGHT
             x = np.arange(rec.signal.size) / rec.fs + self._offset_seconds
+
+            if rec.type in Display.TYPED_COLOR.keys():
+                color = Display.TYPED_COLOR[rec.type]
+            else:
+                color = pg.intColor(idx_row, hues=max(row_count, 1))
+
             plot = self.plot(
                 x, y,
                 name=rec.channel_name,
-                pen=pg.mkPen(pg.intColor(idx_row, hues=max(row_count, 1)), width=1)
+                pen=pg.mkPen(color, width=1)
             )
             plot.setDownsampling(auto=True, method="peak")
             plot.setClipToView(True)

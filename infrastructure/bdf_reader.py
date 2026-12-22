@@ -7,6 +7,7 @@ from pyedflib import EdfReader
 
 from domain.models import RecordInfo, Patient, Record, SmsEvents, BatteryEvents
 from utils.code_metrics import calc_execution_time
+from utils.preprocessing import define_signal_type
 
 _MONTHS = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
@@ -202,7 +203,8 @@ class BdfReader(QObject):
             fs = reader.getSampleFrequency(chn=idx_ch)
             sig = reader.readSignal(chn=idx_ch)
             label = reader.getLabel(idx_ch)
-            records.append(Record(type="unknown", channel_name=label, fs=fs, signal=sig))
+            sig_type = define_signal_type(label)
+            records.append(Record(type=sig_type, channel_name=label, fs=fs, signal=sig))
         if len(records) == 0:
             return None
         return records

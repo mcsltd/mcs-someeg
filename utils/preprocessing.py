@@ -5,6 +5,8 @@ from pathlib import Path
 import mne.io
 from mne.io.edf.edf import RawBDF
 
+from domain.enums import SignalType
+
 anodes = ['TrSens+', 'EMGL', 'EOGR', 'ECG', 'F4', 'C4', 'O2', 'F3', 'C3', 'O1']
 cathodes = ['TrSens-', 'EMGR', 'EOGL', 'M1', 'M1', 'M1', 'M1', 'M2', 'M2', 'M2']
 ch_names = ['TrSens', 'CHIN', 'EOGR-EOGL', 'ECG-M1', 'C4-M1', 'F4-M1', 'O2-M1', 'F3-M2', 'C3-M2', 'O1-M2']
@@ -32,6 +34,19 @@ ch_renamed = {
 }
 
 logger = logging.getLogger(__name__)
+
+def define_signal_type(label: str) -> SignalType:
+    if label.lower() in ["trsens"]:
+        return SignalType.RESP
+    if label.lower() in ["chin"]:
+        return SignalType.EMG
+    if label.lower() in ["eogr-eogl"]:
+        return SignalType.EOG
+    if label.lower() in ["ecg-m1"]:
+        return SignalType.ECG
+    if label.lower() in ["c4-m1", "f4-m1", "o2-m1", "f3-m2", "c3-m2", "o1-m2"]:
+        return SignalType.EEG
+    return SignalType.NONE
 
 def preprocessing(path_to_bdf: Path) -> RawBDF | None:
     """ предобработка файла с полисомнографией """
