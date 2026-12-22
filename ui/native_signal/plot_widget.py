@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont
 
 from domain.enums import SignalType
 from domain.models import Record, SmsEvents
-from ui.native_signal.dlg_config_trace import DlgConfigTrace
+from ui.native_signal.dlg_config import DlgConfigTrace, DlgTimeScaleConfig
 from ui.native_signal.text_item import ClickableTextItem
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
@@ -20,6 +20,8 @@ ROW_GAIN = 0.6
 Y_MARGIN = 0.2
 CLIP_PERCENTILES = (1, 99)
 EVENT_LABEL_AREA = 0.5  # запас сверху под подписи событий (в единицах Y)
+WINDOW_PERIOD_MARGIN_X_PX = 8
+WINDOW_PERIOD_MARGIN_Y_PX = 6
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +120,17 @@ class Display(pg.PlotWidget):
             self.getAxis(ax).setTickFont(font)
         self.getAxis("left").setStyle(showValues=False)
 
+        self._window_period_label = ClickableTextItem(
+            payload=self._window_sec,
+            color=(230, 230, 230),
+            anchor=(1, 1),
+            fill=(40, 40, 40, 180),
+        )
+        self._window_period_label.setText(f"{self._window_sec:g} сек")
+        self._window_period_label.setFont(self._channel_label_font)
+        self._window_period_label.setZValue(300)
+        self.addItem(self._window_period_label, ignoreBounds=True)
+
         view_box = self.getViewBox()
         view_box.setAutoVisible(y=False)
         view_box.setMouseEnabled(x=False, y=False)
@@ -126,8 +139,14 @@ class Display(pg.PlotWidget):
         view_box.sigResized.connect(self._update_channel_labels)
         view_box.sigRangeChanged.connect(self._layout_event_labels)
         view_box.sigResized.connect(self._layout_event_labels)
+        view_box.sigRangeChanged.connect(self._update_window_period_label)
+        view_box.sigResized.connect(self._update_window_period_label)
 
         self._trace_config = DlgConfigTrace(self)
+        self._timescale_config = DlgTimeScaleConfig(self)
+
+        self._window_period_label.sigClicked.connect(self._timescale_config.config)
+        self._timescale_config.timeScaleChanged.connect(self._on_time_scale_changed)
 
     @property
     def current_time(self):
@@ -149,6 +168,12 @@ class Display(pg.PlotWidget):
     def on_current_time_changed(self, value):
         """Сдвигает окно графика к времени `value` от начала записи."""
         self._current_time = value
+        self._apply_x_range()
+
+    def _on_time_scale_changed(self, seconds: int):
+        """Меняет ширину окна отображения сигнала на `seconds` сек."""
+        self._window_sec = seconds
+        self._window_period_label.setText(f"{seconds:g} сек")
         self._apply_x_range()
 
     def _apply_x_range(self):
@@ -243,6 +268,7 @@ class Display(pg.PlotWidget):
 
         self._apply_x_range()
         self._update_channel_labels()
+        self._update_window_period_label()
         self._show_activity_events(events)
 
     def _show_activity_events(self, events: SmsEvents):
@@ -331,6 +357,21 @@ class Display(pg.PlotWidget):
 
         for label, y in self._channel_labels:
             label.setPos(left_x, y)
+
+    def _update_window_period_label(self, *_args) -> None:
+        """Держит метку периода окна в правом нижнем углу области графика."""
+        view_box = self.getViewBox()
+        (x_min, x_max), (y_min, y_max) = view_box.viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        width = max(view_box.width(), 1)
+        height = max(view_box.height(), 1)
+        right_x = x_max - WINDOW_PERIOD_MARGIN_X_PX * (x_max - x_min) / width
+        bottom_y = y_min + WINDOW_PERIOD_MARGIN_Y_PX * (y_max - y_min) / height
+        self._window_period_label.setPos(right_x, bottom_y)
 
     def _layout_event_labels(self, *_args) -> None:
         """Раскладывает подписи событий по рядам, чтобы избежать наложений."""
