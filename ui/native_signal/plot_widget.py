@@ -4,7 +4,7 @@ import logging
 import numpy as np
 import pyqtgraph as pg
 from PySide6 import QtCore
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QGuiApplication
 
 from domain.enums import SignalType
 from domain.models import Record, SmsEvents
@@ -126,7 +126,7 @@ class Display(pg.PlotWidget):
             anchor=(1, 1),
             fill=(40, 40, 40, 180),
         )
-        self._window_period_label.setText(f"{self._window_sec:g} сек")
+        self._window_period_label.setText(self._window_period_text())
         self._window_period_label.setFont(self._channel_label_font)
         self._window_period_label.setZValue(300)
         self.addItem(self._window_period_label, ignoreBounds=True)
@@ -174,8 +174,30 @@ class Display(pg.PlotWidget):
         """Меняет ширину окна отображения сигнала на `seconds` сек."""
         self._window_sec = seconds
         self._window_period_label.payload = seconds
-        self._window_period_label.setText(f"{seconds:g} сек")
+        self._window_period_label.setText(self._window_period_text())
         self._apply_x_range()
+
+    def _window_period_text(self) -> str:
+        """Формирует подпись окна с экранной скоростью развертки в мм/с."""
+        width_px = max(self.getViewBox().width(), 1)
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        dpi = 96.0
+        if screen is not None:
+            dpi = float(screen.physicalDotsPerInchX() or screen.logicalDotsPerInchX() or 96.0)
+        mm_per_sec = (width_px / max(dpi, 1.0) * 25.4) / max(float(self._window_sec), 1.0)
+        return f"{self._window_sec:g} с ({mm_per_sec:.0f} мм/с)"
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        handle = self.windowHandle()
+        if handle is not None:
+            handle.screenChanged.connect(
+                self._on_screen_changed,
+                QtCore.Qt.ConnectionType.UniqueConnection,
+            )
+
+    def _on_screen_changed(self, _screen):
+        self._update_window_period_label()
 
     def _apply_x_range(self):
         """Устанавливает видимое окно X вокруг текущего времени записи.
@@ -361,6 +383,7 @@ class Display(pg.PlotWidget):
 
     def _update_window_period_label(self, *_args) -> None:
         """Держит метку периода окна в правом нижнем углу области графика."""
+        self._window_period_label.setText(self._window_period_text())
         view_box = self.getViewBox()
         (x_min, x_max), (y_min, y_max) = view_box.viewRange()
         if not np.isfinite([x_min, x_max, y_min, y_max]).all():

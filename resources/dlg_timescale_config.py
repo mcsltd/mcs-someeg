@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_timescale_confighCIcsq.ui'
+## Form generated from reading UI file 'dlg_timescale_configEQmYVj.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -22,18 +22,30 @@ class Ui_DlgTimeScaleConfig(object):
     def setupUi(self, DlgTimeScaleConfig):
         if not DlgTimeScaleConfig.objectName():
             DlgTimeScaleConfig.setObjectName(u"DlgTimeScaleConfig")
-        DlgTimeScaleConfig.resize(341, 106)
+        DlgTimeScaleConfig.resize(328, 46)
         self.horizontalLayout = QHBoxLayout(DlgTimeScaleConfig)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.formLayout = QFormLayout()
         self.formLayout.setObjectName(u"formLayout")
         self.labelTimeScale = QLabel(DlgTimeScaleConfig)
         self.labelTimeScale.setObjectName(u"labelTimeScale")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.labelTimeScale.sizePolicy().hasHeightForWidth())
+        self.labelTimeScale.setSizePolicy(sizePolicy)
 
         self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.labelTimeScale)
 
         self.spinBoxTimeScale = QSpinBox(DlgTimeScaleConfig)
         self.spinBoxTimeScale.setObjectName(u"spinBoxTimeScale")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.spinBoxTimeScale.sizePolicy().hasHeightForWidth())
+        self.spinBoxTimeScale.setSizePolicy(sizePolicy1)
+        self.spinBoxTimeScale.setMinimumSize(QSize(200, 0))
+        self.spinBoxTimeScale.setMaximum(60)
 
         self.formLayout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.spinBoxTimeScale)
 
@@ -47,7 +59,8 @@ class Ui_DlgTimeScaleConfig(object):
     # setupUi
 
     def retranslateUi(self, DlgTimeScaleConfig):
-        DlgTimeScaleConfig.setWindowTitle(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430 \u043c\u0430\u0441\u0448\u0442\u0430\u0431\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u0438", None))
-        self.labelTimeScale.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u0432\u0440\u0435\u043c\u0435\u043d\u0438, \u0441\u0435\u043a", None))
+        DlgTimeScaleConfig.setWindowTitle(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430", None))
+        self.labelTimeScale.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u0432\u0440\u0435\u043c\u0435\u043d\u0438", None))
+        self.spinBoxTimeScale.setSuffix(QCoreApplication.translate("DlgTimeScaleConfig", u" \u0441", None))
     # retranslateUi
 
