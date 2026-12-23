@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_config_traceBKOjBb.ui'
+## Form generated from reading UI file 'dlg_config_traceIkhIaj.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
