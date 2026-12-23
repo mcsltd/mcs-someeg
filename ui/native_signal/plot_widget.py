@@ -173,6 +173,7 @@ class Display(pg.PlotWidget):
     def _on_time_scale_changed(self, seconds: int):
         """Меняет ширину окна отображения сигнала на `seconds` сек."""
         self._window_sec = seconds
+        self._window_period_label.payload = seconds
         self._window_period_label.setText(f"{seconds:g} сек")
         self._apply_x_range()
 
