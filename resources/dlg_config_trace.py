@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_config_traceVhzlZP.ui'
+## Form generated from reading UI file 'dlg_config_traceBKOjBb.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -23,7 +23,7 @@ class Ui_DlgConfigTrace(object):
     def setupUi(self, DlgConfigTrace):
         if not DlgConfigTrace.objectName():
             DlgConfigTrace.setObjectName(u"DlgConfigTrace")
-        DlgConfigTrace.resize(305, 473)
+        DlgConfigTrace.resize(292, 107)
         self.verticalLayout_2 = QVBoxLayout(DlgConfigTrace)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.formLayout = QFormLayout()
@@ -44,6 +44,7 @@ class Ui_DlgConfigTrace(object):
 
         self.labelChValue = QLabel(DlgConfigTrace)
         self.labelChValue.setObjectName(u"labelChValue")
+        self.labelChValue.setMaximumSize(QSize(200, 16777215))
         self.labelChValue.setFont(font)
         self.labelChValue.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -52,16 +53,13 @@ class Ui_DlgConfigTrace(object):
         self.doubleSpinBoxAmpValue = QDoubleSpinBox(DlgConfigTrace)
         self.doubleSpinBoxAmpValue.setObjectName(u"doubleSpinBoxAmpValue")
         self.doubleSpinBoxAmpValue.setEnabled(False)
+        self.doubleSpinBoxAmpValue.setMaximumSize(QSize(200, 16777215))
         self.doubleSpinBoxAmpValue.setFont(font)
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.doubleSpinBoxAmpValue)
 
 
         self.verticalLayout_2.addLayout(self.formLayout)
-
-        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.verticalLayout_2.addItem(self.verticalSpacer)
 
         self.horizontalLayout = QHBoxLayout()
         self.horizontalLayout.setObjectName(u"horizontalLayout")
@@ -85,9 +83,9 @@ class Ui_DlgConfigTrace(object):
     # setupUi
 
     def retranslateUi(self, DlgConfigTrace):
-        DlgConfigTrace.setWindowTitle(QCoreApplication.translate("DlgConfigTrace", u"\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430", None))
-        self.labelAmp.setText(QCoreApplication.translate("DlgConfigTrace", u"\u0410\u043c\u043f\u043b\u0438\u0442\u0443\u0434\u0430:", None))
-        self.labelCh.setText(QCoreApplication.translate("DlgConfigTrace", u"\u041a\u0430\u043d\u0430\u043b:", None))
+        DlgConfigTrace.setWindowTitle(QCoreApplication.translate("DlgConfigTrace", u"\u0421\u0432\u043e\u0439\u0441\u0442\u0432\u0430 \u0441\u0438\u0433\u043d\u0430\u043b\u0430", None))
+        self.labelAmp.setText(QCoreApplication.translate("DlgConfigTrace", u"\u0410\u043c\u043f\u043b\u0438\u0442\u0443\u0434\u0430", None))
+        self.labelCh.setText(QCoreApplication.translate("DlgConfigTrace", u"\u041a\u0430\u043d\u0430\u043b", None))
         self.labelChValue.setText(QCoreApplication.translate("DlgConfigTrace", u"UNKNOWN", None))
         self.pushButtonReset.setText(QCoreApplication.translate("DlgConfigTrace", u"\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c", None))
     # retranslateUi
