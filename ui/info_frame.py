@@ -37,8 +37,16 @@ def _format_duration(value: datetime.timedelta) -> str:
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def _format_gender(value: str) -> str:
-    return {"Male": "М", "Female": "Ж"}.get(value, value)
+def _format_gender(value: str | None) -> str:
+    """ перевод пола в короткое русское обозначение (М / Ж) """
+    if not value:
+        return ""
+    raw = str(value).strip().upper()
+    if raw in {"M", "MALE", "М"}:
+        return "М"
+    if raw in {"F", "FEMALE", "Ж"}:
+        return "Ж"
+    return ""
 
 
 def _format_age(value: int) -> str:
@@ -261,7 +269,7 @@ class FrmGeneralInfo(QFrame, Ui_FrmGeneralInfo):
         self.labelPatientInfoValue.setText(patient_info)
         self.labelPatientInfoValue.setVisible(True)
 
-        text_gender = f"{patient.gender}"
+        text_gender = _format_gender(patient.gender)
         if text_gender:
             self.labelGenderValue.setText(text_gender)
             self.labelGender.setVisible(True)
