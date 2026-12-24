@@ -189,7 +189,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         global_pos = self.horizontalSlider.mapToGlobal(
             QPoint(handle_rect.center().x(), handle_rect.top() - 8)
         )
-        QToolTip.showText(global_pos, text, self.horizontalSlider, handle_rect)
+        QToolTip.showText(global_pos, f"<b>{text}</b>", self.horizontalSlider, handle_rect)
 
     def _setup_respiratory(self, respiratory: np.ndarray, duration_s: float | None = None):
         """ настройка виджет отображения дыхания """
@@ -197,7 +197,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         row, column = 3, 2
         if self._resp_plot is None:
             # self._resp_plot = SignalPlotWidget()
-            self._resp_plot = EnvelopePlotter(level_step=10)
+            self._resp_plot = EnvelopePlotter(level_step=10, unit="вд/мин")
             self._resp_plot.time_selected.connect(self.on_time_selected)
             self._resp_plot.installEventFilter(self)
             self._resp_plot_container = self._wrap_with_separator(self._resp_plot)
@@ -219,7 +219,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
         row, column = 4,2
         if self._hr_plot is None:
             # self._hr_plot = SignalPlotWidget()
-            self._hr_plot = EnvelopePlotter()
+            self._hr_plot = EnvelopePlotter(unit="уд/мин")
             self._hr_plot.time_selected.connect(self.on_time_selected)
             self._hr_plot.installEventFilter(self)
             self._hr_plot_container = self._wrap_with_separator(self._hr_plot)
@@ -378,6 +378,43 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             obj = obj.parent()
         return False
 
+    def _update_overlay_mean_labels(self) -> None:
+        """Обновляет метки среднего на графиках дыхания и ЧСС по позиции слайдера."""
+        seconds = self.horizontalSlider.value()
+        for plot in (self._resp_plot, self._hr_plot):
+            if plot is not None:
+                plot.show_mean_at(seconds)
+
+    def _hide_overlay_mean_labels(self) -> None:
+        """Скрывает метки среднего на графиках дыхания и ЧСС."""
+        for plot in (self._resp_plot, self._hr_plot):
+            if plot is not None:
+                plot.hide_mean_value()
+
+    def _is_dashboard_canvas_event(self, watched, event) -> bool:
+        """True, если нажатие пришлось на область графиков дашборда (полотно)."""
+        if not self._is_dashboard_event(watched):
+            return False
+
+        if abs(self._overlay_x_for_event(event) - self._overlay.line_x()) <= self._overlay.DRAG_TOLERANCE_PX:
+            return True
+
+        global_pos = event.globalPosition().toPoint()
+        canvas_widgets = (
+            self._sleep_plot,
+            self._resp_plot,
+            self._hr_plot,
+            self._activity_plot,
+            self._timescale_widget,
+            self.horizontalSlider,
+        )
+        for widget in canvas_widgets:
+            if widget is not None and not widget.isHidden():
+                rect = QRect(widget.mapToGlobal(QPoint(0, 0)), widget.size())
+                if rect.contains(global_pos):
+                    return True
+        return False
+
     def _overlay_x_for_event(self, event) -> float:
         """Переводит глобальный X события в локальные координаты оверлея."""
         global_pos = event.globalPosition()
@@ -396,10 +433,12 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
             if event.type() == QEvent.Type.MouseMove:
                 self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
                 self._show_slider_tooltip(self.horizontalSlider.value())
+                self._update_overlay_mean_labels()
                 return True
             if event.type() == QEvent.Type.MouseButtonRelease:
                 self._overlay.set_slider_value_from_x(self._overlay_x_for_event(event))
                 self._show_slider_tooltip(self.horizontalSlider.value())
+                self._update_overlay_mean_labels()
                 source = self._overlay_drag_source
                 if source is not None:
                     source.unsetCursor()
@@ -409,6 +448,10 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 self._overlay_drag_source = None
                 QToolTip.hideText()
                 return True
+
+        if (event.type() == QEvent.Type.MouseButtonPress
+                and not self._is_dashboard_canvas_event(watched, event)):
+            self._hide_overlay_mean_labels()
 
         if not self._is_dashboard_event(watched):
             return super().eventFilter(watched, event)
@@ -423,6 +466,7 @@ class DashboardSleepMetrics(QFrame, Ui_FrmDashboard):
                 watched.grabMouse()
                 self._overlay.set_slider_value_from_x(overlay_x)
                 self._show_slider_tooltip(self.horizontalSlider.value())
+                self._update_overlay_mean_labels()
                 return True
 
         if event.type() == QEvent.Type.MouseMove and not self._overlay_dragging:

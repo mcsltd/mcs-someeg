@@ -312,6 +312,7 @@ class EnvelopePlotter(pg.PlotWidget):
             window_size_sec: float = 60.0,
             fs: float = 1.0,
             level_step: float | None = None,
+            unit: str | None = None,
             *args,
             **kwargs,
     ):
@@ -320,6 +321,7 @@ class EnvelopePlotter(pg.PlotWidget):
         self._window_size_sec: float = float(window_size_sec)
         self._fs: float = float(fs)
         self._level_step = self._validate_level_step(level_step)
+        self._unit = unit
         self._signal: np.ndarray | None = None
         self._color: str = "k"
         self._references: list[float] = []
@@ -336,6 +338,8 @@ class EnvelopePlotter(pg.PlotWidget):
         self._hour_lines: list[pg.InfiniteLine] = []
         self._start_time: datetime.datetime | None = None
         self._duration_s: float | None = None
+        self._mean_label: pg.TextItem | None = None
+        self._mean_dot: pg.ScatterPlotItem | None = None
 
         self._x: np.ndarray = np.array([])
         self._mean: np.ndarray = np.array([])
@@ -505,6 +509,95 @@ class EnvelopePlotter(pg.PlotWidget):
             self.addItem(label, ignoreBounds=True)
             self._level_labels.append(label)
 
+    def _ensure_mean_label(self) -> pg.TextItem:
+        """Создаёт (при первом вызове) метку и маркер среднего значения."""
+        if self._mean_label is None:
+            self._mean_label = pg.TextItem(
+                "",
+                color="black",
+                anchor=(0, 0.5),
+                fill=(255, 255, 255, 170),
+                border=pg.mkPen(color=(80, 80, 80, 180), width=1),
+            )
+            self._mean_label.setFont(self._level_font)
+            self._mean_label.setZValue(300)
+            self.addItem(self._mean_label, ignoreBounds=True)
+            self._mean_label.hide()
+
+        if self._mean_dot is None:
+            self._mean_dot = pg.ScatterPlotItem(
+                size=6,
+                symbol="o",
+                pen=pg.mkPen(self._color, width=1),
+                brush=pg.mkBrush(self._color),
+            )
+            self._mean_dot.setZValue(250)
+            self.addItem(self._mean_dot, ignoreBounds=True)
+            self._mean_dot.hide()
+        else:
+            self._mean_dot.setPen(pg.mkPen(self._color, width=1))
+            self._mean_dot.setBrush(pg.mkBrush(self._color))
+
+        return self._mean_label
+
+    def show_mean_at(self, seconds: float) -> None:
+        """Показывает среднее значение в момент `seconds` рядом с линией оверлея.
+
+        Метка ставится справа от оверлея, а если справа не помещается — слева,
+        оставаясь в границах области графика.
+        """
+        if self._x.size == 0 or self._mean.size == 0:
+            self.hide_mean_value()
+            return
+
+        idx = int(np.clip(np.searchsorted(self._x, seconds), 0, self._x.size - 1))
+        if idx > 0 and abs(self._x[idx - 1] - seconds) < abs(self._x[idx] - seconds):
+            idx -= 1
+        x_val = float(self._x[idx])
+        mean_val = float(self._mean[idx])
+        if not np.isfinite(mean_val):
+            self.hide_mean_value()
+            return
+
+        label = self._ensure_mean_label()
+        text = f"{int(mean_val)}"
+        if self._unit:
+            text = f"{text} {self._unit}"
+        if label.toPlainText() != text:
+            label.setText(text)
+
+        (x_min, x_max), _ = self.getViewBox().viewRange()
+        if not (np.isfinite(x_min) and np.isfinite(x_max)) or x_max <= x_min:
+            self.hide_mean_value()
+            return
+
+        px_to_sec = (x_max - x_min) / max(self.getViewBox().width(), 1)
+        gap_sec = 8.0 * px_to_sec
+        label_w_sec = label.boundingRect().width() * px_to_sec
+
+        if x_val + gap_sec + label_w_sec <= x_max:
+            if label.anchor != (0, 0.5):
+                label.setAnchor((0, 0.5))
+            label_x = x_val + gap_sec
+        else:
+            if label.anchor != (1, 0.5):
+                label.setAnchor((1, 0.5))
+            label_x = max(x_val - gap_sec, x_min + label_w_sec)
+
+        label.setPos(label_x, mean_val)
+        label.show()
+
+        if self._mean_dot is not None:
+            self._mean_dot.setData([x_val], [mean_val])
+            self._mean_dot.show()
+
+    def hide_mean_value(self) -> None:
+        """Скрывает метку и маркер среднего значения."""
+        if self._mean_label is not None:
+            self._mean_label.hide()
+        if self._mean_dot is not None:
+            self._mean_dot.hide()
+
     @property
     def window_size_sec(self) -> float:
         """Размер окна агрегации в секундах."""
@@ -658,6 +751,8 @@ class EnvelopePlotter(pg.PlotWidget):
         self._min_curve = None
         self._max_curve = None
         self._fill = None
+        self._mean_label = None
+        self._mean_dot = None
         self._level_labels.clear()
         self._hour_lines.clear()
         self.getAxis("left").setTicks(None)
