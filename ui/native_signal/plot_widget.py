@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont, QGuiApplication
 
 from domain.enums import SignalType
 from domain.models import Record, SmsEvents
-from ui.native_signal.dlg_config import DlgConfigTrace, DlgTimeScaleConfig
+from ui.native_signal.dlg_config import DlgConfigTrace, DlgTimeScaleConfig, DlgTimeScaleConfigV1
 from ui.native_signal.text_item import ClickableTextItem
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
@@ -146,7 +146,7 @@ class Display(pg.PlotWidget):
         view_box.sigResized.connect(self._update_window_period_label)
 
         self._trace_config = DlgConfigTrace(self)
-        self._timescale_config = DlgTimeScaleConfig(self)
+        self._timescale_config = DlgTimeScaleConfigV1(self)
 
         self._window_period_label.sigClicked.connect(self._timescale_config.config)
         self._timescale_config.timeScaleChanged.connect(self._on_time_scale_changed)

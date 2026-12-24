@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QDialog
 
 from resources.dlg_config_trace import Ui_DlgConfigTrace
 from resources.dlg_timescale_config import Ui_DlgTimeScaleConfig
+from resources.dlg_timescale_config_v1 import Ui_DlgTimeScaleConfig as Ui_DlgTimeScaleConfig_v1
 
 
 class DlgConfigTrace(Ui_DlgConfigTrace, QDialog):
@@ -84,3 +85,44 @@ class DlgTimeScaleConfig(Ui_DlgTimeScaleConfig, QDialog):
         self.spinBoxTimeScale.setValue(int(value))
         self.spinBoxTimeScale.blockSignals(False)
         self.show()
+
+class DlgTimeScaleConfigV1(Ui_DlgTimeScaleConfig_v1, QDialog):
+
+    timeScaleChanged = Signal(int)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setupUi(self)
+
+        self.radioButton10sec.toggled.connect(self._set_timebase)
+        self.radioButton20sec.toggled.connect(self._set_timebase)
+        self.radioButton30sec.toggled.connect(self._set_timebase)
+        self.radioButton60sec.toggled.connect(self._set_timebase)
+        self.radioButton90sec.toggled.connect(self._set_timebase)
+
+
+    def config(self, value: int):
+        if value == 10:
+            self.radioButton10sec.setChecked(True)
+        elif value == 20:
+            self.radioButton20sec.setChecked(True)
+        elif value == 30:
+            self.radioButton30sec.setChecked(True)
+        elif value == 60:
+            self.radioButton60sec.setChecked(True)
+        elif value == 90:
+            self.radioButton90sec.setChecked(True)
+        self.show()
+
+    def _set_timebase(self):
+        self.timeScaleChanged.emit(10)
+        if self.radioButton10sec.isChecked():
+            self.timeScaleChanged.emit(10)
+        elif self.radioButton20sec.isChecked():
+            self.timeScaleChanged.emit(20)
+        elif self.radioButton30sec.isChecked():
+            self.timeScaleChanged.emit(30)
+        elif self.radioButton60sec.isChecked():
+            self.timeScaleChanged.emit(60)
+        elif self.radioButton90sec.isChecked():
+            self.timeScaleChanged.emit(90)
