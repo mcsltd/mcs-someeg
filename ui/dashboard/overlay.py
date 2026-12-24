@@ -31,29 +31,23 @@ class LineOverlay(QWidget):
             self.update()
         return super().eventFilter(watched, event)
 
-    def _get_slider_coord(self) -> QPoint:
-        """ координата центра ручки в координатах оверлея """
+    def _handle_center_x(self, value: int) -> int:
+        """X центра ручки в координатах слайдера для заданного значения."""
         opt = QStyleOptionSlider()
         self._slider.initStyleOption(opt)
+        opt.sliderPosition = value
+        opt.sliderValue = value
 
-        style = self._slider.style()
-        groove_rect = style.subControlRect(
-            QStyle.ComplexControl.CC_Slider, opt,
-            QStyle.SubControl.SC_SliderGroove, self._slider,
-        )
-        handle_rect = style.subControlRect(
+        handle_rect = self._slider.style().subControlRect(
             QStyle.ComplexControl.CC_Slider, opt,
             QStyle.SubControl.SC_SliderHandle, self._slider,
         )
+        return handle_rect.center().x()
 
-        slider_min = groove_rect.x()
-        slider_max = groove_rect.right() - handle_rect.width() + 1
-        pos_x = QStyle.sliderPositionFromValue(
-            self._slider.minimum(), self._slider.maximum(), self._slider.value(),
-            slider_max - slider_min, opt.upsideDown,
-        )
+    def _get_slider_coord(self) -> QPoint:
+        """ координата центра ручки в координатах родителя """
         local_center = QPoint(
-            slider_min + pos_x + handle_rect.width() // 2,
+            self._handle_center_x(self._slider.value()),
             self._slider.height() // 2,
         )
         return self._slider.mapTo(self.parent(), local_center)
@@ -67,31 +61,26 @@ class LineOverlay(QWidget):
         return abs(overlay_x - self.line_x()) <= self.DRAG_TOLERANCE_PX
 
     def set_slider_value_from_x(self, overlay_x: float) -> None:
-        """Перемещает слайдер в значение, соответствующее X оверлея."""
+        """Перемещает слайдер так, чтобы центр ручки совпал с X оверлея."""
         opt = QStyleOptionSlider()
         self._slider.initStyleOption(opt)
 
-        style = self._slider.style()
-        groove_rect = style.subControlRect(
-            QStyle.ComplexControl.CC_Slider, opt,
-            QStyle.SubControl.SC_SliderGroove, self._slider,
-        )
-        handle_rect = style.subControlRect(
-            QStyle.ComplexControl.CC_Slider, opt,
-            QStyle.SubControl.SC_SliderHandle, self._slider,
-        )
-
-        slider_min = groove_rect.x()
-        slider_max = groove_rect.right() - handle_rect.width() + 1
-        span = slider_max - slider_min
+        minimum = self._slider.minimum()
+        maximum = self._slider.maximum()
+        center_min = self._handle_center_x(minimum)
+        center_max = self._handle_center_x(maximum)
+        if opt.upsideDown:
+            origin, span = center_max, center_min - center_max
+        else:
+            origin, span = center_min, center_max - center_min
         if span <= 0:
             return
 
         parent_point = self.mapToParent(QPoint(int(round(overlay_x)), 0))
         slider_point = self._slider.mapFromParent(parent_point)
         value = QStyle.sliderValueFromPosition(
-            self._slider.minimum(), self._slider.maximum(),
-            slider_point.x() - slider_min, span, opt.upsideDown,
+            minimum, maximum,
+            slider_point.x() - origin, span, opt.upsideDown,
         )
         self._slider.setValue(int(value))
 
