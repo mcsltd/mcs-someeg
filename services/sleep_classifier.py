@@ -11,7 +11,7 @@ from yasa import SleepStaging, Hypnogram
 from config import AppData
 from domain.models import Record, Patient, RecordInfo, SmsEvents
 from infrastructure.bdf_reader import BdfReader
-from utils.export import save_metrics
+from utils.export import CLASSIFIER_VERSION, save_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -27,33 +27,61 @@ class SleepClassifier:
         self._ch_eog_name = "EOGR-EOGL"
 
     def classify(self, eeg_eog_records: dict) -> dict:
-        """ классификация стадий сна по записям records и названию канала ch_name """
+        """ классификация стадий сна по записям EEG и EOG """
         logger.debug("Классификация стадий сна...")
-        fs_eeg = eeg_eog_records[self._ch_eeg_name].fs
-        fs_eog = eeg_eog_records[self._ch_eog_name].fs
-        if fs_eeg == fs_eog:
-            fs = eeg_eog_records[self._ch_eog_name].fs
-        else:
-            fs = eeg_eog_records[self._ch_eeg_name].fs
-            logger.warning("Обнаружена разная частота оцифровки каналов - ")
+        missing = [
+            ch for ch in (self._ch_eeg_name, self._ch_eog_name)
+            if eeg_eog_records.get(ch) is None
+        ]
+        if missing:
+            raise ValueError(f"Отсутствуют каналы для расчёта метрик сна: {', '.join(missing)}")
 
-        samples_eeg_eog = np.asarray(
-            [eeg_eog_records[self._ch_eeg_name].signal, eeg_eog_records[self._ch_eog_name].signal],
-            dtype=np.float64
-        )
+        eeg_rec = eeg_eog_records[self._ch_eeg_name]
+        eog_rec = eeg_eog_records[self._ch_eog_name]
+
+        fs_eeg, fs_eog = eeg_rec.fs, eog_rec.fs
+        if not np.isfinite(fs_eeg) or fs_eeg <= 0 or not np.isfinite(fs_eog) or fs_eog <= 0:
+            raise ValueError(
+                f"Некорректная частота оцифровки: {self._ch_eeg_name}={fs_eeg} Гц, "
+                f"{self._ch_eog_name}={fs_eog} Гц"
+            )
+        if fs_eeg != fs_eog:
+            raise ValueError(
+                f"Разная частота оцифровки каналов: {self._ch_eeg_name}={fs_eeg} Гц, "
+                f"{self._ch_eog_name}={fs_eog} Гц"
+            )
+
+        signals = []
+        for name, rec in ((self._ch_eeg_name, eeg_rec), (self._ch_eog_name, eog_rec)):
+            sig = np.asarray(rec.signal, dtype=np.float64)
+            if sig.ndim != 1 or sig.size == 0:
+                raise ValueError(f"Некорректный сигнал канала {name}: ожидается непустой 1D-массив")
+            if not np.all(np.isfinite(sig)):
+                raise ValueError(f"Сигнал канала {name} содержит NaN или бесконечные значения")
+            signals.append(sig)
+
+        if signals[0].size != signals[1].size:
+            raise ValueError(
+                f"Разная длина сигналов: {self._ch_eeg_name}={signals[0].size}, "
+                f"{self._ch_eog_name}={signals[1].size} отсчётов"
+            )
+
         raw = mne.io.RawArray(
-            samples_eeg_eog,
+            np.asarray(signals, dtype=np.float64),
             mne.create_info(
                 [self._ch_eeg_name, self._ch_eog_name],
-                fs,
+                fs_eeg,
                 ch_types=["eeg", "eog"]
             ),
             verbose=False,
         )
 
-        hypno = SleepStaging(raw, eeg_name=self._ch_eeg_name).predict()
-        hypno_stages = self._to_report(hypno)
-        return hypno_stages
+        hypno = SleepStaging(
+            raw,
+            eeg_name=self._ch_eeg_name,
+            eog_name=self._ch_eog_name,
+        ).predict()
+        return self._to_report(hypno)
 
 
     def _to_report(self, hypno: Hypnogram) -> dict:
@@ -63,7 +91,10 @@ class SleepClassifier:
 
         for _, row in hypno.find_periods(threshold="0sec").iterrows():
             onset = float(row["start"]) * epoch_seconds
-            stages[str(row["values"])].append((onset, onset + float(row["length"]) * epoch_seconds))
+            stage = str(row["values"])
+            stages.setdefault(stage, []).append(
+                (onset, onset + float(row["length"]) * epoch_seconds)
+            )
 
         return stages
 
@@ -109,6 +140,7 @@ class SleepClassifier:
         cache["start_time"] = str(record_info.start_time)
         cache["duration"] = str(record_info.duration)
         cache["channels"] = ch_names
+        cache["classifier_version"] = CLASSIFIER_VERSION
 
         try:
             path = save_metrics(record_dir, cache)
