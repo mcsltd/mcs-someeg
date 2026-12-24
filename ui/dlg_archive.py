@@ -23,7 +23,7 @@ from utils.sleep_metrics import to_hhmmss
 
 logger = logging.getLogger(__name__)
 
-COLUMN_NAMES = ["№", "Запись", "Пациент", "Дата записи", "Длительность", "Метрики"]
+COLUMN_NAMES = ["№", "Запись", "Пациент", "Дата записи", "Длительность", ] # "Метрики"
 EMPTY_VALUE = "—"
 CENTRALIZED_COLUMNS = {0, 3, 4, 5}
 
@@ -124,21 +124,15 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
         """ показ общего контекстного меню записи """
         menu = QMenu(self)
         del_action = QAction("Удалить", self)
-        recalc_action = QAction("Пересчитать метрики", self)
         export_action = QAction("Экспортировать в BDF", self)
 
-        menu.addAction(recalc_action)
         menu.addAction(export_action)
         menu.addSeparator()
         menu.addAction(del_action)
 
-        recalc_action.setEnabled(False)
-
         chosen_action = menu.exec(global_pos)
         if chosen_action == del_action:
             self._on_delete_clicked(path_to_record)
-        elif chosen_action == recalc_action:
-            pass
         elif chosen_action == export_action:
             self._on_export_clicked(path_to_record)
 
@@ -323,7 +317,7 @@ class DlgRecordArchive(QDialog, Ui_DlgRecordHistory):
             info.patient_fio if info is not None and info.patient_fio else EMPTY_VALUE,
             started_at,
             duration,
-            "Стадии сна, ЭКГ, Дыхание",
+            # "Стадии сна, ЭКГ, Дыхание",
         ]
 
     def _current_record_path(self) -> Path | None:
