@@ -1,10 +1,10 @@
 import logging
+import re
 from dataclasses import asdict
 from pathlib import Path
 
 import mne
 import numpy as np
-import pandas as pd
 from PySide6.QtCore import QObject, Slot, Signal
 from yasa import SleepStaging, Hypnogram
 
@@ -14,6 +14,53 @@ from infrastructure.bdf_reader import BdfReader
 from utils.export import CLASSIFIER_VERSION, save_metrics
 
 logger = logging.getLogger(__name__)
+
+
+def _epoch_seconds(freq) -> float:
+    """Преобразует длительность эпохи hypnogram.freq в секунды."""
+    if freq is None:
+        raise ValueError("Unsupported hypnogram freq format: None")
+
+    total_seconds = getattr(freq, "total_seconds", None)
+    if callable(total_seconds):
+        return float(total_seconds())
+
+    if isinstance(freq, np.timedelta64):
+        return float(freq / np.timedelta64(1, "s"))
+
+    if isinstance(freq, (int, float, np.integer, np.floating)) and not isinstance(freq, bool):
+        return float(freq)
+
+    if isinstance(freq, str):
+        match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?\s*", freq)
+        if match:
+            value = float(match.group(1))
+            unit = (match.group(2) or "s").lower()
+            factors = {
+                "s": 1.0,
+                "sec": 1.0,
+                "secs": 1.0,
+                "second": 1.0,
+                "seconds": 1.0,
+                "ms": 0.001,
+                "msec": 0.001,
+                "msecs": 0.001,
+                "millisecond": 0.001,
+                "milliseconds": 0.001,
+                "min": 60.0,
+                "mins": 60.0,
+                "minute": 60.0,
+                "minutes": 60.0,
+                "h": 3600.0,
+                "hr": 3600.0,
+                "hrs": 3600.0,
+                "hour": 3600.0,
+                "hours": 3600.0,
+            }
+            if unit in factors:
+                return value * factors[unit]
+
+    raise ValueError(f"Unsupported hypnogram freq format: {freq!r}")
 
 class SleepClassifier:
     """ Классификатор стадий сна """
@@ -86,7 +133,7 @@ class SleepClassifier:
 
     def _to_report(self, hypno: Hypnogram) -> dict:
         """ получение структуры с отчётом """
-        epoch_seconds = float(pd.Timedelta(hypno.freq).total_seconds())
+        epoch_seconds = _epoch_seconds(hypno.freq)
         stages: dict[str, list[tuple[float, float]]] = {stage: [] for stage in self.SLEEP_STAGES}
 
         for _, row in hypno.find_periods(threshold="0sec").iterrows():

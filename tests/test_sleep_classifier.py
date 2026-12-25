@@ -6,7 +6,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-import pandas as pd
 
 from domain.enums import SignalType
 from domain.models import Patient, Record, RecordInfo
@@ -20,6 +19,17 @@ EOG_NAME = "EOGR-EOGL"
 FS = 256
 
 
+class FakePeriods:
+    """Минимальная замена результата find_periods() с API pandas.DataFrame."""
+
+    def __init__(self, rows):
+        self._rows = list(rows)
+
+    def iterrows(self):
+        for index, row in enumerate(self._rows):
+            yield index, row
+
+
 class FakeHypnogram:
     """Минимальная замена yasa.Hypnogram для проверки сборки RawArray."""
 
@@ -28,11 +38,11 @@ class FakeHypnogram:
         self._values = list(values)
 
     def find_periods(self, threshold="0sec"):
-        return pd.DataFrame({
-            "start": list(range(len(self._values))),
-            "length": [1] * len(self._values),
-            "values": self._values,
-        })
+        rows = [
+            {"start": i, "length": 1, "values": value}
+            for i, value in enumerate(self._values)
+        ]
+        return FakePeriods(rows)
 
 
 class StubAppData:
@@ -125,6 +135,24 @@ class SleepClassifierTests(unittest.TestCase):
         stages = self.classifier._to_report(FakeHypnogram(values=(0, 99, 4)))
         self.assertEqual(stages["UNKNOWN"], [(30.0, 60.0)])
         self.assertEqual(stages["WAKE"], [(0.0, 30.0)])
+
+    def test_epoch_seconds_supports_common_formats(self):
+        cases = [
+            ("30s", 30.0),
+            ("30S", 30.0),
+            ("15s", 15.0),
+            ("1min", 60.0),
+            (datetime.timedelta(seconds=30), 30.0),
+            (type("Freq", (), {"total_seconds": lambda self: 30.0})(), 30.0),
+            (np.timedelta64(30, "s"), 30.0),
+        ]
+        for freq, expected in cases:
+            with self.subTest(freq=freq):
+                self.assertEqual(classifier_module._epoch_seconds(freq), expected)
+
+    def test_epoch_seconds_rejects_invalid_format(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported hypnogram freq format"):
+            classifier_module._epoch_seconds("half-minute")
 
     def test_process_data_writes_versioned_cache(self):
         app_data = StubAppData(Path(tempfile.mkdtemp()))
