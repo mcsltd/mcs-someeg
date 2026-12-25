@@ -66,7 +66,7 @@ def preprocessing(path_to_bdf: Path) -> RawBDF | None:
     raw.rename_channels(ch_renamed_try)
     raw.notch_filter(
         freqs=50, method="fir", filter_length="auto", phase="zero", fir_window="hamming", fir_design="firwin",
-        trans_bandwidth=2.5, n_jobs=4
+        trans_bandwidth=2.5, n_jobs=1
     )
 
     # фильтрация
