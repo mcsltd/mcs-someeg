@@ -3,7 +3,6 @@ from PySide6.QtWidgets import QDialog
 
 from resources.dlg_config_trace import Ui_DlgConfigTrace
 from resources.dlg_timescale_config import Ui_DlgTimeScaleConfig
-from resources.dlg_timescale_config_v1 import Ui_DlgTimeScaleConfig as Ui_DlgTimeScaleConfig_v1
 
 
 class DlgConfigTrace(Ui_DlgConfigTrace, QDialog):
@@ -75,25 +74,6 @@ class DlgTimeScaleConfig(Ui_DlgTimeScaleConfig, QDialog):
         super().__init__(*args, **kwargs)
         self.setupUi(self)
 
-        self.spinBoxTimeScale.setMinimum(1)
-        self.spinBoxTimeScale.setMaximum(60)
-        self.spinBoxTimeScale.valueChanged.connect(self.timeScaleChanged)
-        self.spinBoxTimeScale.editingFinished.connect(self.accept)
-
-    def config(self, value: int):
-        self.spinBoxTimeScale.blockSignals(True)
-        self.spinBoxTimeScale.setValue(int(value))
-        self.spinBoxTimeScale.blockSignals(False)
-        self.show()
-
-class DlgTimeScaleConfigV1(Ui_DlgTimeScaleConfig_v1, QDialog):
-
-    timeScaleChanged = Signal(int)
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.setupUi(self)
-
         self.radioButton10sec.toggled.connect(self._set_timebase)
         self.radioButton20sec.toggled.connect(self._set_timebase)
         self.radioButton30sec.toggled.connect(self._set_timebase)
@@ -126,3 +106,23 @@ class DlgTimeScaleConfigV1(Ui_DlgTimeScaleConfig_v1, QDialog):
             self.timeScaleChanged.emit(60)
         elif self.radioButton90sec.isChecked():
             self.timeScaleChanged.emit(90)
+
+
+# class DlgTimeScaleConfig(Ui_DlgTimeScaleConfig, QDialog):
+#
+#     timeScaleChanged = Signal(int)
+#
+#     def __init__(self, *args, **kwargs):
+#         super().__init__(*args, **kwargs)
+#         self.setupUi(self)
+#
+#         self.spinBoxTimeScale.setMinimum(1)
+#         self.spinBoxTimeScale.setMaximum(60)
+#         self.spinBoxTimeScale.valueChanged.connect(self.timeScaleChanged)
+#         self.spinBoxTimeScale.editingFinished.connect(self.accept)
+#
+#     def config(self, value: int):
+#         self.spinBoxTimeScale.blockSignals(True)
+#         self.spinBoxTimeScale.setValue(int(value))
+#         self.spinBoxTimeScale.blockSignals(False)
+#         self.show()

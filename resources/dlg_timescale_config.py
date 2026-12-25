@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'dlg_timescale_configEQmYVj.ui'
+## Form generated from reading UI file 'dlg_timescale_config_v1uETEus.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -15,42 +15,52 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDialog, QFormLayout, QHBoxLayout,
-    QLabel, QSizePolicy, QSpinBox, QWidget)
+from PySide6.QtWidgets import (QApplication, QDialog, QGroupBox, QHBoxLayout,
+    QRadioButton, QSizePolicy, QWidget)
 
 class Ui_DlgTimeScaleConfig(object):
     def setupUi(self, DlgTimeScaleConfig):
         if not DlgTimeScaleConfig.objectName():
             DlgTimeScaleConfig.setObjectName(u"DlgTimeScaleConfig")
-        DlgTimeScaleConfig.resize(328, 46)
+        DlgTimeScaleConfig.resize(336, 82)
         self.horizontalLayout = QHBoxLayout(DlgTimeScaleConfig)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.formLayout = QFormLayout()
-        self.formLayout.setObjectName(u"formLayout")
-        self.labelTimeScale = QLabel(DlgTimeScaleConfig)
-        self.labelTimeScale.setObjectName(u"labelTimeScale")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.labelTimeScale.sizePolicy().hasHeightForWidth())
-        self.labelTimeScale.setSizePolicy(sizePolicy)
+        self.groupBox = QGroupBox(DlgTimeScaleConfig)
+        self.groupBox.setObjectName(u"groupBox")
+        self.horizontalLayout_3 = QHBoxLayout(self.groupBox)
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_2 = QHBoxLayout()
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.radioButton10sec = QRadioButton(self.groupBox)
+        self.radioButton10sec.setObjectName(u"radioButton10sec")
 
-        self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.labelTimeScale)
+        self.horizontalLayout_2.addWidget(self.radioButton10sec)
 
-        self.spinBoxTimeScale = QSpinBox(DlgTimeScaleConfig)
-        self.spinBoxTimeScale.setObjectName(u"spinBoxTimeScale")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.spinBoxTimeScale.sizePolicy().hasHeightForWidth())
-        self.spinBoxTimeScale.setSizePolicy(sizePolicy1)
-        self.spinBoxTimeScale.setMinimumSize(QSize(200, 0))
-        self.spinBoxTimeScale.setMaximum(60)
+        self.radioButton20sec = QRadioButton(self.groupBox)
+        self.radioButton20sec.setObjectName(u"radioButton20sec")
 
-        self.formLayout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.spinBoxTimeScale)
+        self.horizontalLayout_2.addWidget(self.radioButton20sec)
+
+        self.radioButton30sec = QRadioButton(self.groupBox)
+        self.radioButton30sec.setObjectName(u"radioButton30sec")
+
+        self.horizontalLayout_2.addWidget(self.radioButton30sec)
+
+        self.radioButton60sec = QRadioButton(self.groupBox)
+        self.radioButton60sec.setObjectName(u"radioButton60sec")
+
+        self.horizontalLayout_2.addWidget(self.radioButton60sec)
+
+        self.radioButton90sec = QRadioButton(self.groupBox)
+        self.radioButton90sec.setObjectName(u"radioButton90sec")
+
+        self.horizontalLayout_2.addWidget(self.radioButton90sec)
 
 
-        self.horizontalLayout.addLayout(self.formLayout)
+        self.horizontalLayout_3.addLayout(self.horizontalLayout_2)
+
+
+        self.horizontalLayout.addWidget(self.groupBox)
 
 
         self.retranslateUi(DlgTimeScaleConfig)
@@ -60,7 +70,11 @@ class Ui_DlgTimeScaleConfig(object):
 
     def retranslateUi(self, DlgTimeScaleConfig):
         DlgTimeScaleConfig.setWindowTitle(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430", None))
-        self.labelTimeScale.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u0432\u0440\u0435\u043c\u0435\u043d\u0438", None))
-        self.spinBoxTimeScale.setSuffix(QCoreApplication.translate("DlgTimeScaleConfig", u" \u0441", None))
+        self.groupBox.setTitle(QCoreApplication.translate("DlgTimeScaleConfig", u"\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u0432\u0440\u0435\u043c\u0435\u043d\u0438", None))
+        self.radioButton10sec.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"10 \u0441", None))
+        self.radioButton20sec.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"20 \u0441", None))
+        self.radioButton30sec.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"30 \u0441", None))
+        self.radioButton60sec.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"60 \u0441", None))
+        self.radioButton90sec.setText(QCoreApplication.translate("DlgTimeScaleConfig", u"90 \u0441", None))
     # retranslateUi
 
