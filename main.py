@@ -1,5 +1,14 @@
 import logging
 
+# Nuitka compatibility: MNE uses inspect.getargvalues() on compiled frames.
+# Under Nuitka frame locals can be incomplete and cause KeyError('self').
+try:
+    import mne.utils.misc as _mne_misc
+
+    _mne_misc._get_argvalues = lambda: None
+except Exception:
+    pass
+
 from PySide6.QtWidgets import QApplication
 
 from config import AppData

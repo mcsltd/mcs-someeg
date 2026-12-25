@@ -7,12 +7,13 @@ from config import AppData
 from domain.models import RecordArchiveInfo
 from infrastructure.db import create_connection
 from infrastructure.query import get_all_records
+from utils.export import CLASSIFIER_VERSION, METRICS_META_KEYS
 from utils.sleep_metrics import get_total_sleep_time
 
 logger = logging.getLogger(__name__)
 
 METRICS_FILENAME = "metrics.json"
-_METRICS_META_KEYS = {"patient", "start_time", "duration"}
+_METRICS_META_KEYS = set(METRICS_META_KEYS) | {"channels"}
 
 
 @dataclass
@@ -73,6 +74,9 @@ def _load_metrics(record_dir: Path) -> float | None:
         return None
 
     if not isinstance(data, dict):
+        return None
+    if data.get("classifier_version") != CLASSIFIER_VERSION:
+        logger.debug("Метрики %s созданы устаревшей версией классификатора, пропускаются", path)
         return None
 
     stages: dict[str, list[tuple[float, float]]] = {}

@@ -23,9 +23,8 @@ STAGE_COLORS = {
 SHELF_WIDTH = 3       # горизонтальные полки
 TRANSITION_WIDTH = 1  # вертикальные переходы
 
-# Цвет подписей времени и фаз
+# Цвет подписей времени
 TIME_LABEL_COLOR = QColor(0, 0, 0)
-STAGE_LABEL_COLOR = QColor(0, 0, 0)
 
 STAGE_LABEL_PADDING = 8
 
@@ -191,6 +190,7 @@ class SleepStageWidget(QWidget):
 
         font = QFont()
         font.setPointSize(9)
+        font.setBold(True)
         painter.setFont(font)
         fm = QFontMetrics(font)
 
@@ -258,7 +258,8 @@ class SleepStageWidget(QWidget):
             painter.fillRect(
                 label_rect.adjusted(-2, 0, 2, 0), QBrush(bg_color)
             )
-            painter.setPen(QPen(STAGE_LABEL_COLOR))
+            label_color = STAGE_COLORS.get(stage, QColor(0, 0, 0))
+            painter.setPen(QPen(label_color))
             painter.drawText(
                 label_rect, Qt.AlignLeft | Qt.AlignVCenter, stage
             )

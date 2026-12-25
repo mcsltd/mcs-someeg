@@ -4,9 +4,12 @@ import logging
 import numpy as np
 import pyqtgraph as pg
 from PySide6 import QtCore
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QGuiApplication
 
+from domain.enums import SignalType
 from domain.models import Record, SmsEvents
+from ui.native_signal.dlg_config import DlgConfigTrace, DlgTimeScaleConfig
+from ui.native_signal.text_item import ClickableTextItem
 from utils.code_metrics import calc_execution_time
 from utils.sleep_metrics import format_clock_time
 
@@ -17,6 +20,8 @@ ROW_GAIN = 0.6
 Y_MARGIN = 0.2
 CLIP_PERCENTILES = (1, 99)
 EVENT_LABEL_AREA = 0.5  # запас сверху под подписи событий (в единицах Y)
+WINDOW_PERIOD_MARGIN_X_PX = 8
+WINDOW_PERIOD_MARGIN_Y_PX = 6
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +79,14 @@ class ScrollViewBox(pg.ViewBox):
 class Display(pg.PlotWidget):
     """ Дисплей для отображения нативных сигналов """
 
+    TYPED_COLOR = {
+        SignalType.EEG: '#40E0D0',
+        SignalType.ECG: '#FF0000',
+        SignalType.RESP: '#7cbcf7',
+        SignalType.EMG: '#FFA500',
+        SignalType.EOG: '#FFFF00',
+    }
+
     def __init__(self, *args, **kwargs):
         scroll_view_box = ScrollViewBox()
         kwargs['axisItems'] = {'bottom': HMSAxisItem(orientation="bottom")}
@@ -87,6 +100,9 @@ class Display(pg.PlotWidget):
         self._event_items: list[dict] = []
         self._traces = []
         self._channel_labels: list[tuple[pg.TextItem, float]] = []
+        self._trace_rows: list[dict] = []
+        self._channel_sensitivity_v_cm: dict[str, float] = {}
+        self._y_span: float = 1.0
         self._window_sec: float | int = 10
         self._duration_sec: float | None = None
         self._current_time: float | int = 10
@@ -107,6 +123,17 @@ class Display(pg.PlotWidget):
             self.getAxis(ax).setTickFont(font)
         self.getAxis("left").setStyle(showValues=False)
 
+        self._window_period_label = ClickableTextItem(
+            payload=self._window_sec,
+            color=(230, 230, 230),
+            anchor=(1, 1),
+            fill=(40, 40, 40, 180),
+        )
+        self._window_period_label.setText(self._window_period_text())
+        self._window_period_label.setFont(self._channel_label_font)
+        self._window_period_label.setZValue(300)
+        self.addItem(self._window_period_label, ignoreBounds=True)
+
         view_box = self.getViewBox()
         view_box.setAutoVisible(y=False)
         view_box.setMouseEnabled(x=False, y=False)
@@ -115,6 +142,17 @@ class Display(pg.PlotWidget):
         view_box.sigResized.connect(self._update_channel_labels)
         view_box.sigRangeChanged.connect(self._layout_event_labels)
         view_box.sigResized.connect(self._layout_event_labels)
+        view_box.sigRangeChanged.connect(self._update_window_period_label)
+        view_box.sigResized.connect(self._update_window_period_label)
+
+        self._trace_config = DlgConfigTrace(self)
+        self._timescale_config = DlgTimeScaleConfig(self)
+
+        self._window_period_label.sigClicked.connect(self._timescale_config.config)
+        self._timescale_config.timeScaleChanged.connect(self._on_time_scale_changed)
+        self._trace_config.sensitivityChanged.connect(self._on_sensitivity_changed)
+
+        view_box.sigResized.connect(self._apply_all_sensitivities)
 
     @property
     def current_time(self):
@@ -137,6 +175,95 @@ class Display(pg.PlotWidget):
         """Сдвигает окно графика к времени `value` от начала записи."""
         self._current_time = value
         self._apply_x_range()
+
+    def _on_time_scale_changed(self, seconds: int):
+        """Меняет ширину окна отображения сигнала на `seconds` сек."""
+        self._window_sec = seconds
+        self._window_period_label.payload = seconds
+        self._window_period_label.setText(self._window_period_text())
+        self._apply_x_range()
+
+    def _window_period_text(self) -> str:
+        """Формирует подпись окна с экранной скоростью развертки в мм/с."""
+        width_px = max(self.getViewBox().width(), 1)
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        dpi = 96.0
+        if screen is not None:
+            dpi = float(screen.physicalDotsPerInchX() or screen.logicalDotsPerInchX() or 96.0)
+        mm_per_sec = (width_px / max(dpi, 1.0) * 25.4) / max(float(self._window_sec), 1.0)
+        return f"{self._window_sec:g} с ({mm_per_sec:.0f} мм/с)"
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        handle = self.windowHandle()
+        if handle is not None:
+            handle.screenChanged.connect(
+                self._on_screen_changed,
+                QtCore.Qt.ConnectionType.UniqueConnection,
+            )
+
+    def _on_screen_changed(self, _screen):
+        self._update_window_period_label()
+        self._apply_all_sensitivities()
+
+    def _open_trace_config(self, channel_name: str):
+        row = self._find_trace_row(channel_name)
+        if row is None:
+            return
+        default_v_cm = self._default_sensitivity_v_cm(row["amp_v"])
+        current_v_cm = self._channel_sensitivity_v_cm.get(channel_name, default_v_cm)
+        self._trace_config.config(channel_name, current_v_cm, default_v_cm)
+
+    def _on_sensitivity_changed(self, channel_name: str, sensitivity_v_cm: float):
+        if sensitivity_v_cm <= 0:
+            return
+        self._channel_sensitivity_v_cm[channel_name] = sensitivity_v_cm
+        self._apply_channel_sensitivity(channel_name)
+
+    def _find_trace_row(self, channel_name: str):
+        for row in self._trace_rows:
+            if row["name"] == channel_name:
+                return row
+        return None
+
+    def _data_per_cm(self) -> float:
+        height_px = max(self.getViewBox().height(), 1)
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        dpi_y = 96.0
+        if screen is not None:
+            dpi_y = float(screen.physicalDotsPerInchY() or screen.logicalDotsPerInchY() or 96.0)
+        return (self._y_span / height_px) * (max(dpi_y, 1.0) / 25.4)
+
+    def _default_sensitivity_v_cm(self, amp_v: float) -> float:
+        data_per_cm = self._data_per_cm()
+        return (2.0 * amp_v * data_per_cm) / ROW_GAIN
+
+    def _gain_for_sensitivity(self, amp_v: float, sensitivity_v_cm: float) -> float:
+        if sensitivity_v_cm <= 0:
+            return 1.0
+        data_per_cm = self._data_per_cm()
+        return (2.0 * amp_v * data_per_cm) / (sensitivity_v_cm * ROW_GAIN)
+
+    def _apply_channel_sensitivity(self, channel_name: str):
+        row = self._find_trace_row(channel_name)
+        if row is None:
+            return
+        sensitivity_v_cm = self._channel_sensitivity_v_cm.get(channel_name)
+        if sensitivity_v_cm is None:
+            gain = 1.0
+        else:
+            gain = self._gain_for_sensitivity(row["amp_v"], sensitivity_v_cm)
+        row["plot"].setData(row["x"], row["base"] * gain + row["offset"])
+
+    def _apply_all_sensitivities(self, *_args):
+        if not self._trace_rows:
+            return
+        for row in self._trace_rows:
+            sensitivity_v_cm = self._channel_sensitivity_v_cm.get(row["name"])
+            if sensitivity_v_cm is None:
+                continue
+            gain = self._gain_for_sensitivity(row["amp_v"], sensitivity_v_cm)
+            row["plot"].setData(row["x"], row["base"] * gain + row["offset"])
 
     def _apply_x_range(self):
         """Устанавливает видимое окно X вокруг текущего времени записи.
@@ -176,6 +303,7 @@ class Display(pg.PlotWidget):
             вычисляется по первому сигналу.
         """
         self._clear()
+        self._channel_sensitivity_v_cm.clear()
         if not records:
             logger.warning("Список сигналов пуст, отображение невозможно")
             return
@@ -191,37 +319,60 @@ class Display(pg.PlotWidget):
         self._offset_seconds = get_timestamp_beginning_day(start_time)
         self.getAxis("bottom").set_time_origin(start_time)
 
+        y_min = -ROW_GAIN - Y_MARGIN
+        y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN + EVENT_LABEL_AREA
+        self._y_span = y_max - y_min
+        self.getViewBox().enableAutoRange(y=False)
+        self.getViewBox().setYRange(y_min, y_max, padding=0)
+
         for idx_row, rec in enumerate(records):
-            y = self._normalize_signal(rec.signal) + idx_row * ROW_HEIGHT
+            base = self._normalize_signal(rec.signal)
+            amp_v = self._robust_half_amplitude(rec.signal)
             x = np.arange(rec.signal.size) / rec.fs + self._offset_seconds
+            offset = idx_row * ROW_HEIGHT
+            sensitivity_v_cm = self._channel_sensitivity_v_cm.get(rec.channel_name)
+            gain = 1.0 if sensitivity_v_cm is None else self._gain_for_sensitivity(amp_v, sensitivity_v_cm)
+            y = base * gain + offset
+
+            if rec.type in Display.TYPED_COLOR.keys():
+                color = Display.TYPED_COLOR[rec.type]
+            else:
+                color = pg.intColor(idx_row, hues=max(row_count, 1))
+
             plot = self.plot(
                 x, y,
                 name=rec.channel_name,
-                pen=pg.mkPen(pg.intColor(idx_row, hues=max(row_count, 1)), width=1)
+                pen=pg.mkPen(color, width=1)
             )
             plot.setDownsampling(auto=True, method="peak")
             plot.setClipToView(True)
 
             self._traces.append(plot)
+            self._trace_rows.append({
+                "name": rec.channel_name,
+                "x": x,
+                "base": base,
+                "offset": offset,
+                "plot": plot,
+                "amp_v": amp_v,
+            })
 
-            label = pg.TextItem(
-                rec.channel_name,
+            # label = pg.TextItem(
+            label = ClickableTextItem(
                 color=(230, 230, 230),
                 anchor=(0, 0.5),
                 fill=(64, 64, 64, 180),
+                payload=rec.channel_name,
             )
             label.setFont(self._channel_label_font)
             label.setZValue(100)
+            label.sigClicked.connect(self._open_trace_config)
             self.addItem(label, ignoreBounds=True)
             self._channel_labels.append((label, idx_row * ROW_HEIGHT))
 
-        y_min = -ROW_GAIN - Y_MARGIN
-        y_max = (row_count - 1) * ROW_HEIGHT + ROW_GAIN + Y_MARGIN + EVENT_LABEL_AREA
-        self.getViewBox().enableAutoRange(y=False)
-        self.getViewBox().setYRange(y_min, y_max, padding=0)
-
         self._apply_x_range()
         self._update_channel_labels()
+        self._update_window_period_label()
         self._show_activity_events(events)
 
     def _show_activity_events(self, events: SmsEvents):
@@ -236,7 +387,8 @@ class Display(pg.PlotWidget):
             time_base = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
         for t, ev in zip(activity.times, activity.activity):
-            desc = "Orientation" if ev == 1 else "N"
+            # desc = "Orientation" if ev == 1 else "N"
+            desc = "Поворот" if ev == 1 else "N"
             x = float(t) + self._offset_seconds
             time_text = format_clock_time(time_base, x)
 
@@ -272,6 +424,7 @@ class Display(pg.PlotWidget):
         self.getPlotItem().clearPlots()
         self.getAxis("left").setTicks(None)
         self._traces.clear()
+        self._trace_rows.clear()
         self._clear_channel_labels()
         self._clear_event_items()
 
@@ -309,6 +462,22 @@ class Display(pg.PlotWidget):
 
         for label, y in self._channel_labels:
             label.setPos(left_x, y)
+
+    def _update_window_period_label(self, *_args) -> None:
+        """Держит метку периода окна в правом нижнем углу области графика."""
+        self._window_period_label.setText(self._window_period_text())
+        view_box = self.getViewBox()
+        (x_min, x_max), (y_min, y_max) = view_box.viewRange()
+        if not np.isfinite([x_min, x_max, y_min, y_max]).all():
+            return
+        if x_max <= x_min or y_max <= y_min:
+            return
+
+        width = max(view_box.width(), 1)
+        height = max(view_box.height(), 1)
+        right_x = x_max - WINDOW_PERIOD_MARGIN_X_PX * (x_max - x_min) / width
+        bottom_y = y_min + WINDOW_PERIOD_MARGIN_Y_PX * (y_max - y_min) / height
+        self._window_period_label.setPos(right_x, bottom_y)
 
     def _layout_event_labels(self, *_args) -> None:
         """Раскладывает подписи событий по рядам, чтобы избежать наложений."""
@@ -405,3 +574,20 @@ class Display(pg.PlotWidget):
             scale = 1.0
 
         return (sig - center) / scale * ROW_GAIN
+
+    @staticmethod
+    def _robust_half_amplitude(signal: np.ndarray) -> float:
+        """Возвращает робастную полуамплитуду сигнала в его исходных единицах."""
+        sig = np.asarray(signal, dtype=np.float64)
+        finite = np.isfinite(sig)
+        if not finite.any():
+            return 1.0
+
+        clean = sig[finite]
+        low, high = np.percentile(clean, CLIP_PERCENTILES)
+        amp = (high - low) / 2.0
+        if amp <= 0:
+            amp = float(np.std(clean) / 2.0)
+        if amp <= 0:
+            amp = 1.0
+        return float(amp)

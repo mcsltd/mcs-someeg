@@ -1,5 +1,4 @@
 import logging
-import os.path
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, Signal
@@ -26,7 +25,7 @@ from ui.dlg_report import DlgReport
 from ui.info_frame import FrmGeneralInfo
 from ui.native_signal import Display
 from ui.waiting_dialog import DlgWaiting
-from utils.export import METRICS_FILENAME, load_cache
+from utils.export import CLASSIFIER_VERSION, METRICS_FILENAME, get_cache_version, load_cache
 
 
 
@@ -62,6 +61,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._app_data = app_data
         self._last_selected_bdf = None
         self._last_dir: Path = Path.home()
+        self._last_view_context: dict | None = None
+        self._pending_cache_recompute: tuple | None = None
 
         # системный трей для отображения сообщений
         self._tray = QSystemTrayIcon(self)
@@ -93,7 +94,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # поток для обработки
         self._process_thread = QThread(self)
-        self._process_worker = ClassifierWorker()
+        self._process_worker = ClassifierWorker(self._app_data)
         self._process_worker.moveToThread(self._process_thread)
         self.signal_process_requested.connect(self._process_worker.process, Qt.ConnectionType.QueuedConnection)
         self._process_worker.progress.connect(self._on_long_operation_progress)
@@ -222,14 +223,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def _on_process_done(self):
         self.signal_update_ui.emit()
         self._finish_long_operation()
+        recomputing = self._pending_cache_recompute is not None
+        self._pending_cache_recompute = None
+        if recomputing:
+            path_to_cache = self._current_metrics_cache_path()
+            if path_to_cache is not None and get_cache_version(path_to_cache) == CLASSIFIER_VERSION:
+                self._show_sleep_data(load_cache(path_to_cache))
+            message = "Метрики сна пересчитаны по актуальной версии классификатора."
+        else:
+            message = "Запись успешно загружена в приложение!"
         QMessageBox.information(
             self, "Информация",
-            "Запись успешно загружена в приложение!",
+            message,
             QMessageBox.StandardButton.Ok
         )
         self._start_next_import()
 
     def _on_process_failed(self, err_msg: str):
+        self._pending_cache_recompute = None
         QMessageBox.warning(
             self, "Ошибка расчёта метрик!",
             f"Ошибка: {err_msg}",
@@ -237,6 +248,34 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
         self._finish_long_operation()
         self._start_next_import()
+
+    def _current_metrics_cache_path(self) -> Path | None:
+        """ путь к metrics.json текущей выбранной записи """
+        if not self._last_selected_bdf:
+            return None
+        return self._app_data.path_to_records / self._last_selected_bdf / METRICS_FILENAME
+
+    def _show_sleep_data(self, hypno: dict | None) -> None:
+        """ обновляет отчёт и дашборд гипнограммой """
+        ctx = self._last_view_context
+        if ctx is None:
+            return
+        sleep_analyse = SleepAnalysisResult(hypno)
+        self._pdf_report.load(
+            patient=ctx["patient"],
+            record_info=ctx["record_info"],
+            sleep_analyse=sleep_analyse,
+            ecg_analyse=ctx["ecg_analyse"],
+            resp_analyse=ctx["resp_analyse"],
+            record_name=self._last_selected_bdf,
+        )
+        self._dashboard.load(
+            sleepdata=hypno,
+            record_info=ctx["record_info"],
+            pulse=ctx["pulse"],
+            respiratory=ctx["respiratory"],
+            activity=ctx["activity"],
+        )
 
     def _on_bdf_read(self, patient: Patient, record_info: RecordInfo, records: list[Record], events: SmsEvents):
         """ bdf прочитан """
@@ -279,44 +318,36 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self._frm_general_info.load_data(patient, record_info)
 
-        path_to_cache = (
-            self._app_data.path_to_records
-            / self._last_selected_bdf
-            / METRICS_FILENAME
-        )
+        self._last_view_context = {
+            "patient": patient,
+            "record_info": record_info,
+            "ecg_analyse": ecg_analyse,
+            "resp_analyse": resp_analyse,
+            "pulse": pulse,
+            "respiratory": resp,
+            "activity": events.activity if events is not None else None,
+        }
+
+        path_to_cache = self._current_metrics_cache_path()
+        self._pending_cache_recompute = None
         hypno = None
-        if os.path.exists(path_to_cache):
+        if path_to_cache is not None and get_cache_version(path_to_cache) == CLASSIFIER_VERSION:
             hypno = load_cache(path_to_cache)
             logger.debug(f"Загружено из кеша {hypno=}")
         else:
-            QMessageBox.warning(
-                self, "Не обнаружен кэш!",
-                "Пожалуйста, пересчитайте метрики",
-                QMessageBox.StandardButton.Ok
-            )
-        sleep_analyse = SleepAnalysisResult(hypno)
+            logger.info("Кеш метрик отсутствует или устарел, запускается пересчёт")
+            self._pending_cache_recompute = (patient, record_info, records, events)
 
         self._on_long_operation_progress("Формирование отчёта и дашборда...")
-        self._pdf_report.load(
-            patient=patient,
-            record_info=record_info,
-            sleep_analyse=sleep_analyse,
-            ecg_analyse=ecg_analyse,
-            resp_analyse=resp_analyse,
-            record_name=self._last_selected_bdf
-        )
-        self._dashboard.load(
-            sleepdata=hypno,
-            record_info=record_info,
-            pulse=pulse,
-            respiratory=resp,
-            activity=events.activity
-        )
+        self._show_sleep_data(hypno)
         self._display.setVisible(True)
         self._dashboard.setVisible(True)
         if self._splitter_main.sizes()[1] == 0:
             self._splitter_main.setSizes([600, 300])
 
+        if self._pending_cache_recompute is not None:
+            self._begin_long_operation("Пересчёт метрик сна...")
+            self.signal_process_requested.emit(*self._pending_cache_recompute)
         self._finish_long_operation()
 
     def on_record_selected(self, record_dir: str | Path):
@@ -368,6 +399,35 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._import_index = 0
         self._start_next_import()
 
+    def on_delete_record(self, path_to_record: Path):
+        """ обработка сигнала удаления записи """
+        self._record_service.delete_record(path_to_record)
+
+        if path_to_record.name == self._last_selected_bdf:
+            self._close_current_record()
+
+    def _close_current_record(self) -> None:
+        """ сброс состояния открытой записи (после её удаления) """
+        self._last_selected_bdf = None
+        self._last_view_context = None
+        self._pending_cache_recompute = None
+        self._pdf_report.clear()
+        self._dlg_battery.clear()
+
+        if self._dlg_conclusion is not None:
+            self._dlg_conclusion.close()
+            self._dlg_conclusion = None
+        if self._dlg_report is not None:
+            self._dlg_report.close()
+            self._dlg_report = None
+
+        self._display.setVisible(False)
+        self._dashboard.setVisible(False)
+        if self._frm_general_info is not None:
+            self.horizontalLayoutInfo.removeWidget(self._frm_general_info)
+            self._frm_general_info.deleteLater()
+            self._frm_general_info = None
+
     def _on_show_record_clicked(self):
         """ обработка нажатия на кнопку Записи """
         logger.debug("Обработка нажатия на меню Записи")
@@ -375,7 +435,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         dlg.signal_record_selected.connect(self.on_record_selected)
         dlg.signal_record_add.connect(self.on_upload_clicked)
-        dlg.signal_record_delete.connect(self._record_service.delete_record)
+        dlg.signal_record_delete.connect(self.on_delete_record)
 
         self.signal_update_ui.connect(dlg.update_data)
 

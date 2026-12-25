@@ -7,7 +7,7 @@ from PySide6.QtCore import QObject
 from config import AppData
 from domain.models import Patient, RecordInfo
 from infrastructure.db import create_connection
-from infrastructure.query import upsert_record
+from infrastructure.query import upsert_record, delete_item_records
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +63,15 @@ class RecordService(QObject):
         if path_to_record.parent.resolve() != self._app_data.path_to_records.resolve():
             logger.warning("Путь %s находится вне директории записей", path_to_record)
             return False
+
+        # удаление данных из таблицы
+        with create_connection(app_data=self._app_data) as conn:
+            dir_name = path_to_record.name
+            res = delete_item_records(connection=conn, dir_name=dir_name)
+            if not res:
+                logger.warning("Ошибка при удалении записи из бд %s: %s", path_to_record)
+                return False
+            logger.debug("Информация о записи из таблицы Records удалена: %s", path_to_record)
 
         try:
             shutil.rmtree(path_to_record)

@@ -7,6 +7,7 @@ from pyedflib import EdfReader
 
 from domain.models import RecordInfo, Patient, Record, SmsEvents, BatteryEvents
 from utils.code_metrics import calc_execution_time
+from utils.preprocessing import define_signal_type
 
 _MONTHS = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
@@ -158,6 +159,18 @@ class BdfReader(QObject):
         except Exception as exc:
             raise FileLoadError(f"Cannot open EDF file {path}: {exc}") from exc
 
+    @staticmethod
+    def is_valid(path: Path | str) -> bool:
+        """ Проверка, что EDF/BDF-файл открывается pyedflib. """
+        path = Path(path)
+        if not path.is_file():
+            return False
+        try:
+            with EdfReader(str(path)):
+                return True
+        except Exception:
+            return False
+
     def read_patient(self, reader: EdfReader) -> Patient:
         start = _read_value(reader, "getStartdatetime")
         birthdate = _read_value(reader, "getBirthdate")
@@ -176,7 +189,7 @@ class BdfReader(QObject):
         duration = self._read_duration(reader)
         end = start + duration if start is not None and duration is not None else None
 
-        filename = Path(reader.file_name).with_suffix(".edf").name
+        filename = Path(reader.file_name).name.replace(".bdf", "")
         return RecordInfo(
             filename=filename,
             start_time=start,
@@ -190,7 +203,8 @@ class BdfReader(QObject):
             fs = reader.getSampleFrequency(chn=idx_ch)
             sig = reader.readSignal(chn=idx_ch)
             label = reader.getLabel(idx_ch)
-            records.append(Record(type="unknown", channel_name=label, fs=fs, signal=sig))
+            sig_type = define_signal_type(label)
+            records.append(Record(type=sig_type, channel_name=label, fs=fs, signal=sig))
         if len(records) == 0:
             return None
         return records

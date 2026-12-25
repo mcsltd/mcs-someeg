@@ -14,7 +14,13 @@
    <string>Frame</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: rgb(52, 179, 171)</string>
+   <string notr="true">QFrame {
+        background-color: rgb(52, 179, 171);
+        border: transparent;
+        border-radius: 6px
+    }
+
+background-color: rgb(52, 179, 171)</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_2">
    <item>

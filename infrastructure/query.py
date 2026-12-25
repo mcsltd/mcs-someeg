@@ -125,6 +125,17 @@ def get_all_records(connection: Connection) -> dict[str, dict]:
         }
     return rows
 
+def delete_item_records(connection: Connection, dir_name: str) -> bool:
+    """ удаление записи из бд """
+    stmt = """ DELETE FROM records WHERE dir_name = ?;"""
+    try:
+        with connection as conn:
+            conn.execute(stmt, (dir_name,))
+            return True
+    except Exception as err:
+        logger.error(f"Ошибка удаления записи из таблицы Records: {err=}")
+        return False
+
 
 def init_db(conn):
     create_table_record(conn)

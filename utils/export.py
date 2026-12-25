@@ -13,6 +13,9 @@ from utils.code_metrics import calc_execution_time
 logger = logging.getLogger(__name__)
 
 METRICS_FILENAME = "metrics.json"
+# Версия алгоритма классификации: 2 — EEG (C4-M1) + EOG (EOGR-EOGL)
+CLASSIFIER_VERSION = 2
+METRICS_META_KEYS = ("patient", "start_time", "duration", "classifier_version")
 
 
 def export_to_bdf(raw: RawBDF, old_bdf_filename: Path)-> Path | None:
@@ -76,13 +79,27 @@ def save_metrics(record_dir: Path, metrics: dict) -> Path:
     return target
 
 
+def get_cache_version(path_to_json) -> int | None:
+    """ версия классификатора, которой создан кеш (None — кеш отсутствует или повреждён) """
+    try:
+        with open(path_to_json, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, ValueError):
+        return None
+
+    if not isinstance(data, dict):
+        return None
+    version = data.get("classifier_version")
+    return version if isinstance(version, int) else None
+
+
 @calc_execution_time
 def load_cache(path_to_json) -> dict:
     """ загрузка кешированных данных (гипнограмма) """
     with open(path_to_json, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    for key in ("patient", "start_time", "duration"):
+    for key in METRICS_META_KEYS:
         data.pop(key, None)
 
     return data

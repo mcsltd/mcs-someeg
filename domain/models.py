@@ -3,6 +3,8 @@ from dataclasses import dataclass, field, InitVar
 
 import numpy as np
 
+from domain.enums import SignalType
+
 EDF_SUFFIXES = {".edf", ".bdf"}
 SMS_SUFFIXES = {".sms"}
 
@@ -101,7 +103,7 @@ class RecordArchiveInfo:
 @dataclass
 class Record:
     """ Сигнал с метаданными """
-    type: str # eeg, ecg, eog, chin, unknown
+    type: SignalType # eeg, ecg, eog, chin, unknown
     channel_name: str
     fs: int | float
     signal: np.ndarray
