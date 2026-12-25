@@ -24,7 +24,7 @@
 
 1. Перейдите на страницу [Releases](https://github.com/mandrei00/mcs-someeg/releases) этого репозитория.
 2. Найдите последний релиз (самый верхний).
-3. В разделе Assets скачайте установщик `SomEEG.exe`.
+3. В разделе Assets скачайте установщик `SomEEG-setup.exe`.
 4. Запустите установщик.
 5. Следуйте инструкциям установщика.
 
@@ -62,7 +62,6 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Версия приложения определена в `ui/main_window.py` (`__version__ = "v0.1.0"`).
 
 ## Конфигурация
 
